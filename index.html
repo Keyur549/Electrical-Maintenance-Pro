@@ -1223,6 +1223,66 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
 .sd-gen__sum div{border:1px solid var(--border,#d9e0ea);border-radius:8px;padding:8px}.sd-gen__sum b{display:block;font-size:20px}
 .sd-timeline{list-style:none;margin:0;padding:0}.sd-timeline li{padding:8px 0;border-bottom:1px solid var(--border,#d9e0ea);font-size:13px}
 
+/* PM Execution */
+.ex-pad{padding:16px;margin-bottom:16px}
+.ex-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (min-width:1100px){.ex-stats{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (max-width:600px){.ex-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ex-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ex-tabs .sd-tab{background:none;border:0;border-bottom:3px solid transparent;cursor:pointer;font:inherit;color:inherit}
+.ex-tabs .sd-tab.is-active{border-bottom-color:var(--accent,#0b6e8a);color:var(--accent,#0b6e8a)}
+.ex-row.is-selected{background:rgba(11,110,138,.08)}
+.ex-bar{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.ex-bar__tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ex-saved{font-size:12px;color:var(--muted,#5b6b7d)}.ex-saved.is-dirty{color:#b36b00}.ex-saved.is-bad{color:#b3261e;font-weight:700}
+.ex-ver{font-weight:700}
+.ex-steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.ex-step{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border,#d9e0ea);border-radius:999px;background:transparent;color:inherit;cursor:pointer;min-height:40px;font:inherit}
+.ex-step.is-active{border-color:var(--accent,#0b6e8a);background:var(--accent,#0b6e8a);color:#fff}
+.ex-step.is-done:not(.is-active){border-color:#2e7d32}
+.ex-step__n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(127,127,127,.2);font-size:12px;font-weight:700}
+.ex-nav{display:flex;justify-content:space-between;gap:8px;margin-bottom:24px}
+.ex-kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 18px;margin:8px 0 14px}
+.ex-kv dt{font-size:12px;color:var(--muted,#5b6b7d)}.ex-kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.ex-safety{display:grid;gap:10px}
+.ex-sc{display:grid;grid-template-columns:minmax(220px,2fr) auto minmax(220px,2fr);gap:10px;align-items:center;padding:10px;border:1px solid var(--border,#d9e0ea);border-radius:10px}
+.ex-sc.is-no{border-color:#b3261e;background:rgba(179,38,30,.07)}
+.ex-sc__more{display:grid;gap:6px}.ex-sc__v{grid-column:1/-1;margin:0;font-size:12px}
+@media (max-width:800px){.ex-sc{grid-template-columns:1fr}}
+.ex-seg .seg__btn.is-active{background:var(--accent,#0b6e8a);color:#fff}
+.ex-act{border:1px solid var(--border,#d9e0ea);border-left:6px solid #9aa7b5;border-radius:10px;padding:12px 14px;margin:0 0 14px}
+.ex-act--ok{border-left-color:#2e7d32}.ex-act--notok{border-left-color:#b3261e}.ex-act--na{border-left-color:#6b7785}.ex-act--pending{border-left-color:#e0a100}
+.ex-act__head{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ex-act__head h3{margin:0;font-size:16px}
+.ex-res{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}.ex-res__l{font-weight:700}
+.ex-sub{margin:10px 0}.ex-sub>summary{cursor:pointer;font-weight:700;min-height:32px}
+.ex-read{border:1px solid var(--border,#d9e0ea);border-radius:8px;padding:8px;margin:8px 0}
+.ex-read--out{border-color:#b3261e;background:rgba(179,38,30,.06)}.ex-read--in{border-color:#2e7d32}
+.ex-read__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.ex-rf{display:grid;gap:2px;font-size:12px}.ex-rf input,.ex-rf select{width:100%}
+.ex-read__st{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.ex-addread{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.ex-obs{display:flex;justify-content:space-between;gap:10px;padding:8px;border:1px solid var(--border,#d9e0ea);border-radius:8px;margin:6px 0}
+.ex-log{padding-left:18px}.ex-final{margin-top:16px}
+.banner{padding:10px 12px;border-radius:8px;margin:10px 0;border:1px solid transparent}
+.banner--warning{background:rgba(224,161,0,.14);border-color:#e0a100}.banner--danger{background:rgba(179,38,30,.10);border-color:#b3261e}.banner--info{background:rgba(11,110,138,.10);border-color:#0b6e8a}
+.banner ul{margin:6px 0 0;padding-left:18px}
+.field-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.field--wide{grid-column:1/-1}
+.exec-report{background:#fff;color:#111;padding:20px;border-radius:8px;border:1px solid var(--border,#d9e0ea)}
+.rp-head{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid #0b3b5c;padding-bottom:8px;margin-bottom:10px}
+.rp-brand{margin:0;font-weight:800;letter-spacing:.08em;color:#0b3b5c}.rp-head h1{margin:2px 0;font-size:22px}
+.rp-sec{margin:14px 0;break-inside:avoid-page}.rp-sec h2{font-size:14px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #999;padding-bottom:2px}
+.rp-kv{width:100%;border-collapse:collapse}.rp-kv th{width:30%;text-align:left;font-weight:600;color:#444;padding:3px 6px;border-bottom:1px solid #eee;vertical-align:top}.rp-kv td{padding:3px 6px;border-bottom:1px solid #eee}
+.rp-t{width:100%;border-collapse:collapse;font-size:12px}.rp-t th,.rp-t td{border:1px solid #bbb;padding:3px 5px;text-align:left;vertical-align:top}.rp-t th{background:#eef2f6}
+.rp-note{font-size:12px;color:#555}
+@media print{
+  body{background:#fff!important}
+  .view:not(#view-pm-execution),.exec-noprint,.page-head,.sd-tabs,.toast-region,.modal{display:none!important}
+  #view-pm-execution{display:block!important;padding:0!important}
+  .exec-report{border:0;padding:0;border-radius:0}
+  .rp-sec{break-inside:auto}.rp-t tr{break-inside:avoid}
+  @page{@bottom-right{content:"Page " counter(page) " of " counter(pages)}}
+}
+
 </style>
   <script>
     /* Apply saved theme / sidebar state before first paint (prevents flash). */
@@ -1394,7 +1454,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
         <span class="plant-card__dot" aria-hidden="true"></span>
         <span class="plant-card__text">
           <strong>Main Plant · Unit 1</strong>
-          <span>Phase 4 · PM Scheduler</span>
+          <span>Phase 5 · PM Execution</span>
         </span>
       </div>
       <button class="collapse-btn" id="collapseBtn" type="button" aria-label="Collapse sidebar">
@@ -1445,6 +1505,14 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
             <a class="btn btn--ghost btn--sm" href="#/pm-scheduler">Open PM Scheduler</a>
           </div>
           <div class="eq-stats sd-stats" id="dashSchedStats"></div>
+        </section>
+
+        <section class="eq-overview" aria-labelledby="execOverviewTitle">
+          <div class="eq-overview__head">
+            <div><h2 id="execOverviewTitle">PM Execution Overview</h2><p id="dashExecNote">Live from PM Execution.</p></div>
+            <a class="btn btn--ghost btn--sm" href="#/pm-execution">Open PM Execution</a>
+          </div>
+          <div class="eq-stats sd-stats ex-stats" id="dashExecStats"></div>
         </section>
 
         <div class="kpi-grid" id="kpiGrid" aria-label="Key performance indicators"></div>
@@ -1537,7 +1605,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
 
     <footer class="app-footer">
       <span id="footerLeft">Electrical Maintenance Pro</span>
-      <span id="footerRight">Phase 4 · PM Scheduler</span>
+      <span id="footerRight">Phase 5 · PM Execution</span>
     </footer>
   </main>
 
@@ -1572,7 +1640,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
   const APP = {
     name: 'Electrical Maintenance Pro',
     version: '3.0.0',
-    phase: 'Phase 4 · PM Scheduler',
+    phase: 'Phase 5 · PM Execution',
     storagePrefix: 'emp:',
     dataProvider: 'local',          // 'local' now · switch to 'firebase' once the adapter is implemented
     defaultRoute: 'dashboard',
@@ -1767,7 +1835,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
       ]
     },
     {
-      id: 'pm-execution', label: 'PM Execution', icon: 'clipboard-check', group: 'Assets & Preventive Maintenance',
+      id: 'pm-execution', label: 'PM Execution', icon: 'clipboard-check', group: 'Assets & Preventive Maintenance', custom: true,
       short: 'Carry out and sign off PM tasks',
       description: 'Field execution of preventive maintenance with checklists, readings, observations and supervisor sign-off.',
       keywords: ['execute', 'work order', 'checklist', 'sign off', 'readings', 'field'],
@@ -2176,7 +2244,11 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
           sub: `${(s.templateSnapshot || {}).templateName || s.templateId} · ${s.frequency}`,
           route: 'pm-scheduler/view/' + s.id, icon: 'calendar'
         }));
-      return [...modules, ...equipment, ...pmt, ...pms];
+      const exs = ExecService.getPMExecutions()
+        .filter((e) => { const hay = [e.executionId, e.equipmentId, (e.equipmentSnapshot || {}).equipmentName, e.templateId, e.status, e.executedBy, e.scheduleId].join(' ').toLowerCase(); return terms.every((x) => hay.includes(x)); })
+        .slice(0, 6)
+        .map((e) => ({ kind: 'PM Executions', title: `${e.executionId} · ${e.equipmentId}`, sub: `${e.status} · ${e.templateId} V${e.templateVersion}`, route: 'pm-execution/view/' + e.id, icon: 'clipboard-check' }));
+      return [...modules, ...equipment, ...pmt, ...pms, ...exs];
     },
     open() {
       Dropdowns.closeAll();
@@ -2511,8 +2583,10 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
       this.renderEquipment();
       this.renderPm();
       this.renderSched();
+      this.renderExec();
       document.addEventListener('emp:pmchange', () => this.renderPm());
-      document.addEventListener('emp:schedchange', () => { this.renderSched(); this.renderKpis(); });
+      document.addEventListener('emp:schedchange', () => { this.renderSched(); this.renderExec(); this.renderKpis(); });
+      document.addEventListener('emp:execchange', () => { this.renderExec(); });
       document.addEventListener('emp:equipmentchange', () => { this.renderEquipment(); this.renderKpis(); });
 
       document.addEventListener('emp:themechange', () => Charts.build(this.data));
@@ -2544,6 +2618,13 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
     },
 
     /* PM scheduler overview: live from the schedules store */
+    renderExec() {
+      const box = $('#dashExecStats');
+      if (!box) return;
+      const st = ExecService.stats();
+      box.innerHTML = ExecUI.statCards(st, true);
+      const n = $('#dashExecNote'); if (n) n.textContent = `Live from PM Execution · ${st.inProgress} in progress, ${st.onHold} on hold`;
+    },
     renderSched() {
       const box = $('#dashSchedStats');
       if (!box) return;
@@ -3386,6 +3467,8 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
       });
       const sc = typeof schedCountFor === 'function' ? schedCountFor('equipmentId', rec.equipmentId) : 0;
       counts.pmSchedules = (counts.pmSchedules || 0) + sc; counts.total += sc;
+      const xc = typeof execCountFor === 'function' ? execCountFor('equipmentId', rec.equipmentId) : 0;
+      counts.pmExecutions = (counts.pmExecutions || 0) + xc; counts.total += xc;
       return counts;
     },
     deleteEquipment(recordId) {
@@ -5000,9 +5083,11 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
       ${this.pmTemplatesHtml(r)}
       <h2 class="panel-title">Scheduled PM <small>from PM Scheduler</small></h2>
       ${schedEquipmentBlockHtml(r.equipmentId)}
+      <h2 class="panel-title">PM Execution History <small>from PM Execution</small></h2>
+      ${typeof execEquipmentHistoryHtml === 'function' ? execEquipmentHistoryHtml(r.equipmentId) : ''}
       <h2 class="panel-title">Linked Records <small>available in later phases</small></h2>
       <div class="future-grid">
-        <div class="future-card">${Utils.icon('clipboard-check')}<div><strong>PM History</strong><span>${counts.pmExecutions || 0} executed · ${counts.pmSchedules || 0} scheduled</span><small>Phase 4–6: PM Scheduler, Execution and History Card</small></div></div>
+        <div class="future-card">${Utils.icon('clipboard-check')}<div><strong>PM History</strong><span>${counts.pmExecutions || 0} executed · ${counts.pmSchedules || 0} scheduled</span><small>PM Scheduler and PM Execution</small></div></div>
         <div class="future-card">${Utils.icon('alert')}<div><strong>Breakdown History</strong><span>${counts.breakdowns || 0} record(s)</span><small>Phase 7: Breakdown Management</small></div></div>
         <div class="future-card">${Utils.icon('activity')}<div><strong>Electrical Tests</strong><span>${counts.electricalTests || 0} record(s)</span><small>Phase 8: Electrical Testing</small></div></div>
       </div>`;
@@ -6399,6 +6484,8 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
       });
       const sc = typeof schedCountFor === 'function' ? schedCountFor('templateId', t.templateId) : 0;
       counts.pmSchedules = (counts.pmSchedules || 0) + sc; counts.total += sc;
+      const xc = typeof execCountFor === 'function' ? execCountFor('templateId', t.templateId) : 0;
+      counts.pmExecutions = (counts.pmExecutions || 0) + xc; counts.total += xc;
       return counts;
     },
     deletePMTemplate(id) {
@@ -8966,11 +9053,37 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
         const next = pmClone(f.cur); const o = next.occurrences.find((x) => x.id === f.o.id);
         o.status = 'Completed'; o.completionRef = completionRef; o.completionDate = completionDate; o.updatedAt = schedNowIso();
         let msg = `${o.occurrenceId} completed on ${completionDate} (reference ${completionRef}).`;
+        const info = { nextCreated: false, nextDate: '', duplicate: false, note: '' };
         if (next.recurrencePolicy === 'completion_based' && SchedEngine.isRecurring(next.frequency, next.recurrenceConfig)) {
           const nd = SchedEngine.nextDueFromCompletion(completionDate, next.frequency, next.recurrenceConfig);
-          if (nd && (!next.endDate || nd <= next.endDate)) { SchedService.addOccurrence(next, nd); msg += ` Next due ${nd} (completion-based).`; }
+          const already = next.occurrences.some((x) => x.id !== o.id && x.status === 'Open');
+          if (already) { info.duplicate = true; info.note = 'Next occurrence already exists; no new occurrence was created (duplicate prevention).'; msg += ' ' + info.note; }
+          else if (nd && (!next.endDate || nd <= next.endDate)) { SchedService.addOccurrence(next, nd); info.nextCreated = true; info.nextDate = nd; msg += ` Next due ${nd} (completion-based).`; }
+          else if (nd) { info.note = `Next due ${nd} is after the schedule end date; none created.`; msg += ' ' + info.note; }
         }
-        return SchedService._save(f.list, f.cur, next, 'completed', msg);
+        const res = SchedService._save(f.list, f.cur, next, 'completed', msg);
+        return res.ok ? Object.assign(res, info) : res;
+      },
+      /* fixed-calendar schedules are pre-generated: make sure one future occurrence exists, never a duplicate */
+      ensureNextFixedCalendar(scheduleId) {
+        const s = SchedService.getPMScheduleById(scheduleId);
+        if (!s || s.recurrencePolicy !== 'fixed_calendar' || s.status === 'Cancelled' || !SchedEngine.isRecurring(s.frequency, s.recurrenceConfig)) return { ok: true, nextCreated: false, duplicate: false, note: '' };
+        if (s.occurrences.some((o) => o.status === 'Open')) {
+          const note = 'Next occurrence already exists; no new occurrence was created (duplicate prevention).';
+          SchedService.phase5.addLog(s.id, 'note', note);
+          return { ok: true, nextCreated: false, duplicate: true, note };
+        }
+        const before = s.occurrences.length;
+        const r = SchedService.extendSchedule(s.id, 1);
+        if (r.ok && r.added) { const n = r.record.occurrences[r.record.occurrences.length - 1]; return { ok: true, nextCreated: true, nextDate: n.scheduledDate, duplicate: false, note: `Next occurrence ${n.occurrenceId} created for ${n.scheduledDate} (fixed calendar).` }; }
+        const note = (r && r.error) || 'No further occurrence could be created.'; void before;
+        SchedService.phase5.addLog(s.id, 'note', note);
+        return { ok: true, nextCreated: false, duplicate: false, note };
+      },
+      addLog(scheduleId, type, message) {
+        const list = SchedStore.load(); const cur = list.find((s) => s.id === scheduleId || s.scheduleId === scheduleId);
+        if (!cur) return { ok: false, error: 'Schedule was not found.' };
+        return SchedService._save(list, cur, pmClone(cur), type, message);
       },
       nextDueFromCompletion: (frequency, cfg, completionDate) => SchedEngine.nextDueFromCompletion(completionDate, frequency, cfg),
       getOccurrenceForExecution(scheduleId, occId) {
@@ -9787,7 +9900,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
           const hist = o.rescheduleHistory.map((h) => `${Dt.format(h.from)} → ${Dt.format(h.to)}: ${esc(h.reason)}`).join('<br>');
           const b = (act, label, cls = '') => `<button type="button" class="btn btn--ghost btn--sm ${cls}" data-act="${act}" data-occ="${esc(o.id)}" data-id="${esc(s.id)}" aria-label="${label} ${esc(o.occurrenceId)}">${label}</button>`;
           return `<tr data-occ-id="${esc(o.id)}"><td class="mono">${esc(o.occurrenceId)}${o.source === 'condition' ? ' <span class="badge badge--plain badge--info">Condition</span>' : ''}</td><td>${schedFmt(o.originalDueDate)}</td><td>${o.revisedDueDate ? `<b>${schedFmt(o.revisedDueDate)}</b>` : '—'}</td><td>${SchedUI.statusBadge(st)}</td><td>${esc(o.assignedEngineer || s.assignedEngineer) || '—'}</td>
-          <td class="cell-sub">${hist}${o.skipReason ? `Skipped: ${esc(o.skipReason)}` : ''}${o.cancellationReason ? `Cancelled: ${esc(o.cancellationReason)}` : ''}${o.completionRef ? `Completion ref: ${esc(o.completionRef)}` : ''}</td>
+          <td class="cell-sub">${hist}${o.skipReason ? `Skipped: ${esc(o.skipReason)}` : ''}${o.cancellationReason ? `Cancelled: ${esc(o.cancellationReason)}` : ''}${o.completionRef ? `Completion ref: ${/^PM-EXE-/.test(o.completionRef) && typeof ExecService !== 'undefined' && ExecService.getPMExecutionById(o.completionRef) ? `<a href="#/pm-execution/view/${esc(ExecService.getPMExecutionById(o.completionRef).id)}">${esc(o.completionRef)}</a>` : esc(o.completionRef)}` : ''}</td>
           <td class="col-actions--sd">${open ? b('reschedule', 'Reschedule') + b('skip', 'Skip') + b('cancel-occ', 'Cancel', 'btn--danger') : ''}</td></tr>`; }).join('')}</tbody></table></div>`;
     },
     async onClick(el) {
@@ -10195,6 +10308,1511 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
     try { return SchedStore.load().filter((s) => s[field] === value).length; } catch (e) { return 0; }
   }
 
+  /* ======================================================================
+     14. PM EXECUTION (PHASE 5)
+     ----------------------------------------------------------------------
+     14a. Configuration  — constants, safety checklist definition
+     14b. Engine         — pure functions: readings, limits, results, validation
+     14c. Services       — storage, executions, corrective actions, finalisation, reports
+     14d. Views          — dashboard, job picker, guided wizard, corrective actions, report
+     14e. Module wiring  — routing, dashboard, search and equipment integration
+     ====================================================================== */
+
+  /* ---- 14a. Configuration ---------------------------------------------- */
+  const EXEC = {
+    KEY: 'electrical_maintenance_pm_executions',
+    ACTIONS_KEY: 'electrical_maintenance_corrective_actions',
+    LOG_KEY: 'electrical_maintenance_pm_execution_logs',
+    SCHEMA: 1,
+    USER: 'Admin User',                  // no login yet: shown as a manual entry, never as a verified signature
+    STATUSES: ['Not Started', 'In Progress', 'On Hold', 'Completed', 'Completed With Findings', 'Cancelled'],
+    ACTIVE: ['Not Started', 'In Progress', 'On Hold'],
+    DONE: ['Completed', 'Completed With Findings'],
+    RESULTS: ['Pending', 'OK', 'Not OK', 'N/A'],
+    SEVERITIES: ['Critical', 'High', 'Medium', 'Low', 'Informational'],
+    OBS_TYPES: ['Normal', 'Abnormal', 'Wear and tear', 'Loose connection', 'Overheating', 'Abnormal noise', 'Leakage', 'Corrosion', 'Physical damage', 'Protection issue', 'Other'],
+    CA_PRIORITIES: ['Critical', 'High', 'Medium', 'Low'],
+    CA_STATUSES: ['Open', 'Assigned', 'In Progress', 'Completed', 'Deferred', 'Closed'],
+    CA_OPEN: ['Open', 'Assigned', 'In Progress'],
+    CA_DONE: ['Completed', 'Closed'],
+    DISPOSITIONS: ['Approved disposition', 'Authorized reason'],
+    READING_TYPES: [
+      ['numeric', 'Numeric'], ['decimal', 'Decimal'], ['text', 'Text'], ['passfail', 'Pass / Fail'],
+      ['phase', 'Three phase (R / Y / B)'], ['ir_pe', 'Insulation resistance, phase to earth (R-E / Y-E / B-E)'],
+      ['ir_pp', 'Insulation resistance, phase to phase (R-Y / Y-B / B-R)'], ['ir_between', 'Insulation resistance, winding to winding (HV-LV / HV-E / LV-E)']
+    ],
+    APPROVAL_REQUIRED: false,            // "approved by" is optional until an approval workflow exists
+    CANCEL_AUTH_REQUIRED: false,
+    SPEC_KEYS: ['voltageRating', 'currentRating', 'powerRating', 'capacity', 'ratedVoltage', 'ratedCurrent', 'transformerCapacity', 'motorCapacity', 'primaryVoltage', 'secondaryVoltage', 'frequency', 'phase'],
+    AUTOSAVE_MS: 500,
+    LOG_LIMIT: 1000,
+    TABS: [['all', 'All PM Jobs'], ['due', 'Due Today'], ['upcoming', 'Upcoming'], ['overdue', 'Overdue'], ['progress', 'In Progress'], ['hold', 'On Hold'], ['done', 'Completed'], ['failed', 'Failed Inspection']],
+    SAFETY_DISCLAIMER: 'This checklist records the engineer\u2019s declaration only. The software does not replace physical isolation, LOTO, proving dead or any on-site electrical safety verification.',
+    SAFETY_ITEMS: [
+      { key: 'equipment_id', label: 'Equipment identification verified', hint: 'Tag, name plate and location match this job.', scope: 'all' },
+      { key: 'work_permit', label: 'Work permit / permit-to-work issued and valid', hint: 'As required by the plant procedure.', scope: 'all' },
+      { key: 'shutdown', label: 'Shutdown requirement confirmed', hint: 'Shutdown approved and coordinated with production where required.', scope: 'isolation' },
+      { key: 'isolation', label: 'Electrical isolation completed', hint: 'All sources of supply isolated, including back-feed and control supplies.', scope: 'isolation' },
+      { key: 'loto', label: 'Lock-Out Tag-Out (LOTO) applied', hint: 'Personal locks and tags fitted by every person working on the equipment.', scope: 'isolation' },
+      { key: 'absence_voltage', label: 'Absence of voltage verified', hint: 'Proved with a tested, suitably rated voltage detector (test-prove-test).', scope: 'isolation' },
+      { key: 'stored_energy', label: 'Stored energy released or controlled', hint: 'Capacitors, springs, trapped charge, induced voltage and mechanical energy.', scope: 'isolation' },
+      { key: 'ppe', label: 'Required PPE available and worn', hint: 'Insulated gloves, arc-flash rated clothing, face shield, safety shoes as required.', scope: 'all' },
+      { key: 'tools', label: 'Tools and calibrated instruments available', hint: 'Instruments are within their calibration due date and fit for use.', scope: 'all' },
+      { key: 'work_area', label: 'Work area safe', hint: 'Clean, lit, barricaded and free of other hazards.', scope: 'all' },
+      { key: 'authorized', label: 'Authorized / competent personnel assigned', hint: 'Everyone on the job is authorized for this work.', scope: 'all' }
+    ]
+  };
+  /* ---- 14b. Engine: pure functions (no storage, no DOM) ------------------------------------ */
+  const execNowIso = () => new Date().toISOString();
+  const execNum = (v) => { if (v === '' || v === null || v === undefined) return null; const n = Number(String(v).trim().replace(/,/g, '')); return Number.isFinite(n) ? n : null; };
+  const execIsBlank = (v) => v === undefined || v === null || String(v).trim() === '';
+
+  const ExecEngine = {
+    /* limits are only read from text the template author configured; nothing is ever invented */
+    parseLimits(text) {
+      const t = str(text).replace(/\u2212/g, '-');
+      let m = /^\s*(-?\d+(?:\.\d+)?)\s*(?:to|\u2013|\u2014|-)\s*(-?\d+(?:\.\d+)?)\s*[^\d\s]*\s*$/i.exec(t);
+      if (m) { const a = Number(m[1]), b = Number(m[2]); if (a <= b) return { min: a, max: b }; }
+      m = /^\s*(?:>=|\u2265|min\.?|>)\s*(-?\d+(?:\.\d+)?)\s*[^\d\s]*\s*$/i.exec(t);
+      if (m) return { min: Number(m[1]), max: null };
+      m = /^\s*(?:<=|\u2264|max\.?|<)\s*(-?\d+(?:\.\d+)?)\s*[^\d\s]*\s*$/i.exec(t);
+      if (m) return { min: null, max: Number(m[1]) };
+      return { min: null, max: null };
+    },
+
+    /* state of one reading: 'empty' | 'in' | 'out' | 'nolimit' | 'invalid' */
+    readingState(r) {
+      const raw = r.actualValue;
+      if (execIsBlank(raw)) return { state: 'empty', msg: 'Reading not entered' };
+      if (r.valueType === 'passfail') {
+        if (/^pass$/i.test(raw)) return { state: 'in', msg: 'Pass' };
+        if (/^fail$/i.test(raw)) return { state: 'out', msg: 'Fail' };
+        return { state: 'invalid', msg: 'Choose Pass or Fail' };
+      }
+      if (r.valueType === 'text') return { state: 'nolimit', msg: 'Text reading: no numeric limit' };
+      const v = execNum(raw);
+      if (v === null) return { state: 'invalid', msg: 'Enter a valid number' };
+      const lo = execNum(r.minimumLimit), hi = execNum(r.maximumLimit);
+      if (lo === null && hi === null) return { state: 'nolimit', msg: 'Reference Limit Not Configured' };
+      if (lo !== null && v < lo) return { state: 'out', msg: `Below minimum (${lo}${r.unit ? ' ' + r.unit : ''})` };
+      if (hi !== null && v > hi) return { state: 'out', msg: `Above maximum (${hi}${r.unit ? ' ' + r.unit : ''})` };
+      return { state: 'in', msg: 'Within the configured limits' };
+    },
+
+    /* summary of the readings of one activity; never decides the result */
+    activityEval(a) {
+      const rs = a.actualReadings || [];
+      const st = rs.map((r) => this.readingState(r).state);
+      const out = st.filter((s) => s === 'out').length, empty = st.filter((s) => s === 'empty' || s === 'invalid').length;
+      const inr = st.filter((s) => s === 'in').length, nolim = st.filter((s) => s === 'nolimit').length;
+      return {
+        count: rs.length, out, empty, inRange: inr, noLimit: nolim,
+        missing: a.readingRequired && rs.length === 0 ? 'at least one reading is required' : (empty ? `${empty} reading(s) still empty or invalid` : ''),
+        eligibleOK: rs.length > 0 && out === 0 && empty === 0,
+        proposal: out > 0 ? 'Not OK' : ''
+      };
+    },
+
+    /* reading rows to add for a reading type */
+    readingTemplate(type) {
+      const sets = { phase: ['R', 'Y', 'B'], ir_pe: ['R-E', 'Y-E', 'B-E'], ir_pp: ['R-Y', 'Y-B', 'B-R'], ir_between: ['HV-LV', 'HV-E', 'LV-E'] };
+      return sets[type] ? sets[type].map((p) => ({ phase: p })) : [{ phase: '' }];
+    },
+
+    isIsolationActivity: (a) => !!(a.shutdownRequired || a.lotoRequired || a.verifyAbsenceOfVoltage),
+
+    /* safety items answered "No" and not covered by an authorized safe alternative */
+    blockers(ex) {
+      return (ex.safetyChecklist || []).filter((s) => s.response === 'No' && !(s.alternative && s.alternative.note));
+    },
+    safetyComplete: (ex) => (ex.safetyChecklist || []).every((s) => ['Yes', 'No', 'N/A'].includes(s.response)),
+    isBlocked(ex, activity) {
+      return ExecEngine.blockers(ex).filter((s) => s.scope === 'all' || ExecEngine.isIsolationActivity(activity));
+    },
+
+    severityRank: (s) => ({ Critical: 5, High: 4, Medium: 3, Low: 2, Informational: 1 }[s] || 0),
+    topSeverity(list) { return list.reduce((m, o) => (this.severityRank(o.severity) > this.severityRank(m) ? o.severity : m), ''); },
+    isAbnormal: (o) => o.type !== 'Normal' && (!execIsBlank(o.abnormalFinding) || ['Critical', 'High', 'Medium', 'Low'].includes(o.severity) || (o.type !== 'Other' && o.type !== 'Normal')),
+
+    /* refresh the summary fields of every activity from the observation list */
+    sync(ex) {
+      ex.activities.forEach((a) => {
+        const obs = (ex.observations || []).filter((o) => o.activityId === a.activityId);
+        a.observation = obs.map((o) => o.observation).filter(Boolean).join(' | ');
+        a.abnormalFinding = obs.filter((o) => !execIsBlank(o.abnormalFinding)).map((o) => o.abnormalFinding).join(' | ');
+        a.severity = this.topSeverity(obs.filter((o) => this.isAbnormal(o)));
+      });
+      return ex;
+    },
+
+    counts(ex) {
+      const a = ex.activities || [];
+      const readings = [].concat(...a.map((x) => x.actualReadings || []));
+      return {
+        total: a.length, ok: a.filter((x) => x.result === 'OK').length, notOk: a.filter((x) => x.result === 'Not OK').length,
+        na: a.filter((x) => x.result === 'N/A').length, pending: a.filter((x) => x.result === 'Pending').length,
+        readings: readings.length, outOfRange: readings.filter((r) => this.readingState(r).state === 'out').length,
+        abnormal: (ex.observations || []).filter((o) => this.isAbnormal(o)).length,
+        actions: (ex.correctiveActionIds || []).length
+      };
+    },
+
+    /* seconds of active and paused time, derived from stored timestamps so a refresh never loses them */
+    durations(ex, nowMs) {
+      const now = nowMs || Date.now();
+      const since = ex.activeSince ? Date.parse(ex.activeSince) : NaN, pSince = ex.pausedSince ? Date.parse(ex.pausedSince) : NaN;
+      let active = Number(ex.totalActiveDuration) || 0, paused = Number(ex.totalPausedDuration) || 0;
+      if (ex.status === 'In Progress' && Number.isFinite(since)) active += Math.max(0, Math.round((now - since) / 1000));
+      if (ex.status === 'On Hold' && Number.isFinite(pSince)) paused += Math.max(0, Math.round((now - pSince) / 1000));
+      return { active, paused };
+    },
+    fmtDuration(sec) {
+      sec = Math.max(0, Math.round(Number(sec) || 0));
+      const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+      return h ? `${h} h ${m} min` : (m ? `${m} min ${s} s` : `${s} s`);
+    },
+
+    /* all rules that stop a PM being finalised; blockers stop, warnings inform */
+    validate(ex, actions) {
+      const blockers = [], warnings = [];
+      const so = ex.signoff || {};
+      if (execIsBlank(ex.executedBy)) blockers.push('Executed-by (engineer) is missing.');
+      if (execIsBlank(ex.technician)) blockers.push('Technician information is missing.');
+      (ex.safetyChecklist || []).forEach((s, i) => {
+        const n = `Safety check ${i + 1} "${s.label}"`;
+        if (!['Yes', 'No', 'N/A'].includes(s.response)) blockers.push(`${n} has not been answered.`);
+        else if (s.response === 'N/A' && execIsBlank(s.remarks)) blockers.push(`${n} is N/A but has no reason.`);
+        else if (s.response === 'No' && !(s.alternative && s.alternative.note)) blockers.push(`${n} is "No": resolve it or record an authorized safe alternative.`);
+        else if (s.response === 'No') warnings.push(`${n} is "No"; an authorized safe alternative was recorded.`);
+      });
+      const byAction = new Map(); (actions || []).forEach((c) => byAction.set(c.id, c));
+      ex.activities.forEach((a) => {
+        const n = `Activity ${a.sequence} "${a.activityName}"`;
+        if (a.result === 'Pending') { blockers.push(`${n} is still Pending.`); return; }
+        if (a.result === 'N/A' && execIsBlank(a.naReason)) blockers.push(`${n} is N/A but has no reason.`);
+        if (a.result === 'OK' || a.result === 'Not OK') {
+          const ev = this.activityEval(a);
+          if (a.readingRequired && !a.actualReadings.length) blockers.push(`${n}: a mandatory reading is missing.`);
+          else if (ev.empty) blockers.push(`${n}: ${ev.empty} reading(s) are empty or invalid.`);
+          if (a.result === 'OK' && ev.out && execIsBlank(a.overrideRemarks)) blockers.push(`${n} is marked OK although a reading is outside its limits; record the engineer's justification.`);
+          if (this.isIsolationActivity(a) ? this.blockers(ex).length : this.blockers(ex).filter((s) => s.scope === 'all').length) blockers.push(`${n} was recorded while a safety check is still "No".`);
+        }
+        (a.actualReadings || []).forEach((r) => { if (r.calibrationDueDate && SchedDate.valid(r.calibrationDueDate) && r.calibrationDueDate < SchedDate.today()) warnings.push(`${n}: instrument ${r.instrumentName || r.instrumentId || ''} calibration was due ${r.calibrationDueDate}.`); });
+        if (a.result === 'Not OK') {
+          const acts = (a.correctiveActionIds || []).filter((id) => byAction.has(id));
+          const crit = a.severity === 'Critical';
+          const disp = a.disposition && a.disposition.type && !execIsBlank(a.disposition.text);
+          if (!acts.length && !disp) {
+            if (crit) blockers.push(`${n} is a Critical failure: create a corrective action or record an approved disposition / authorized reason.`);
+            else warnings.push(`${n} is Not OK and has no corrective action yet.`);
+          }
+        }
+      });
+      if (execIsBlank(so.executedBy)) blockers.push('Sign-off: "Executed by" is missing.');
+      if (execIsBlank(so.checkedBy)) blockers.push('Sign-off: "Checked by" is missing.');
+      if (EXEC.APPROVAL_REQUIRED && execIsBlank(so.approvedBy)) blockers.push('Sign-off: "Approved by" is missing.');
+      if (!so.declaration) blockers.push('Sign-off: confirm the manual-entry declaration.');
+      if (!SchedDate.valid(so.completionDate)) blockers.push('Sign-off: a valid completion date is required.');
+      else if (so.completionDate > SchedDate.today()) blockers.push('Sign-off: the completion date cannot be in the future.');
+      return { blockers, warnings };
+    },
+
+    /* Completed only when nothing abnormal remains; otherwise Completed With Findings */
+    resolveStatus(ex, actions) {
+      const c = this.counts(ex);
+      const open = (actions || []).some((a) => a.status && !EXEC.CA_DONE.includes(a.status));
+      return c.notOk || c.abnormal || open ? 'Completed With Findings' : 'Completed';
+    },
+
+    tplAct(ex, activityId) { return ((ex.templateSnapshot || {}).activities || []).find((x) => x.activityId === activityId) || {}; }
+  };
+  /* ---- 14c. Services ------------------------------------------------------------------------ */
+  const execEmit = (type, record) => document.dispatchEvent(new CustomEvent('emp:execchange', { detail: { type, record: record || null } }));
+  const execClone = (o) => JSON.parse(JSON.stringify(o));
+  const execLog = (type, message, by) => ({ id: Utils.uid('log'), at: execNowIso(), type, message, by: by || EXEC.USER });
+  const execSeqOf = (list, field, prefix) => list.reduce((m, r) => { const x = new RegExp('^' + prefix + '(\\d+)$').exec(r[field] || ''); return x ? Math.max(m, Number(x[1])) : m; }, 0);
+  const execPad = (n, w) => String(n).padStart(w, '0');
+
+  /* generic safe store: tolerant JSON parsing, corrupt-copy backup, never overwrites data it cannot read */
+  function execMakeStore(key, normalize, label) {
+    return {
+      cache: null, corrupt: false,
+      load() {
+        if (this.cache) return this.cache;
+        let list = [];
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) { const p = JSON.parse(raw); if (!Array.isArray(p)) throw new Error('Unexpected data format'); list = p; }
+        } catch (e) {
+          this.corrupt = true;
+          try { const raw = localStorage.getItem(key); if (raw) localStorage.setItem(key + '_corrupt_backup', raw); } catch (e2) { /* ignore */ }
+          console.warn('[PM Execution] ' + label + ' could not be read; a backup copy was kept.', e);
+        }
+        this.cache = list.filter((r) => r && typeof r === 'object' && (r.id || r.kind)).map(normalize);
+        return this.cache;
+      },
+      commit(next) {
+        try { localStorage.setItem(key, JSON.stringify(next)); } catch (e) { return { ok: false, error: 'The browser storage is full or blocked, so the change could not be saved. Export your data and free some space.' }; }
+        this.cache = next; return { ok: true };
+      },
+      invalidate() { this.cache = null; }
+    };
+  }
+
+  function normalizeActivityExec(a, i) {
+    a = a || {};
+    return Object.assign({
+      activityId: '', activityName: '', activityType: '', sequence: i + 1, result: 'Pending', referenceValue: '', minimumLimit: null, maximumLimit: null,
+      actualReadings: [], observation: '', abnormalFinding: '', severity: '', correctiveActionIds: [], naReason: '', remarks: '', executedBy: '', executedAt: '',
+      readingRequired: false, lotoRequired: false, shutdownRequired: false, verifyAbsenceOfVoltage: false, overrideRemarks: '', disposition: null
+    }, a, {
+      result: EXEC.RESULTS.includes(a.result) ? a.result : 'Pending',
+      actualReadings: Array.isArray(a.actualReadings) ? a.actualReadings.filter((r) => r && typeof r === 'object') : [],
+      correctiveActionIds: Array.isArray(a.correctiveActionIds) ? a.correctiveActionIds : []
+    });
+  }
+  function normalizeExecution(r) {
+    const e = Object.assign({
+      id: '', executionId: '', scheduleId: '', occurrenceId: '', occurrenceRef: '', scheduleRef: '', equipmentId: '', equipmentSnapshot: {}, templateId: '', templateVersion: 1, templateSnapshot: {},
+      scheduledDate: '', originalDueDate: '', revisedDueDate: null, executionStartAt: null, executionEndAt: null, executedBy: '', technician: '', checkedBy: '', approvedBy: '',
+      status: 'Not Started', safetyChecklist: [], activities: [], observations: [], correctiveActionIds: [], totalActiveDuration: 0, totalPausedDuration: 0,
+      completionRemarks: '', createdAt: '', updatedAt: '', completedAt: null, activityLog: [], lastSavedAt: null, activeSince: null, pausedSince: null, resumedAt: null, pausedAt: null,
+      holdReason: '', cancelReason: '', signoff: {}, completionDate: null, completionRef: '', equipmentWarningAck: null, recurrenceNote: '', schemaVersion: EXEC.SCHEMA
+    }, r);
+    if (!EXEC.STATUSES.includes(e.status)) e.status = 'Not Started';
+    e.activities = (Array.isArray(e.activities) ? e.activities : []).map(normalizeActivityExec);
+    e.safetyChecklist = (Array.isArray(e.safetyChecklist) ? e.safetyChecklist : []).filter((s) => s && typeof s === 'object');
+    e.observations = (Array.isArray(e.observations) ? e.observations : []).filter((s) => s && typeof s === 'object');
+    e.correctiveActionIds = Array.isArray(e.correctiveActionIds) ? e.correctiveActionIds : [];
+    e.activityLog = (Array.isArray(e.activityLog) ? e.activityLog : []).filter((l) => l && typeof l === 'object');
+    e.signoff = e.signoff && typeof e.signoff === 'object' ? e.signoff : {};
+    return e;
+  }
+  function normalizeAction(r) {
+    const a = Object.assign({
+      id: '', actionId: '', executionId: '', executionRef: '', occurrenceId: '', equipmentId: '', equipmentName: '', activityId: '', activityName: '', problemTitle: '', problemDescription: '', rootCause: '',
+      recommendedAction: '', priority: 'Medium', assignedEngineer: '', assignedTechnician: '', targetDate: '', status: 'Open', remarks: '', createdAt: '', updatedAt: '', completedAt: null, activityLog: [], schemaVersion: EXEC.SCHEMA
+    }, r);
+    if (!EXEC.CA_STATUSES.includes(a.status)) a.status = 'Open';
+    if (!EXEC.CA_PRIORITIES.includes(a.priority)) a.priority = 'Medium';
+    a.activityLog = (Array.isArray(a.activityLog) ? a.activityLog : []).filter((l) => l && typeof l === 'object');
+    return a;
+  }
+  const ExecStore = execMakeStore(EXEC.KEY, normalizeExecution, 'Executions');
+  const ExecActionStore = execMakeStore(EXEC.ACTIONS_KEY, normalizeAction, 'Corrective actions');
+  const ExecLogStore = execMakeStore(EXEC.LOG_KEY, (x) => x, 'Execution logs');
+
+  const ExecLog = {
+    add(entry) {
+      const list = ExecLogStore.load().slice();
+      list.unshift(Object.assign({ id: Utils.uid('xl'), at: execNowIso(), kind: 'system', by: EXEC.USER }, entry));
+      const sys = list.filter((x) => x.kind !== 'history');
+      const keep = new Set(sys.slice(0, EXEC.LOG_LIMIT).map((x) => x.id));
+      return ExecLogStore.commit(list.filter((x) => x.kind === 'history' || keep.has(x.id)));
+    },
+    system: () => ExecLogStore.load().filter((x) => x.kind !== 'history'),
+    history: (equipmentId) => ExecLogStore.load().filter((x) => x.kind === 'history' && (!equipmentId || x.equipmentId === equipmentId)).sort((a, b) => str(b.completionDate).localeCompare(str(a.completionDate)) || str(b.at).localeCompare(str(a.at)))
+  };
+
+  function execEquipmentSnapshot(rec, sch) {
+    if (!rec) return Object.assign({}, schedEq(sch), { specs: [] });
+    const m = rec.manufacturerDetails || {}, inst = rec.installationDetails || {}, sp = rec.technicalSpecifications || {};
+    const specs = [];
+    Object.keys(FIELDS).forEach((k) => { const v = specDisplay(sp, k); if (v !== '') specs.push({ label: FIELDS[k].label || k, value: String(v) }); });
+    return {
+      equipmentId: rec.equipmentId, equipmentName: rec.equipmentName, category: rec.category, location: rec.location, criticality: rec.criticality, status: rec.status, archived: !!rec.archived,
+      manufacturer: m.manufacturer || '', modelNumber: m.modelNumber || '', serialNumber: m.serialNumber || '', installationDate: inst.installationDate || '', specs, capturedAt: execNowIso()
+    };
+  }
+
+  const ExecService = {
+    /* ----- reads ----- */
+    getPMExecutions() { return ExecStore.load().slice(); },
+    getPMExecutionById(id) { const k = str(id).toLowerCase(); return ExecStore.load().find((e) => e.id === id || e.executionId.toLowerCase() === k) || null; },
+    getPMExecutionByOccurrenceId(occId) {
+      const l = ExecStore.load().filter((e) => e.occurrenceId === occId || e.occurrenceRef === occId);
+      return l.find((e) => EXEC.ACTIVE.includes(e.status)) || l.filter((e) => EXEC.DONE.includes(e.status)).pop() || l[l.length - 1] || null;
+    },
+    activeForOccurrence(occId) { return ExecStore.load().find((e) => (e.occurrenceId === occId || e.occurrenceRef === occId) && EXEC.ACTIVE.includes(e.status)) || null; },
+    invalidate() { ExecStore.invalidate(); ExecActionStore.invalidate(); ExecLogStore.invalidate(); },
+    isEditable: (e) => !!e && e.status === 'In Progress',
+
+    /* ----- persistence of one execution (the single write path) ----- */
+    _commit(ex, logMsg, logType, quiet) {
+      const list = ExecStore.load();
+      const idx = list.findIndex((e) => e.id === ex.id);
+      if (idx < 0) return { ok: false, error: 'Execution was not found.' };
+      const next = ExecEngine.sync(normalizeExecution(execClone(ex)));
+      next.updatedAt = execNowIso(); next.lastSavedAt = next.updatedAt;
+      if (logMsg) next.activityLog.unshift(execLog(logType || 'updated', logMsg));
+      const copy = list.slice(); copy[idx] = next;
+      const res = ExecStore.commit(copy);
+      if (!res.ok) return res;
+      if (!quiet) execEmit(logType || 'updated', next);
+      return { ok: true, record: next };
+    },
+
+    /* ----- create: only from a Phase 4 occurrence; exact template version snapshot ----- */
+    createPMExecution(occurrenceId, opts = {}) {
+      let found = null;
+      SchedService.getPMSchedules().forEach((s) => { const o = s.occurrences.find((x) => x.occurrenceId === occurrenceId || x.id === occurrenceId); if (o && !found) found = { s, o }; });
+      if (!found) return { ok: false, error: 'This occurrence was not found in the PM Scheduler.' };
+      const { s, o } = found;
+      if (s.status === 'Cancelled') return { ok: false, error: 'The schedule is cancelled.' };
+      if (s.status === 'Paused') return { ok: false, error: 'The schedule is paused. Resume it in the PM Scheduler first.' };
+      if (o.status !== 'Open') return { ok: false, error: `This occurrence is ${o.status}; only an open occurrence can be executed.` };
+      const dup = this.activeForOccurrence(o.occurrenceId);
+      if (dup) return { ok: false, duplicate: true, existing: dup, error: `${dup.executionId} is already ${dup.status} for this occurrence. Resume it instead of starting another.` };
+      const ctx = SchedService.phase5.getOccurrenceForExecution(s.id, o.id);
+      const tpl = ctx && ctx.template;
+      if (!tpl || !Array.isArray(tpl.activities) || !tpl.activities.length) return { ok: false, error: `The saved template version (${s.templateId} v${s.templateVersion}) is not available, so this PM cannot be executed safely.` };
+      const rec = EqStore.load().find((r) => r.equipmentId === s.equipmentId);
+      const inactive = !rec ? 'The equipment record no longer exists.' : (rec.archived ? 'This equipment is archived.' : (rec.status === 'Out of Service' ? 'This equipment is Out of Service.' : ''));
+      if (inactive && !(opts.ack && str(opts.ack.by).trim() && str(opts.ack.reason).trim())) return { ok: false, needsAck: true, warning: inactive, error: inactive + ' Authorized confirmation is required.' };
+      const now = execNowIso();
+      const all = ExecStore.load();
+      const num = Math.max(execSeqOf(all, 'executionId', 'PM-EXE-'), 0) + 1;
+      const acts = tpl.activities.slice().sort((a, b) => (a.sequence || 0) - (b.sequence || 0)).map((a, i) => {
+        const lim = ExecEngine.parseLimits(a.referenceValue);
+        return normalizeActivityExec({
+          activityId: a.activityId, activityName: a.activityName, activityType: a.activityType, sequence: i + 1, referenceValue: a.referenceValue || '', minimumLimit: lim.min, maximumLimit: lim.max,
+          readingRequired: PM.TEST_TYPES.includes(a.activityType), lotoRequired: !!a.lotoRequired, shutdownRequired: !!a.shutdownRequired, verifyAbsenceOfVoltage: !!a.verifyAbsenceOfVoltage
+        }, i);
+      });
+      const ex = normalizeExecution({
+        id: Utils.uid('exe'), executionId: 'PM-EXE-' + execPad(num, 4), scheduleId: s.scheduleId, scheduleRef: s.id, occurrenceId: o.occurrenceId, occurrenceRef: o.id, equipmentId: s.equipmentId,
+        equipmentSnapshot: execEquipmentSnapshot(rec, s), templateId: s.templateId, templateVersion: s.templateVersion, templateSnapshot: execClone(tpl),
+        scheduledDate: SchedEngine.effectiveDate(o), originalDueDate: o.originalDueDate, revisedDueDate: o.revisedDueDate,
+        executedBy: o.assignedEngineer || s.assignedEngineer || '', technician: o.assignedTechnician || s.assignedTechnician || '',
+        status: 'Not Started', priority: s.priority,
+        safetyChecklist: EXEC.SAFETY_ITEMS.map((i) => ({ key: i.key, label: i.label, scope: i.scope, response: '', remarks: '', verifiedBy: '', verifiedAt: '', alternative: null })),
+        activities: acts, equipmentWarningAck: inactive ? { warning: inactive, by: str(opts.ack.by).trim(), reason: str(opts.ack.reason).trim(), at: now } : null,
+        createdAt: now, updatedAt: now, lastSavedAt: now, activityLog: [execLog('created', `Execution created from ${o.occurrenceId} using template ${s.templateId} v${s.templateVersion}.${inactive ? ' Inactive-equipment warning acknowledged by ' + str(opts.ack.by).trim() + '.' : ''}`)]
+      });
+      ex.priority = s.priority;
+      const res = ExecStore.commit(all.concat([ex]));
+      if (!res.ok) return res;
+      ExecLog.add({ type: 'created', executionId: ex.executionId, message: `${ex.executionId} created for ${ex.equipmentId} (${o.occurrenceId}).` });
+      execEmit('created', ex);
+      return { ok: true, record: ex };
+    },
+
+    startPMExecution(id) {
+      const ex = this.getPMExecutionById(id); if (!ex) return { ok: false, error: 'Execution was not found.' };
+      if (ex.status !== 'Not Started') return { ok: false, error: `Execution is already ${ex.status}.` };
+      const now = execNowIso(); const n = execClone(ex);
+      n.status = 'In Progress'; n.executionStartAt = now; n.activeSince = now;
+      return this._commit(n, 'Execution started.', 'started');
+    },
+    updatePMExecution(id, data) {
+      const ex = this.getPMExecutionById(id); if (!ex) return { ok: false, error: 'Execution was not found.' };
+      if (!EXEC.ACTIVE.includes(ex.status)) return { ok: false, error: `A ${ex.status} execution can no longer be edited.` };
+      if (ex.status === 'On Hold') return { ok: false, error: 'Resume the execution before editing.' };
+      const allowed = ['safetyChecklist', 'activities', 'observations', 'executedBy', 'technician', 'checkedBy', 'approvedBy', 'completionRemarks', 'signoff', 'completionDate'];
+      const n = execClone(ex);
+      Object.keys(data || {}).forEach((k) => { if (allowed.includes(k)) n[k] = data[k]; });
+      return this._commit(n, '', 'draft', true);
+    },
+    savePMExecutionProgress(id) {
+      const ex = this.getPMExecutionById(id); if (!ex) return { ok: false, error: 'Execution was not found.' };
+      return this._commit(execClone(ex), 'Progress saved.', 'saved');
+    },
+    pausePMExecution(id, reason) {
+      const ex = this.getPMExecutionById(id); if (!ex) return { ok: false, error: 'Execution was not found.' };
+      if (ex.status !== 'In Progress') return { ok: false, error: 'Only an execution in progress can be put on hold.' };
+      if (execIsBlank(reason)) return { ok: false, error: 'A reason is required to put the execution on hold.' };
+      const now = execNowIso(); const n = execClone(ex);
+      n.totalActiveDuration += Math.max(0, Math.round((Date.parse(now) - Date.parse(n.activeSince || now)) / 1000));
+      n.status = 'On Hold'; n.pausedAt = now; n.pausedSince = now; n.activeSince = null; n.holdReason = str(reason).trim();
+      return this._commit(n, `Put on hold. Reason: ${n.holdReason}`, 'paused');
+    },
+    resumePMExecution(id) {
+      const ex = this.getPMExecutionById(id); if (!ex) return { ok: false, error: 'Execution was not found.' };
+      if (ex.status === 'Not Started') return this.startPMExecution(id);
+      if (ex.status !== 'On Hold') return { ok: false, error: ex.status === 'In Progress' ? 'Execution is already in progress.' : `A ${ex.status} execution cannot be resumed.` };
+      const now = execNowIso(); const n = execClone(ex);
+      n.totalPausedDuration += Math.max(0, Math.round((Date.parse(now) - Date.parse(n.pausedSince || now)) / 1000));
+      n.status = 'In Progress'; n.resumedAt = now; n.activeSince = now; n.pausedSince = null; n.holdReason = '';
+      return this._commit(n, 'Execution resumed.', 'resumed');
+    },
+    cancelPMExecution(id, reason, authorizedBy) {
+      const ex = this.getPMExecutionById(id); if (!ex) return { ok: false, error: 'Execution was not found.' };
+      if (!EXEC.ACTIVE.includes(ex.status)) return { ok: false, error: `A ${ex.status} execution cannot be cancelled.` };
+      if (execIsBlank(reason)) return { ok: false, error: 'A reason is required to cancel the execution.' };
+      if (EXEC.CANCEL_AUTH_REQUIRED && execIsBlank(authorizedBy)) return { ok: false, error: 'Authorization is required to cancel the execution.' };
+      const now = execNowIso(); const n = execClone(ex);
+      if (n.status === 'In Progress') n.totalActiveDuration += Math.max(0, Math.round((Date.parse(now) - Date.parse(n.activeSince || now)) / 1000));
+      if (n.status === 'On Hold') n.totalPausedDuration += Math.max(0, Math.round((Date.parse(now) - Date.parse(n.pausedSince || now)) / 1000));
+      n.status = 'Cancelled'; n.cancelReason = str(reason).trim(); n.activeSince = null; n.pausedSince = null; n.executionEndAt = now;
+      const res = this._commit(n, `Cancelled. Reason: ${n.cancelReason}${authorizedBy ? ' (authorized by ' + str(authorizedBy).trim() + ')' : ''}. The PM occurrence stays open.`, 'cancelled');
+      if (res.ok) ExecLog.add({ type: 'cancelled', executionId: n.executionId, message: `${n.executionId} cancelled: ${n.cancelReason}` });
+      return res;
+    },
+
+    /* ----- finalisation ----- */
+    actionsOf(ex) { return ExecActionStore.load().filter((a) => a.executionRef === ex.id); },
+    validateFinalization(ex) { return ExecEngine.validate(ex, this.actionsOf(ex)); },
+    completePMExecution(id, signoff) {
+      const cur = this.getPMExecutionById(id); if (!cur) return { ok: false, error: 'Execution was not found.' };
+      if (cur.status !== 'In Progress') return { ok: false, error: cur.status === 'On Hold' ? 'Resume the execution before completing it.' : `A ${cur.status} execution cannot be completed.` };
+      const n = execClone(cur);
+      n.signoff = Object.assign({}, n.signoff, signoff || {});
+      n.checkedBy = n.signoff.checkedBy || n.checkedBy; n.approvedBy = n.signoff.approvedBy || n.approvedBy;
+      if (signoff && signoff.completionRemarks !== undefined) n.completionRemarks = signoff.completionRemarks;
+      ExecEngine.sync(n);
+      const v = ExecEngine.validate(n, this.actionsOf(n));
+      if (v.blockers.length) return { ok: false, blockers: v.blockers, warnings: v.warnings, error: 'The PM cannot be completed yet.' };
+      const ctx = SchedService.phase5.getOccurrenceForExecution(n.scheduleRef, n.occurrenceRef);
+      if (!ctx || ctx.occurrence.status !== 'Open') return { ok: false, error: 'The PM Scheduler occurrence is no longer open, so this execution cannot be completed.' };
+      const now = execNowIso();
+      n.status = ExecEngine.resolveStatus(n, this.actionsOf(n));
+      n.totalActiveDuration += Math.max(0, Math.round((Date.parse(now) - Date.parse(n.activeSince || now)) / 1000));
+      n.activeSince = null; n.executionEndAt = now; n.completedAt = now; n.completionDate = n.signoff.completionDate; n.completionRef = n.executionId;
+      n.signoff.method = 'Manual entry (no login system)'; n.signoff.signedAt = now;
+      const saved = this._commit(n, `Completed as "${n.status}" on ${n.completionDate}.`, 'completed', true);
+      if (!saved.ok) return saved;
+      const rc = SchedService.phase5.recordCompletion(n.scheduleRef, n.occurrenceRef, { completionRef: n.executionId, completionDate: n.completionDate });
+      if (!rc.ok) { this._commit(cur, '', 'reverted', true); return { ok: false, error: 'The PM Scheduler rejected the completion: ' + rc.error }; }
+      let rec = { nextCreated: !!rc.nextCreated, nextDate: rc.nextDate || '', duplicate: !!rc.duplicate, note: rc.note || '' };
+      const sch = SchedService.getPMScheduleById(n.scheduleRef);
+      if (sch && sch.recurrencePolicy === 'fixed_calendar') rec = SchedService.phase5.ensureNextFixedCalendar(n.scheduleRef);
+      const final = execClone(saved.record);
+      final.recurrenceNote = rec.nextCreated ? `Next PM ${rec.nextDate} created (${sch ? sch.recurrencePolicy.replace('_', ' ') : ''}).` : (rec.note || 'No next occurrence was created.');
+      this._commit(final, 'Scheduler updated: ' + final.recurrenceNote, 'scheduler', true);
+      if (rec.duplicate) ExecLog.add({ type: 'duplicate-prevented', executionId: n.executionId, message: `Duplicate prevention: ${rec.note}` });
+      const sum = ExecEngine.counts(final);
+      ExecLog.add({ type: 'completed', executionId: n.executionId, message: `${n.executionId} completed as ${final.status} (${sum.ok} OK, ${sum.notOk} Not OK, ${sum.na} N/A).` });
+      ExecLog.add({
+        kind: 'history', type: 'pm-execution', executionId: n.executionId, executionRef: n.id, scheduleId: n.scheduleId, equipmentId: n.equipmentId, templateId: n.templateId, templateVersion: n.templateVersion,
+        scheduledDate: n.scheduledDate, completionDate: n.completionDate, status: final.status,
+        inspectionSummary: { total: sum.total, ok: sum.ok, notOk: sum.notOk, na: sum.na }, readingsSummary: { count: sum.readings, outOfRange: sum.outOfRange }, abnormalFindings: sum.abnormal,
+        correctiveActionRefs: this.actionsOf(final).map((a) => a.actionId), executedBy: n.signoff.executedBy, approvedBy: n.signoff.approvedBy || '', remarks: n.completionRemarks, link: '#/pm-execution/view/' + n.id
+      });
+      try {
+        const rec2 = EqStore.load().find((r) => r.equipmentId === n.equipmentId);
+        if (rec2) EquipmentService.mutate(rec2.id, (r) => r, 'pm-executed', `PM executed: ${n.executionId} (${n.templateId} v${n.templateVersion}) completed ${n.completionDate} as ${final.status}.`);
+      } catch (e) { console.warn('[PM Execution] Equipment history note failed', e); }
+      execEmit('completed', final);
+      return { ok: true, record: final, warnings: v.warnings, recurrence: rec };
+    },
+
+    /* ----- corrective actions ----- */
+    getCorrectiveActions(f = {}) {
+      const q = str(f.q).toLowerCase(); const today = SchedDate.today();
+      return ExecActionStore.load().filter((a) => {
+        if (f.status && a.status !== f.status) return false;
+        if (f.priority && a.priority !== f.priority) return false;
+        if (f.equipmentId && a.equipmentId !== f.equipmentId) return false;
+        if (f.executionId && a.executionId !== f.executionId) return false;
+        if (f.assigned && a.assignedEngineer !== f.assigned && a.assignedTechnician !== f.assigned) return false;
+        if (f.overdue && !this.isOverdue(a, today)) return false;
+        if (q && ![a.actionId, a.executionId, a.equipmentId, a.equipmentName, a.problemTitle, a.problemDescription, a.assignedEngineer, a.assignedTechnician, a.status, a.priority].join(' ').toLowerCase().includes(q)) return false;
+        return true;
+      });
+    },
+    getCorrectiveActionById(id) { return ExecActionStore.load().find((a) => a.id === id || a.actionId === id) || null; },
+    isOverdue: (a, today) => !!a.targetDate && !EXEC.CA_DONE.includes(a.status) && a.targetDate < (today || SchedDate.today()),
+    validateAction(d) {
+      const e = {};
+      if (execIsBlank(d.problemTitle)) e.problemTitle = 'Enter a problem title.';
+      if (execIsBlank(d.recommendedAction)) e.recommendedAction = 'Enter the recommended action.';
+      if (!EXEC.CA_PRIORITIES.includes(d.priority)) e.priority = 'Choose a priority.';
+      if (d.targetDate && !SchedDate.valid(d.targetDate)) e.targetDate = 'Enter a valid target date.';
+      return e;
+    },
+    createCorrectiveAction(executionId, activityId, data) {
+      const ex = this.getPMExecutionById(executionId); if (!ex) return { ok: false, error: 'Execution was not found.' };
+      if (ex.status === 'Cancelled') return { ok: false, error: 'A cancelled execution cannot get corrective actions.' };
+      const act = ex.activities.find((a) => a.activityId === activityId);
+      if (!act) return { ok: false, error: 'Activity was not found.' };
+      if (act.result !== 'Not OK') return { ok: false, error: 'Corrective actions can only be created from a Not OK activity.' };
+      const errors = this.validateAction(data); if (Object.keys(errors).length) return { ok: false, errors };
+      const all = ExecActionStore.load(); const now = execNowIso();
+      const a = normalizeAction({
+        id: Utils.uid('ca'), actionId: 'CA-' + execPad(execSeqOf(all, 'actionId', 'CA-') + 1, 4), executionId: ex.executionId, executionRef: ex.id, occurrenceId: ex.occurrenceId, equipmentId: ex.equipmentId,
+        equipmentName: ex.equipmentSnapshot.equipmentName || '', activityId, activityName: act.activityName, problemTitle: str(data.problemTitle).trim(), problemDescription: str(data.problemDescription).trim(),
+        rootCause: str(data.rootCause).trim(), recommendedAction: str(data.recommendedAction).trim(), priority: data.priority, assignedEngineer: str(data.assignedEngineer).trim(), assignedTechnician: str(data.assignedTechnician).trim(),
+        targetDate: data.targetDate || '', status: (data.assignedEngineer || data.assignedTechnician) ? 'Assigned' : 'Open', remarks: str(data.remarks).trim(), createdAt: now, updatedAt: now,
+        activityLog: [execLog('created', `Corrective action created from ${ex.executionId} activity ${act.sequence}. The failed activity is NOT repaired by creating an action.`)]
+      });
+      const res = ExecActionStore.commit(all.concat([a])); if (!res.ok) return res;
+      const n = execClone(ex);
+      n.correctiveActionIds.push(a.id); n.activities.find((x) => x.activityId === activityId).correctiveActionIds.push(a.id);
+      this._commit(n, `Corrective action ${a.actionId} created for activity ${act.sequence}.`, 'action');
+      execEmit('action', a);
+      return { ok: true, record: a };
+    },
+    updateCorrectiveAction(id, patch) {
+      const all = ExecActionStore.load(); const i = all.findIndex((a) => a.id === id || a.actionId === id);
+      if (i < 0) return { ok: false, error: 'Corrective action was not found.' };
+      const cur = all[i]; const n = Object.assign({}, cur, patch || {});
+      const errors = this.validateAction(n); if (Object.keys(errors).length) return { ok: false, errors };
+      const changes = [];
+      ['problemTitle', 'problemDescription', 'rootCause', 'recommendedAction', 'priority', 'assignedEngineer', 'assignedTechnician', 'targetDate', 'remarks'].forEach((k) => { if (str(cur[k]) !== str(n[k])) changes.push(k); });
+      if (!changes.length) return { ok: true, record: cur, unchanged: true };
+      if ((patch.assignedEngineer || patch.assignedTechnician) && cur.status === 'Open') n.status = 'Assigned';
+      n.updatedAt = execNowIso(); n.activityLog = [execLog('edited', `Edited: ${changes.join(', ')}.`)].concat(cur.activityLog);
+      const copy = all.slice(); copy[i] = normalizeAction(n);
+      const res = ExecActionStore.commit(copy); if (!res.ok) return res;
+      execEmit('action', copy[i]); return { ok: true, record: copy[i] };
+    },
+    setCorrectiveActionStatus(id, status, remarks, completionDate) {
+      const all = ExecActionStore.load(); const i = all.findIndex((a) => a.id === id || a.actionId === id);
+      if (i < 0) return { ok: false, error: 'Corrective action was not found.' };
+      if (!EXEC.CA_STATUSES.includes(status)) return { ok: false, error: 'Choose a valid status.' };
+      const cur = all[i];
+      if (['Completed', 'Deferred', 'Closed'].includes(status) && execIsBlank(remarks)) return { ok: false, error: `Remarks are required to set the status to ${status}.` };
+      if (status === 'Closed' && cur.status !== 'Completed') return { ok: false, error: 'Only a completed action can be closed.' };
+      if (status === 'Completed' && completionDate && !SchedDate.valid(completionDate)) return { ok: false, error: 'Enter a valid completion date.' };
+      const n = Object.assign({}, cur, { status, updatedAt: execNowIso() });
+      if (status === 'Completed') n.completedAt = completionDate || SchedDate.today();
+      if (['Open', 'Assigned', 'In Progress'].includes(status)) n.completedAt = null;
+      n.activityLog = [execLog('status', `Status ${cur.status} → ${status}.${remarks ? ' ' + str(remarks).trim() : ''}`)].concat(cur.activityLog);
+      const copy = all.slice(); copy[i] = n;
+      const res = ExecActionStore.commit(copy); if (!res.ok) return res;
+      execEmit('action', n); return { ok: true, record: n };
+    },
+    addActionProgress(id, remarks) {
+      const all = ExecActionStore.load(); const i = all.findIndex((a) => a.id === id || a.actionId === id);
+      if (i < 0) return { ok: false, error: 'Corrective action was not found.' };
+      if (execIsBlank(remarks)) return { ok: false, error: 'Enter the progress remarks.' };
+      const n = Object.assign({}, all[i], { updatedAt: execNowIso() });
+      n.activityLog = [execLog('progress', str(remarks).trim())].concat(all[i].activityLog);
+      const copy = all.slice(); copy[i] = n; const res = ExecActionStore.commit(copy); if (!res.ok) return res;
+      execEmit('action', n); return { ok: true, record: n };
+    },
+    actionStats() {
+      const l = ExecActionStore.load(); const t = SchedDate.today();
+      return {
+        total: l.length, open: l.filter((a) => a.status === 'Open' || a.status === 'Assigned').length, inProgress: l.filter((a) => a.status === 'In Progress').length,
+        overdue: l.filter((a) => this.isOverdue(a, t)).length, completed: l.filter((a) => EXEC.CA_DONE.includes(a.status)).length,
+        criticalPending: l.filter((a) => a.priority === 'Critical' && !EXEC.CA_DONE.includes(a.status)).length, openAll: l.filter((a) => EXEC.CA_OPEN.includes(a.status)).length
+      };
+    },
+
+    /* ----- PM jobs: Phase 4 occurrences joined with their execution ----- */
+    jobRows() {
+      const t = SchedDate.today(); const horizon = SchedDate.addDays(t, SCHED.UPCOMING_DAYS);
+      const byOcc = new Map(); ExecStore.load().forEach((e) => { const k = e.occurrenceRef; if (!byOcc.has(k)) byOcc.set(k, []); byOcc.get(k).push(e); });
+      const rows = [];
+      SchedService.occurrenceRows({ includeCancelledSchedules: true }).forEach((r) => {
+        const exs = byOcc.get(r.occ.id) || [];
+        const ex = exs.find((e) => EXEC.ACTIVE.includes(e.status)) || exs.filter((e) => EXEC.DONE.includes(e.status)).pop() || null;
+        if (!ex) {
+          if (r.sch.status === 'Cancelled' || r.occ.status === 'Skipped' || r.occ.status === 'Cancelled') return;
+          if (r.occ.status === 'Open' && r.date > horizon) return;
+        }
+        const eq = schedEq(r.sch);
+        const counts = ex ? ExecEngine.counts(ex) : null;
+        rows.push({
+          key: r.occ.id, sch: r.sch, occ: r.occ, ex, date: r.date, schedStatus: r.status, eq, priority: r.sch.priority,
+          execStatus: ex ? ex.status : (r.occ.status === 'Completed' ? 'Completed' : 'Not Started'),
+          engineer: (ex && ex.executedBy) || r.occ.assignedEngineer || r.sch.assignedEngineer || '', technician: (ex && ex.technician) || r.occ.assignedTechnician || r.sch.assignedTechnician || '',
+          template: (r.sch.templateSnapshot || {}).templateName || r.sch.templateId, version: r.sch.templateVersion,
+          inspection: counts ? (counts.notOk ? 'Failed' : (EXEC.DONE.includes(ex.status) ? 'Passed' : 'Pending')) : 'Pending', counts
+        });
+      });
+      return rows;
+    },
+    stats(rowsIn) {
+      const rows = rowsIn || this.jobRows(); const exs = ExecStore.load().filter((e) => e.status !== 'Cancelled');
+      const t = SchedDate.today(); const p = SchedDate.parts(t); const ms = SchedDate.monthStart(p.y, p.m), me = SchedDate.monthEnd(p.y, p.m);
+      const active = exs.filter((e) => EXEC.ACTIVE.includes(e.status));
+      const done = rows.filter((r) => r.execStatus === 'Completed' || r.execStatus === 'Completed With Findings').length;
+      const due = rows.filter((r) => !EXEC.DONE.includes(r.execStatus) && (r.schedStatus === 'Due Today' || r.schedStatus === 'Overdue')).length;
+      const as = this.actionStats();
+      return {
+        total: rows.length, dueToday: rows.filter((r) => !EXEC.DONE.includes(r.execStatus) && r.schedStatus === 'Due Today').length,
+        overdue: rows.filter((r) => !EXEC.DONE.includes(r.execStatus) && r.schedStatus === 'Overdue').length,
+        inProgress: exs.filter((e) => e.status === 'In Progress').length, onHold: exs.filter((e) => e.status === 'On Hold').length,
+        pendingInspection: active.filter((e) => e.activities.some((a) => a.result === 'Pending')).length,
+        completedMonth: exs.filter((e) => EXEC.DONE.includes(e.status) && e.completionDate >= ms && e.completionDate <= me).length,
+        failed: exs.filter((e) => e.activities.some((a) => a.result === 'Not OK')).length,
+        openActions: as.openAll, completion: done + due ? Math.round((done / (done + due)) * 100) : null, actions: as
+      };
+    },
+
+    /* ----- reports and CSV ----- */
+    readingRows(ex) {
+      const rows = [];
+      ex.activities.forEach((a) => (a.actualReadings || []).forEach((r) => {
+        const st = ExecEngine.readingState(r);
+        rows.push([ex.executionId, ex.equipmentId, a.sequence, a.activityName, r.parameterName, r.phase, r.valueType, r.referenceValue, r.minimumLimit, r.maximumLimit, r.actualValue, r.unit, st.state === 'nolimit' ? 'Reference Limit Not Configured' : st.state, r.instrumentName, r.instrumentId, r.calibrationDueDate, r.readingAt, r.recordedBy]);
+      }));
+      return rows;
+    },
+    readingsCsv(list) {
+      const head = ['Execution ID', 'Equipment ID', 'Activity No', 'Activity', 'Parameter', 'Phase', 'Type', 'Reference', 'Minimum', 'Maximum', 'Actual', 'Unit', 'Limit check', 'Instrument', 'Instrument ID', 'Calibration due', 'Reading time', 'Recorded by'];
+      return Csv.stringify([head].concat([].concat(...list.map((e) => this.readingRows(e)))));
+    },
+    actionsCsv(list) {
+      const head = ['Action ID', 'Execution ID', 'Occurrence', 'Equipment ID', 'Equipment', 'Activity', 'Problem', 'Description', 'Root cause', 'Recommended action', 'Priority', 'Engineer', 'Technician', 'Target date', 'Status', 'Overdue', 'Completed', 'Remarks'];
+      return Csv.stringify([head].concat(list.map((a) => [a.actionId, a.executionId, a.occurrenceId, a.equipmentId, a.equipmentName, a.activityName, a.problemTitle, a.problemDescription, a.rootCause, a.recommendedAction, a.priority, a.assignedEngineer, a.assignedTechnician, a.targetDate, a.status, this.isOverdue(a) ? 'Yes' : 'No', a.completedAt || '', a.remarks])));
+    },
+    countFor(field, value) { try { return ExecStore.load().filter((e) => e[field] === value && e.status !== 'Cancelled' && e.status !== 'Not Started').length; } catch (e) { return 0; } }
+  };
+
+  /* delete protection in Phases 2 to 4 */
+  function execCountFor(field, value) { return ExecService.countFor(field, value); }
+  /* ---- 14d. Views --------------------------------------------------------------------------- */
+  const ExecHost = { el: null, current: null };
+  const execFmtDate = (d) => (d && SchedDate.valid(d) ? Dt.format(d) : '\u2014');
+  const execFmtTime = (iso) => { if (!iso) return '\u2014'; const d = new Date(iso); return Number.isNaN(d.getTime()) ? '\u2014' : d.toLocaleString(); };
+  const execLocalInput = (iso) => { const d = iso ? new Date(iso) : new Date(); if (Number.isNaN(d.getTime())) return ''; const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+  const execFromLocalInput = (v) => { const d = new Date(v); return Number.isNaN(d.getTime()) ? '' : d.toISOString(); };
+  const execRoute = (sub) => Router.go('pm-execution' + (sub ? '/' + sub : ''));
+
+  const ExecUI = {
+    statusBadge(s) {
+      const tone = { 'Not Started': 'plain', 'In Progress': 'info', 'On Hold': 'warning', Completed: 'success', 'Completed With Findings': 'warning', Cancelled: 'plain', Upcoming: 'info', 'Due Today': 'warning', Overdue: 'danger', Paused: 'warning', Failed: 'danger', Passed: 'success', Pending: 'plain' }[s] || 'plain';
+      return `<span class="badge badge--${tone} ex-st">${esc(s)}</span>`;
+    },
+    resultBadge(r) { return `<span class="badge badge--${{ OK: 'success', 'Not OK': 'danger', 'N/A': 'plain', Pending: 'warning' }[r] || 'plain'} ex-res">${esc(r)}</span>`; },
+    prioBadge(p) { return `<span class="badge badge--plain badge--${{ Critical: 'danger', High: 'warning', Medium: 'info', Low: 'success', Informational: 'info' }[p] || 'info'}">${esc(p || '\u2014')}</span>`; },
+    head(active, crumb) {
+      const tabs = [['', 'PM Jobs', 'clipboard-check'], ['start', 'Start PM', 'zap'], ['actions', 'Corrective Actions', 'alert']];
+      return `<header class="page-head"><div>
+          <nav class="crumbs" aria-label="Breadcrumb"><a href="#/dashboard">Home</a>${Utils.icon('chevron-right', 'icon--sm')}${crumb ? `<a href="#/pm-execution">PM Execution</a>${Utils.icon('chevron-right', 'icon--sm')}<span aria-current="page">${esc(crumb)}</span>` : '<span aria-current="page">PM Execution</span>'}</nav>
+          <h1 class="page-title" id="title-pm-execution">PM EXECUTION</h1>
+          <p class="page-sub">Carry out scheduled preventive maintenance step by step, record safety checks, readings and findings, and close the PM in the scheduler.</p></div></header>
+        <nav class="sd-tabs" aria-label="PM Execution sections">${tabs.map(([to, label]) => `<a class="sd-tab${active === to ? ' is-active' : ''}" href="#/pm-execution${to ? '/' + to : ''}"${active === to ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>`;
+    },
+    statCards(st, link) {
+      const defs = [['Total PM Jobs', 'clipboard-check', 'navy', st.total, 'all'], ['Due Today', 'clock', 'amber', st.dueToday, 'due'], ['Overdue PM', 'alert', 'red', st.overdue, 'overdue'], ['In Progress', 'activity', 'teal', st.inProgress, 'progress'],
+        ['Pending Inspection', 'hourglass', 'amber', st.pendingInspection, 'progress'], ['Completed This Month', 'check-circle', 'green', st.completedMonth, 'done'], ['Failed Inspections', 'x', 'red', st.failed, 'failed'],
+        ['Open Corrective Actions', 'wrench', 'amber', st.openActions, 'actions'], ['PM Completion %', 'percent', 'green', st.completion === null ? '\u2014' : st.completion + '%', '']];
+      return defs.map(([label, icon, tone, value, tab]) => {
+        const inner = `<span class="stat__icon">${Utils.icon(icon)}</span><span class="stat__text"><span class="stat__value">${typeof value === 'number' ? Utils.formatNumber(value) : value}</span><span class="stat__label">${label}</span></span>`;
+        const tip = label === 'PM Completion %' ? ' title="Completed PM jobs \u00f7 (completed + jobs already due or overdue). Shown as \u2014 until a PM has fallen due."' : '';
+        if (link) return `<a class="stat kpi--${tone}" href="#/pm-execution${tab === 'actions' ? '/actions' : ''}"${tab && tab !== 'actions' ? ` data-exec-quick="${tab}"` : ''}${tip}>${inner}</a>`;
+        return tab ? `<button class="stat kpi--${tone}" type="button" data-act="${tab === 'actions' ? 'goto-actions' : 'tab'}" data-tab="${tab}"${tip}>${inner}</button>` : `<div class="stat kpi--${tone}"${tip}>${inner}</div>`;
+      }).join('');
+    },
+    field(label, name, control, hint, wide) { return `<div class="field${wide ? ' field--wide' : ''}"><label class="field__label" for="${name}">${label}</label>${control}${hint ? `<p class="field__hint">${hint}</p>` : ''}</div>`; },
+    opts: (list, sel, blank) => (blank === undefined ? '' : `<option value="">${esc(blank)}</option>`) + list.map((x) => { const [v, t] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(t)}</option>`; }).join('')
+  };
+
+  /* small dialogs built on the shared Modal */
+  const ExecDlg = {
+    prompt({ title, label, required = true, okLabel = 'Save', value = '', note = '' }) {
+      return new Promise((resolve) => {
+        const m = Modal.open({
+          title, size: 'sm',
+          body: `${note ? `<p class="muted">${esc(note)}</p>` : ''}<div class="field"><label class="field__label" for="exPrompt">${esc(label)}${required ? ' <span class="req">*</span>' : ''}</label><textarea class="textarea" id="exPrompt" rows="3">${esc(value)}</textarea><p class="field__error" role="alert" hidden></p></div>`,
+          actions: [{ id: 'cancel', label: 'Cancel', kind: 'ghost', value: null }, { id: 'ok', label: okLabel, kind: 'primary', closes: false, onClick: () => {
+            const t = $('#exPrompt', m.el).value.trim();
+            if (required && !t) { const er = $('.field__error', m.el); er.textContent = 'This field is required.'; er.hidden = false; return false; }
+            m.close(t); return true;
+          } }]
+        });
+        m.closed.then((v) => resolve(typeof v === 'string' ? v : null));
+      });
+    },
+    confirm(title, html, okLabel, kind) {
+      return new Promise((resolve) => {
+        const m = Modal.open({ title, size: 'sm', body: html, actions: [{ id: 'cancel', label: 'Cancel', kind: 'ghost', value: false }, { id: 'ok', label: okLabel || 'Confirm', kind: kind || 'primary', value: true }] });
+        m.closed.then((v) => resolve(v === true));
+      });
+    }
+  };
+
+  /* ---- Dashboard / job list ---- */
+  const ExecDash = {
+    tab: 'all', q: '', page: 1, pageSize: 25, filters: { from: '', to: '', category: '', equipmentId: '', equipmentName: '', template: '', engineer: '', technician: '', status: '', inspection: '' },
+    filtersOpen: false, selected: '', sortKey: 'date', sortDir: 'asc', rowsCache: null,
+    mount() { this.render(); },
+    destroy() {},
+    quickApply(tab) { if (EXEC_TAB_IDS.includes(tab)) this.tab = tab; this.page = 1; },
+    render() {
+      ExecHost.el.innerHTML = `${ExecUI.head('')}
+        <section class="eq-stats sd-stats ex-stats" id="exStats" aria-label="PM execution summary"></section>
+        <section class="card eq-toolbar" aria-label="Actions, search and filters"><div class="eq-toolbar__row ex-actions">
+          <button class="btn btn--primary" type="button" data-act="start-sel">${Utils.icon('zap', 'icon--sm')} Start PM</button>
+          <button class="btn btn--ghost" type="button" data-act="resume-sel">${Utils.icon('activity', 'icon--sm')} Resume PM</button>
+          <button class="btn btn--ghost" type="button" data-act="view-sel">${Utils.icon('eye', 'icon--sm')} View PM Details</button>
+          <button class="btn btn--ghost" type="button" data-act="tab" data-tab="done">${Utils.icon('check-circle', 'icon--sm')} Completed PM</button>
+          <button class="btn btn--ghost" type="button" data-act="pending">${Utils.icon('hourglass', 'icon--sm')} Pending PM</button>
+          <button class="btn btn--ghost" type="button" data-act="refresh">${Utils.icon('refresh', 'icon--sm')} Refresh</button>
+          <div class="dropdown" data-dropdown><button class="btn btn--ghost" type="button" data-dropdown-toggle aria-haspopup="true" aria-expanded="false">${Utils.icon('download', 'icon--sm')} Export Report ${Utils.icon('chevron-down', 'icon--sm')}</button>
+            <div class="dropdown__panel dropdown__panel--sm" hidden><div class="menu"><button type="button" class="menu__item" data-act="export" data-what="jobs">PM job list (CSV)</button><button type="button" class="menu__item" data-act="export" data-what="readings">Readings (CSV)</button><button type="button" class="menu__item" data-act="export" data-what="actions">Corrective actions (CSV)</button></div></div></div>
+          </div>
+          <div class="eq-toolbar__row">
+            <div class="eq-search">${Utils.icon('search', 'eq-search__icon')}<input class="input eq-search__input" id="exSearch" type="search" autocomplete="off" spellcheck="false" placeholder="Search equipment, template, engineer, schedule, execution ID" aria-label="Search PM jobs" value="${esc(this.q)}"></div>
+            <button class="btn btn--ghost" type="button" data-act="toggle-filters" aria-expanded="${this.filtersOpen}">${Utils.icon('filter', 'icon--sm')} Filters <span class="count-pill" id="exFilterCount" hidden>0</span></button>
+            <button class="btn btn--ghost" type="button" data-act="reset" id="exResetBtn">${Utils.icon('x', 'icon--sm')} Clear All Filters</button>
+          </div>
+          <div class="eq-filters" id="exFilters" ${this.filtersOpen ? '' : 'hidden'}><div class="eq-filters__grid" id="exFilterFields"></div></div></section>
+        <nav class="sd-tabs ex-tabs" id="exTabs" aria-label="PM job status"></nav>
+        <section class="card eq-results" aria-label="PM jobs"><div class="eq-results__bar"><p class="eq-count" id="exCount" role="status" aria-live="polite"></p></div><div id="exBody"></div><div class="pager" id="exPager"></div></section>`;
+      this.renderFilters(); this.update();
+    },
+    renderFilters() {
+      const rows = this.all();
+      const uniq = (f) => Array.from(new Set(rows.map(f).filter(Boolean))).sort();
+      const sel = (k, l, o) => `<div class="field"><label class="field__label" for="exf_${k}">${l}</label><select class="select" id="exf_${k}" data-filter="${k}">${ExecUI.opts(o, this.filters[k], 'All')}</select></div>`;
+      const txt = (k, l) => `<div class="field"><label class="field__label" for="exf_${k}">${l}</label><input class="input" id="exf_${k}" data-filter="${k}" value="${esc(this.filters[k])}" autocomplete="off"></div>`;
+      const dt = (k, l) => `<div class="field"><label class="field__label" for="exf_${k}">${l}</label><input class="input" type="date" id="exf_${k}" data-filter="${k}" value="${esc(this.filters[k])}"></div>`;
+      $('#exFilterFields').innerHTML = dt('from', 'Scheduled from') + dt('to', 'Scheduled to') + sel('category', 'Equipment Category', uniq((r) => r.eq.category)) + txt('equipmentId', 'Equipment ID') + txt('equipmentName', 'Equipment Name')
+        + sel('template', 'PM Template', uniq((r) => r.sch.templateId)) + sel('engineer', 'Engineer', uniq((r) => r.engineer)) + sel('technician', 'Technician', uniq((r) => r.technician))
+        + sel('status', 'Execution Status', EXEC.STATUSES) + sel('inspection', 'Inspection Result', ['Passed', 'Failed', 'Pending']);
+    },
+    all() { if (!this.rowsCache) this.rowsCache = ExecService.jobRows(); return this.rowsCache; },
+    inTab(r, tab) {
+      const done = EXEC.DONE.includes(r.execStatus);
+      switch (tab) {
+        case 'due': return !done && r.schedStatus === 'Due Today';
+        case 'upcoming': return !done && r.schedStatus === 'Upcoming';
+        case 'overdue': return !done && r.schedStatus === 'Overdue';
+        case 'progress': return r.execStatus === 'In Progress';
+        case 'hold': return r.execStatus === 'On Hold';
+        case 'done': return done;
+        case 'failed': return !!(r.counts && r.counts.notOk);
+        case 'pending': return !done;
+        default: return true;
+      }
+    },
+    match(r) {
+      const f = this.filters; const lc = (s) => str(s).toLowerCase();
+      if (f.from && r.date < f.from) return false; if (f.to && r.date > f.to) return false;
+      if (f.category && r.eq.category !== f.category) return false;
+      if (f.equipmentId && !lc(r.sch.equipmentId).includes(lc(f.equipmentId))) return false;
+      if (f.equipmentName && !lc(r.eq.equipmentName).includes(lc(f.equipmentName))) return false;
+      if (f.template && r.sch.templateId !== f.template) return false;
+      if (f.engineer && r.engineer !== f.engineer) return false; if (f.technician && r.technician !== f.technician) return false;
+      if (f.status && r.execStatus !== f.status) return false; if (f.inspection && r.inspection !== f.inspection) return false;
+      const q = lc(this.q).trim();
+      if (q) { const hay = [r.sch.scheduleId, r.occ.occurrenceId, r.sch.equipmentId, r.eq.equipmentName, r.eq.category, r.template, r.sch.templateId, r.engineer, r.technician, r.execStatus, r.schedStatus, r.ex ? r.ex.executionId : ''].join(' ').toLowerCase(); if (!q.split(/\s+/).every((t) => hay.includes(t))) return false; }
+      return true;
+    },
+    update() {
+      this.rowsCache = null; const all = this.all();
+      $('#exStats').innerHTML = ExecUI.statCards(ExecService.stats(all));
+      const matched = all.filter((r) => this.match(r));
+      $('#exTabs').innerHTML = EXEC.TABS.map(([id, label]) => { const n = matched.filter((r) => this.inTab(r, id)).length; return `<button type="button" class="sd-tab${this.tab === id ? ' is-active' : ''}" data-act="tab" data-tab="${id}"${this.tab === id ? ' aria-current="true"' : ''}>${label} <span class="count-pill">${n}</span></button>`; }).join('');
+      const rows = matched.filter((r) => this.inTab(r, this.tab));
+      const k = this.sortKey, dir = this.sortDir === 'asc' ? 1 : -1;
+      const val = { date: (r) => r.date, equipmentId: (r) => r.sch.equipmentId, equipmentName: (r) => r.eq.equipmentName || '', category: (r) => r.eq.category || '', template: (r) => r.template, engineer: (r) => r.engineer, status: (r) => r.execStatus, priority: (r) => 5 - ExecEngine.severityRank(r.priority) }[k] || ((r) => r.date);
+      rows.sort((a, b) => (String(val(a)).localeCompare(String(val(b)), undefined, { numeric: true }) * dir) || a.date.localeCompare(b.date));
+      const af = Object.values(this.filters).filter(Boolean).length; const pill = $('#exFilterCount'); pill.textContent = af; pill.hidden = !af;
+      $('#exResetBtn').disabled = !(af || this.q);
+      const n = rows.length, pages = Math.max(1, Math.ceil(n / this.pageSize)); if (this.page > pages) this.page = pages;
+      const start = (this.page - 1) * this.pageSize, slice = rows.slice(start, start + this.pageSize);
+      $('#exCount').textContent = n ? `Showing ${start + 1}\u2013${start + slice.length} of ${n} PM job${n === 1 ? '' : 's'}` : '0 PM jobs';
+      const body = $('#exBody');
+      if (!SchedService.getPMSchedules().length) body.innerHTML = `<div class="empty-state"><span class="empty-state__icon">${Utils.icon('calendar', 'icon--lg')}</span><h3>No PM schedules yet</h3><p>PM jobs come only from the PM Scheduler. Create a schedule first.</p><a class="btn btn--primary" href="#/pm-scheduler/new">Create PM Schedule</a></div>`;
+      else if (!n) body.innerHTML = `<div class="empty-state"><span class="empty-state__icon">${Utils.icon('search', 'icon--lg')}</span><h3>No PM jobs here</h3><p>${all.length ? 'Nothing matches this tab, search and filters.' : `No PM is due within the next ${SCHED.UPCOMING_DAYS} days.`}</p></div>`;
+      else body.innerHTML = this.tableHtml(slice);
+      const cur = this.page;
+      $('#exPager').innerHTML = pages > 1 ? `<nav class="pager__nav" aria-label="Pagination"><button type="button" class="pager__btn" data-act="page" data-page="${cur - 1}" ${cur === 1 ? 'disabled' : ''}>${Utils.icon('chevron-left', 'icon--sm')}</button><span class="pager__info">Page ${cur} of ${pages}</span><button type="button" class="pager__btn" data-act="page" data-page="${cur + 1}" ${cur === pages ? 'disabled' : ''}>${Utils.icon('chevron-right', 'icon--sm')}</button></nav>` : '';
+    },
+    th(key, label) { const a = this.sortKey === key; return `<th scope="col" aria-sort="${a ? (this.sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}"><button type="button" class="th-sort${a ? ' is-active' : ''}" data-act="sort" data-key="${key}">${label}${a ? Utils.icon(this.sortDir === 'asc' ? 'arrow-up' : 'arrow-down', 'icon--sm sort-ind') : ''}</button></th>`; },
+    tableHtml(rows) {
+      return `<div class="table-wrap"><table class="table table--eq table--sd ex-table"><thead><tr><th scope="col"></th>${this.th('date', 'Due date')}${this.th('equipmentId', 'Equipment ID')}${this.th('equipmentName', 'Equipment')}${this.th('category', 'Category')}${this.th('template', 'Template')}${this.th('engineer', 'Engineer')}${this.th('priority', 'Priority')}<th scope="col">Schedule</th>${this.th('status', 'Execution')}<th scope="col">Inspection</th><th scope="col">Actions</th></tr></thead><tbody>${rows.map((r) => {
+        const sel = this.selected === r.key;
+        return `<tr class="ex-row${sel ? ' is-selected' : ''}" data-key="${esc(r.key)}"><td><input type="radio" name="exSel" data-act="select" data-key="${esc(r.key)}" ${sel ? 'checked' : ''} aria-label="Select ${esc(r.sch.equipmentId)} ${esc(r.date)}"></td>
+          <td>${esc(execFmtDate(r.date))}</td><td><strong>${esc(r.sch.equipmentId)}</strong></td><td>${esc(r.eq.equipmentName || '')}</td><td>${esc(r.eq.category || '')}</td>
+          <td>${esc(r.template)} <span class="badge badge--plain">V${esc(r.version)}</span></td><td>${esc(r.engineer || '\u2014')}</td><td>${ExecUI.prioBadge(r.priority)}</td>
+          <td>${r.execStatus === 'Completed' || r.execStatus === 'Completed With Findings' ? '\u2014' : ExecUI.statusBadge(r.schedStatus)}</td><td>${ExecUI.statusBadge(r.execStatus)}${r.ex ? `<br><small>${esc(r.ex.executionId)}</small>` : ''}</td>
+          <td>${ExecUI.statusBadge(r.inspection)}${r.counts ? `<br><small>${r.counts.ok} OK \u00b7 ${r.counts.notOk} Not OK \u00b7 ${r.counts.pending} pending</small>` : ''}</td>
+          <td class="col-actions--sd">${this.actionsFor(r)}</td></tr>`;
+      }).join('')}</tbody></table></div>`;
+    },
+    actionsFor(r) {
+      const k = esc(r.key);
+      if (r.ex && EXEC.ACTIVE.includes(r.ex.status)) return `<button class="btn btn--primary btn--sm" type="button" data-act="resume" data-key="${k}">Resume PM</button> <button class="btn btn--ghost btn--sm" type="button" data-act="view" data-key="${k}">View</button>`;
+      if (r.ex) return `<button class="btn btn--ghost btn--sm" type="button" data-act="view" data-key="${k}">View</button> <button class="btn btn--ghost btn--sm" type="button" data-act="report" data-key="${k}">Report</button>`;
+      if (r.occ.status !== 'Open') return '\u2014';
+      return `<button class="btn btn--primary btn--sm" type="button" data-act="start" data-key="${k}">Start PM</button>`;
+    },
+    row(key) { return this.all().find((r) => r.key === key); },
+    async startRow(r) {
+      if (!r) return;
+      const res = await ExecActions.begin(r.occ.occurrenceId);
+      if (res && res.ok) execRoute('run/' + res.record.id);
+    },
+    openRow(r, sub) { if (r && r.ex) execRoute((sub || 'view') + '/' + r.ex.id); },
+    onClick(el) {
+      const row = el.dataset.key ? this.row(el.dataset.key) : null;
+      switch (el.dataset.act) {
+        case 'tab': this.tab = el.dataset.tab; this.page = 1; this.update(); break;
+        case 'goto-actions': execRoute('actions'); break;
+        case 'pending': this.tab = 'pending' in {} ? 'pending' : 'all'; this.filters.status = ''; this.tab = 'all'; this.setPending(); break;
+        case 'toggle-filters': this.filtersOpen = !this.filtersOpen; $('#exFilters').hidden = !this.filtersOpen; el.setAttribute('aria-expanded', this.filtersOpen); break;
+        case 'reset': this.q = ''; Object.keys(this.filters).forEach((k) => { this.filters[k] = ''; }); $('#exSearch').value = ''; this.renderFilters(); this.page = 1; this.update(); break;
+        case 'sort': if (this.sortKey === el.dataset.key) this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc'; else { this.sortKey = el.dataset.key; this.sortDir = 'asc'; } this.update(); break;
+        case 'page': this.page = Number(el.dataset.page) || 1; this.update(); break;
+        case 'select': this.selected = el.dataset.key; $$('.ex-row', ExecHost.el).forEach((tr) => tr.classList.toggle('is-selected', tr.dataset.key === this.selected)); break;
+        case 'start': this.startRow(row); break;
+        case 'resume': ExecActions.resume(row && row.ex).then((ok) => { if (ok) execRoute('run/' + row.ex.id); }); break;
+        case 'view': this.openRow(row, 'view'); break;
+        case 'report': this.openRow(row, 'report'); break;
+        case 'start-sel': { const r = this.row(this.selected); if (!r) { execRoute('start'); break; } if (r.ex && EXEC.ACTIVE.includes(r.ex.status)) { Toast.info('This PM already has an active execution. Use Resume PM.'); break; } if (r.ex || r.occ.status !== 'Open') { Toast.info('This PM is already completed.'); break; } this.startRow(r); break; }
+        case 'resume-sel': { const r = this.row(this.selected); if (!r) { this.tab = 'progress'; this.update(); Toast.info('Select a PM job, or pick one from the In Progress tab.'); break; } if (!r.ex || !EXEC.ACTIVE.includes(r.ex.status)) { Toast.info('The selected PM has no active execution to resume.'); break; } ExecActions.resume(r.ex).then((ok) => { if (ok) execRoute('run/' + r.ex.id); }); break; }
+        case 'view-sel': { const r = this.row(this.selected); if (!r) { Toast.info('Select a PM job first.'); break; } if (!r.ex) { Toast.info('This PM has not been started yet, so there is no execution record to view.'); break; } this.openRow(r, 'view'); break; }
+        case 'refresh': ExecService.invalidate(); SchedService.invalidate(); this.rowsCache = null; this.renderFilters(); this.update(); Toast.info('PM Execution refreshed.'); break;
+        case 'export': this.exportData(el.dataset.what); break;
+        default: break;
+      }
+    },
+    setPending() { this.tab = 'pending'; this.update(); $$('.sd-tab', $('#exTabs')).forEach((b) => b.classList.remove('is-active')); },
+    onInput(el) { if (el.id === 'exSearch') { this.q = el.value; this.page = 1; this.update(); } else if (el.dataset.filter && el.tagName === 'INPUT' && el.type !== 'date') { this.filters[el.dataset.filter] = el.value; this.page = 1; this.update(); } },
+    onChange(el) { if (el.dataset.filter) { this.filters[el.dataset.filter] = el.value; this.page = 1; this.update(); } },
+    exportData(what) {
+      const stamp = pmStamp();
+      if (what === 'jobs') {
+        const rows = this.all().filter((r) => this.match(r) && this.inTab(r, this.tab));
+        pmDownload(`pm_execution_jobs_${stamp}.csv`, '\uFEFF' + Csv.stringify([['Schedule', 'Occurrence', 'Equipment ID', 'Equipment', 'Category', 'Template', 'Version', 'Due date', 'Schedule status', 'Execution', 'Execution status', 'Inspection', 'Engineer', 'Technician', 'Priority']]
+          .concat(rows.map((r) => [r.sch.scheduleId, r.occ.occurrenceId, r.sch.equipmentId, r.eq.equipmentName, r.eq.category, r.template, 'V' + r.version, r.date, r.schedStatus, r.ex ? r.ex.executionId : '', r.execStatus, r.inspection, r.engineer, r.technician, r.priority]))), 'text/csv;charset=utf-8');
+      } else if (what === 'readings') {
+        const list = ExecService.getPMExecutions().filter((e) => e.status !== 'Cancelled');
+        pmDownload(`pm_execution_readings_${stamp}.csv`, '\uFEFF' + ExecService.readingsCsv(list), 'text/csv;charset=utf-8');
+      } else pmDownload(`pm_corrective_actions_${stamp}.csv`, '\uFEFF' + ExecService.actionsCsv(ExecService.getCorrectiveActions()), 'text/csv;charset=utf-8');
+      Toast.success('Export started.');
+    }
+  };
+  const EXEC_TAB_IDS = ['all', 'due', 'upcoming', 'overdue', 'progress', 'hold', 'done', 'failed', 'pending'];
+
+  /* shared start / resume / cancel flows */
+  const ExecActions = {
+    async begin(occurrenceId) {
+      let res = ExecService.createPMExecution(occurrenceId);
+      if (!res.ok && res.needsAck) {
+        const m = await new Promise((resolve) => {
+          const d = Modal.open({
+            title: 'Equipment warning', size: 'sm',
+            body: `<div class="banner banner--warning">${esc(res.warning)} Executing a PM on this equipment needs authorized confirmation.</div>
+              <div class="field"><label class="field__label" for="exAckBy">Authorized by <span class="req">*</span></label><input class="input" id="exAckBy" autocomplete="off"></div>
+              <div class="field"><label class="field__label" for="exAckWhy">Reason <span class="req">*</span></label><textarea class="textarea" id="exAckWhy" rows="2"></textarea></div><p class="field__error" role="alert" hidden></p>`,
+            actions: [{ id: 'cancel', label: 'Cancel', kind: 'ghost', value: null }, { id: 'ok', label: 'Confirm and continue', kind: 'primary', closes: false, onClick: () => {
+              const by = $('#exAckBy', d.el).value.trim(), why = $('#exAckWhy', d.el).value.trim();
+              if (!by || !why) { const er = $('.field__error', d.el); er.textContent = 'Enter who authorized this and why.'; er.hidden = false; return false; }
+              d.close({ by, reason: why }); return true;
+            } }]
+          });
+          d.closed.then((v) => resolve(v && typeof v === 'object' ? v : null));
+        });
+        if (!m) return { ok: false, cancelled: true };
+        res = ExecService.createPMExecution(occurrenceId, { ack: m });
+      }
+      if (!res.ok) {
+        if (res.duplicate && res.existing) { Toast.warning(res.error); execRoute('run/' + res.existing.id); return { ok: false }; }
+        Toast.error(res.error || 'Could not start the PM.'); return res;
+      }
+      const st = ExecService.startPMExecution(res.record.id);
+      if (!st.ok) { Toast.error(st.error); return st; }
+      Toast.success(`${st.record.executionId} started. Executing Template Version: V${st.record.templateVersion}.`);
+      return st;
+    },
+    async resume(ex) {
+      if (!ex) return false;
+      if (ex.status === 'On Hold' || ex.status === 'Not Started') { const r = ExecService.resumePMExecution(ex.id); if (!r.ok) { Toast.error(r.error); return false; } Toast.success('Execution resumed.'); }
+      return true;
+    }
+  };
+
+  /* ---- Step 1: select a PM job ---- */
+  const ExecPicker = {
+    q: '', sel: '',
+    mount() {
+      ExecHost.el.innerHTML = `${ExecUI.head('start', 'Start PM')}
+        <section class="card ex-pad"><h2 class="panel-title">Step 1 \u00b7 Select PM job</h2>
+          <p class="muted">Jobs come only from the PM Scheduler (open occurrences due within ${SCHED.UPCOMING_DAYS} days or overdue). Nothing is generated here, and a PM that already has an active execution cannot be started twice.</p>
+          <div class="eq-search">${Utils.icon('search', 'eq-search__icon')}<input class="input eq-search__input" id="exPickSearch" type="search" placeholder="Search equipment, template, engineer" aria-label="Search PM jobs" value="${esc(this.q)}"></div>
+          <div id="exPickBody"></div></section>`;
+      this.update();
+    },
+    destroy() {},
+    update() {
+      const q = this.q.toLowerCase().trim();
+      const rows = ExecService.jobRows().filter((r) => !(r.ex && EXEC.DONE.includes(r.ex.status)) && r.occ.status === 'Open')
+        .filter((r) => !q || [r.sch.equipmentId, r.eq.equipmentName, r.eq.category, r.template, r.engineer, r.sch.scheduleId].join(' ').toLowerCase().includes(q))
+        .sort((a, b) => a.date.localeCompare(b.date));
+      $('#exPickBody').innerHTML = rows.length ? `<div class="table-wrap"><table class="table table--eq"><thead><tr><th>Equipment ID</th><th>Equipment</th><th>Category</th><th>PM type / template</th><th>Due date</th><th>Engineer</th><th>Status</th><th>Priority</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr>
+        <td><strong>${esc(r.sch.equipmentId)}</strong></td><td>${esc(r.eq.equipmentName || '')}</td><td>${esc(r.eq.category || '')}</td><td>${esc(r.sch.frequency)} \u00b7 ${esc(r.template)} <span class="badge badge--plain">V${esc(r.version)}</span></td>
+        <td>${esc(execFmtDate(r.date))}</td><td>${esc(r.engineer || '\u2014')}</td><td>${ExecUI.statusBadge(r.ex ? r.ex.status : r.schedStatus)}</td><td>${ExecUI.prioBadge(r.priority)}</td>
+        <td>${r.ex ? `<button class="btn btn--primary btn--sm" type="button" data-act="p-resume" data-key="${esc(r.key)}">Resume PM</button>` : `<button class="btn btn--primary btn--sm" type="button" data-act="p-start" data-key="${esc(r.key)}"${r.schedStatus === 'Paused' ? ' disabled title="Schedule is paused"' : ''}>Select</button>`}</td></tr>`).join('')}</tbody></table></div>`
+        : `<div class="empty-state"><span class="empty-state__icon">${Utils.icon('check-circle', 'icon--lg')}</span><h3>No PM jobs waiting</h3><p>No open PM is due within ${SCHED.UPCOMING_DAYS} days.</p></div>`;
+    },
+    onInput(el) { if (el.id === 'exPickSearch') { this.q = el.value; this.update(); } },
+    onChange() {},
+    async onClick(el) {
+      const r = ExecService.jobRows().find((x) => x.key === el.dataset.key); if (!r) return;
+      if (el.dataset.act === 'p-resume') { if (await ExecActions.resume(r.ex)) execRoute('run/' + r.ex.id); return; }
+      if (el.dataset.act === 'p-start') {
+        const ok = await ExecDlg.confirm('Start this PM?', `<p><strong>${esc(r.sch.equipmentId)}</strong> \u00b7 ${esc(r.eq.equipmentName || '')}<br>${esc(r.template)} \u00b7 due ${esc(execFmtDate(r.date))}</p><p><strong>Executing Template Version: V${esc(r.version)}</strong> \u2014 the exact version saved in the schedule, not the latest template.</p>`, 'Start PM');
+        if (ok) { const res = await ExecActions.begin(r.occ.occurrenceId); if (res && res.ok) execRoute('run/' + res.record.id); }
+      }
+    }
+  };
+  /* ---- Guided execution wizard ---- */
+  const ExecWizard = {
+    ex: null, step: 2, dirty: false, timer: null, tick: null, savedAt: null, readonly: false, onBefore: null,
+    STEPS: [[1, 'Job'], [2, 'Equipment'], [3, 'Safety'], [4, 'Inspection'], [5, 'Findings & Actions'], [6, 'Review & Sign-off']],
+    mount(args) {
+      const ex = ExecService.getPMExecutionById(args.id);
+      if (!ex) { ExecHost.el.innerHTML = `${ExecUI.head('', 'Not found')}<div class="empty-state"><h3>Execution not found</h3><p>It may have been removed from this browser.</p><a class="btn btn--primary" href="#/pm-execution">Back to PM jobs</a></div>`; this.ex = null; return; }
+      this.ex = ex; this.readonly = args.mode === 'view' || !ExecService.isEditable(ex);
+      this.step = args.step || (EXEC.ACTIVE.includes(ex.status) ? (this.stepFor(ex)) : 6); this.dirty = false; this.savedAt = ex.lastSavedAt;
+      this.onBefore = (e) => { this.flush(); if (this.dirty) { e.preventDefault(); e.returnValue = ''; } };
+      window.addEventListener('beforeunload', this.onBefore);
+      this.render();
+      this.tick = setInterval(() => this.refreshClock(), 1000);
+    },
+    stepFor(ex) { if (!ExecEngine.safetyComplete(ex)) return 3; return ex.activities.some((a) => a.result === 'Pending') ? 4 : 6; },
+    destroy() {
+      this.flush(); clearTimeout(this.timer); clearInterval(this.tick); this.tick = null;
+      if (this.onBefore) window.removeEventListener('beforeunload', this.onBefore);
+      this.onBefore = null; this.ex = null;
+    },
+    editable() { return !this.readonly && this.ex && this.ex.status === 'In Progress'; },
+    reload() { const fresh = ExecService.getPMExecutionById(this.ex.id); if (fresh) { this.ex = fresh; this.readonly = !ExecService.isEditable(fresh) || this.readonly; } },
+
+    /* ----- autosave ----- */
+    touch() { this.dirty = true; this.setIndicator('Unsaved changes\u2026'); clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), EXEC.AUTOSAVE_MS); },
+    flush() {
+      clearTimeout(this.timer); if (!this.ex || !this.dirty || !this.editable()) { if (!this.editable()) this.dirty = false; return true; }
+      const e = this.ex;
+      const res = ExecService.updatePMExecution(e.id, { safetyChecklist: e.safetyChecklist, activities: e.activities, observations: e.observations, executedBy: e.executedBy, technician: e.technician, checkedBy: e.checkedBy, approvedBy: e.approvedBy, completionRemarks: e.completionRemarks, signoff: e.signoff });
+      if (!res.ok) { this.setIndicator('Not saved', true); Toast.error(res.error); return false; }
+      this.ex = res.record; this.dirty = false; this.savedAt = res.record.lastSavedAt; this.setIndicator(); return true;
+    },
+    setIndicator(msg, bad) {
+      const el = $('#exSaved', ExecHost.el); if (!el) return;
+      el.textContent = msg || `Saved ${new Date(this.savedAt || Date.now()).toLocaleTimeString()}`; el.classList.toggle('is-bad', !!bad); el.classList.toggle('is-dirty', !!msg && !bad);
+    },
+    refreshClock() {
+      const el = $('#exClock', ExecHost.el); if (!el || !this.ex) return;
+      const d = ExecEngine.durations(this.ex); el.textContent = `Active ${ExecEngine.fmtDuration(d.active)} \u00b7 Paused ${ExecEngine.fmtDuration(d.paused)}`;
+    },
+
+    /* ----- shell ----- */
+    render() {
+      const ex = this.ex; if (!ex) return;
+      const s = ex.equipmentSnapshot || {};
+      ExecHost.el.innerHTML = `<div class="exec-noprint">${ExecUI.head('', ex.executionId)}</div>
+        <section class="card ex-pad ex-bar">
+          <div class="ex-bar__main"><h2 class="panel-title">${esc(ex.executionId)} ${ExecUI.statusBadge(ex.status)}</h2>
+            <p><strong>${esc(s.equipmentId || ex.equipmentId)}</strong> \u00b7 ${esc(s.equipmentName || '')} \u00b7 ${esc(ex.templateSnapshot.templateName || ex.templateId)}
+              <span class="badge badge--teal ex-ver" id="exVer">Executing Template Version: V${esc(ex.templateVersion)}</span></p>
+            <p class="muted">Schedule ${esc(ex.scheduleId)} \u00b7 Occurrence ${esc(ex.occurrenceId)} \u00b7 Scheduled ${esc(execFmtDate(ex.scheduledDate))} \u00b7 <span id="exClock"></span></p></div>
+          <div class="ex-bar__tools"><span class="ex-saved" id="exSaved" role="status" aria-live="polite"></span>
+            ${this.editable() ? `<button class="btn btn--ghost btn--sm" type="button" data-act="save-draft">${Utils.icon('save', 'icon--sm')} Save Draft</button><button class="btn btn--ghost btn--sm" type="button" data-act="save-progress">${Utils.icon('check', 'icon--sm')} Save Progress</button>
+              <button class="btn btn--ghost btn--sm" type="button" data-act="pause">${Utils.icon('hourglass', 'icon--sm')} Pause</button><button class="btn btn--ghost btn--sm" type="button" data-act="cancel-exec">${Utils.icon('x', 'icon--sm')} Cancel PM</button>` : ''}
+            ${ex.status === 'On Hold' ? `<button class="btn btn--primary btn--sm" type="button" data-act="resume-exec">${Utils.icon('activity', 'icon--sm')} Resume PM</button><button class="btn btn--ghost btn--sm" type="button" data-act="cancel-exec">Cancel PM</button>` : ''}
+            ${EXEC.DONE.includes(ex.status) ? `<a class="btn btn--primary btn--sm" href="#/pm-execution/report/${esc(ex.id)}">${Utils.icon('file-text', 'icon--sm')} Report</a>` : ''}
+            <a class="btn btn--ghost btn--sm" href="#/pm-execution">Back to PM jobs</a></div></section>
+        ${ex.status === 'On Hold' ? `<div class="banner banner--warning" role="status">On hold: ${esc(ex.holdReason)}. Resume the PM to continue editing.</div>` : ''}
+        ${ex.status === 'Cancelled' ? `<div class="banner banner--warning" role="status">Cancelled: ${esc(ex.cancelReason)}. The scheduler occurrence stays open.</div>` : ''}
+        ${EXEC.DONE.includes(ex.status) ? `<div class="banner banner--info" role="status">This execution is final and read-only. ${esc(ex.recurrenceNote || '')}</div>` : ''}
+        ${ex.equipmentWarningAck ? `<div class="banner banner--warning">${esc(ex.equipmentWarningAck.warning)} Authorized by ${esc(ex.equipmentWarningAck.by)}: ${esc(ex.equipmentWarningAck.reason)}</div>` : ''}
+        <nav class="ex-steps" aria-label="Execution steps">${this.STEPS.map(([n, l]) => `<button type="button" class="ex-step${this.step === n ? ' is-active' : ''}${this.done(n) ? ' is-done' : ''}" data-act="step" data-step="${n}"${this.step === n ? ' aria-current="step"' : ''}><span class="ex-step__n">${this.done(n) ? Utils.icon('check', 'icon--sm') : n}</span><span class="ex-step__l">${l}</span></button>`).join('')}</nav>
+        <section class="card ex-pad" id="exStepBody"></section>
+        <div class="ex-nav exec-noprint"><button class="btn btn--ghost" type="button" data-act="prev" ${this.step <= 1 ? 'disabled' : ''}>${Utils.icon('arrow-left', 'icon--sm')} Back</button><button class="btn btn--primary" type="button" data-act="next" ${this.step >= 6 ? 'disabled' : ''}>Next ${Utils.icon('chevron-right', 'icon--sm')}</button></div>`;
+      this.renderStep(); this.refreshClock(); this.setIndicator();
+    },
+    done(n) {
+      const ex = this.ex;
+      if (n === 1) return true; if (n === 2) return this.step > 2 || EXEC.DONE.includes(ex.status);
+      if (n === 3) return ExecEngine.safetyComplete(ex) && !ExecEngine.blockers(ex).length;
+      if (n === 4) return ex.activities.length > 0 && ex.activities.every((a) => a.result !== 'Pending');
+      if (n === 5) return false; if (n === 6) return EXEC.DONE.includes(ex.status);
+      return false;
+    },
+    renderStep() {
+      const body = $('#exStepBody'); if (!body) return;
+      body.innerHTML = [null, this.s1, this.s2, this.s3, this.s4, this.s5, this.s6][this.step].call(this);
+      $$('.ex-step', ExecHost.el).forEach((b) => { const n = Number(b.dataset.step); b.classList.toggle('is-active', n === this.step); b.classList.toggle('is-done', this.done(n)); });
+      const p = $('[data-act="prev"]', ExecHost.el), n = $('[data-act="next"]', ExecHost.el); if (p) p.disabled = this.step <= 1; if (n) n.disabled = this.step >= 6;
+    },
+    dis() { return this.editable() ? '' : ' disabled'; },
+    kv(rows) { return `<dl class="ex-kv">${rows.filter(([, v]) => v !== '' && v !== undefined && v !== null).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`; },
+
+    /* ----- Step 1 / 2 ----- */
+    s1() {
+      const ex = this.ex, t = ex.templateSnapshot;
+      return `<h2 class="panel-title">Step 1 \u00b7 PM job</h2>${this.kv([['Schedule ID', ex.scheduleId], ['Occurrence ID', ex.occurrenceId], ['Equipment', `${ex.equipmentId} \u00b7 ${(ex.equipmentSnapshot || {}).equipmentName || ''}`], ['Category', (ex.equipmentSnapshot || {}).category],
+        ['Location', (ex.equipmentSnapshot || {}).location], ['Criticality', (ex.equipmentSnapshot || {}).criticality], ['Template', `${t.templateId} \u00b7 ${t.templateName}`], ['Executing Template Version', 'V' + ex.templateVersion], ['Frequency', t.frequency],
+        ['Scheduled date', execFmtDate(ex.scheduledDate)], ['Original due date', execFmtDate(ex.originalDueDate)], ['Revised due date', ex.revisedDueDate ? execFmtDate(ex.revisedDueDate) : ''],
+        ['Estimated duration', t.estimatedDuration ? `${t.estimatedDuration} min` : ''], ['Shutdown required', ex.activities.some((a) => a.shutdownRequired) ? 'Yes' : 'No'], ['LOTO required', ex.activities.some((a) => a.lotoRequired) ? 'Yes' : 'No'], ['Activities', String(ex.activities.length)]])}
+        <div class="banner banner--info">The activities and their order come from the template version saved in the schedule (V${esc(ex.templateVersion)}). Later template changes do not affect this execution.</div>
+        <div class="field-grid"><div class="field"><label class="field__label" for="exEng">Executed by (engineer) <span class="req">*</span></label><input class="input" id="exEng" data-bind="executedBy" value="${esc(ex.executedBy)}" list="exPeopleE" autocomplete="off"${this.dis()}></div>
+        <div class="field"><label class="field__label" for="exTech">Technician <span class="req">*</span></label><input class="input" id="exTech" data-bind="technician" value="${esc(ex.technician)}" list="exPeopleT" autocomplete="off"${this.dis()}></div></div>${this.peopleLists()}`;
+    },
+    peopleLists() { const p = SchedService.people(); return `<datalist id="exPeopleE">${p.engineers.map((x) => `<option value="${esc(x)}">`).join('')}</datalist><datalist id="exPeopleT">${p.technicians.map((x) => `<option value="${esc(x)}">`).join('')}</datalist>`; },
+    s2() {
+      const s = this.ex.equipmentSnapshot || {};
+      const live = EqStore.load().find((r) => r.equipmentId === this.ex.equipmentId);
+      return `<h2 class="panel-title">Step 2 \u00b7 Equipment information <small>from Equipment Master, as captured when the PM started</small></h2>
+        ${this.kv([['Equipment ID', s.equipmentId], ['Equipment name', s.equipmentName], ['Category', s.category], ['Location', s.location], ['Manufacturer', s.manufacturer], ['Model', s.modelNumber], ['Serial number', s.serialNumber],
+          ...(s.specs || []).map((x) => [x.label, x.value]), ['Installation date', s.installationDate ? execFmtDate(s.installationDate) : ''], ['Criticality', s.criticality], ['Status when started', s.status]])}
+        ${live && (live.status !== s.status || live.archived) ? `<div class="banner banner--warning">Current equipment status is now <strong>${esc(live.archived ? 'Archived' : live.status)}</strong>.</div>` : ''}
+        ${!live ? '<div class="banner banner--warning">The equipment record no longer exists in Equipment Master. The captured information is shown.</div>' : ''}
+        <p class="muted">Only fields present in the equipment record are shown.</p>`;
+    },
+
+    /* ----- Step 3: safety ----- */
+    s3() {
+      const ex = this.ex; const blockers = ExecEngine.blockers(ex);
+      return `<h2 class="panel-title">Step 3 \u00b7 Pre-maintenance safety checklist</h2>
+        <div class="banner banner--warning" role="note">${esc(EXEC.SAFETY_DISCLAIMER)}</div>
+        <div id="exSafeBanner">${this.safetyBanner(blockers)}</div>
+        <div class="ex-safety">${ex.safetyChecklist.map((s, i) => {
+          const def = EXEC.SAFETY_ITEMS[i] || {};
+          return `<div class="ex-sc${s.response === 'No' ? ' is-no' : ''}" data-si="${i}"><div class="ex-sc__q"><strong>${i + 1}. ${esc(s.label)}</strong><p class="muted">${esc(def.hint || '')}</p></div>
+            <div class="seg ex-seg" role="group" aria-label="${esc(s.label)}">${['Yes', 'No', 'N/A'].map((r) => `<button type="button" class="seg__btn${s.response === r ? ' is-active' : ''}" data-act="safety" data-si="${i}" data-r="${r}" aria-pressed="${s.response === r}"${this.dis()}>${r}</button>`).join('')}</div>
+            <div class="ex-sc__more"><input class="input" data-si="${i}" data-f="remarks" placeholder="${s.response === 'N/A' ? 'Reason for N/A (required)' : 'Remarks'}" value="${esc(s.remarks)}"${this.dis()}>
+              ${s.response === 'No' ? `<input class="input" data-si="${i}" data-f="alt" placeholder="Authorized safe alternative (describe and who authorized)" value="${esc(s.alternative ? s.alternative.note : '')}"${this.dis()}>` : ''}</div>
+            ${s.verifiedAt ? `<p class="muted ex-sc__v">Verified by ${esc(s.verifiedBy)} at ${esc(execFmtTime(s.verifiedAt))}</p>` : ''}</div>`;
+        }).join('')}</div>`;
+    },
+
+    safetyBanner(blockers) {
+      return blockers.length ? `<div class="banner banner--danger" role="alert"><strong>Work blocked.</strong> ${blockers.length} check(s) answered "No": ${esc(blockers.map((b) => b.label).join('; '))}. ${blockers.some((b) => b.scope === 'all') ? 'All inspection work is blocked' : 'Work needing isolation, LOTO or shutdown is blocked'} until resolved (change to Yes) or an authorized safe alternative is recorded.</div>` : '';
+    },
+    refreshSafetyBanner() { const b = $('#exSafeBanner'); if (b) b.innerHTML = this.safetyBanner(ExecEngine.blockers(this.ex)); },
+
+    /* ----- Step 4: inspection ----- */
+    s4() {
+      const ex = this.ex; const c = ExecEngine.counts(ex);
+      const safetyOk = ExecEngine.safetyComplete(ex);
+      return `<h2 class="panel-title">Step 4 \u00b7 Inspection activities <small>${c.ok} OK \u00b7 ${c.notOk} Not OK \u00b7 ${c.na} N/A \u00b7 ${c.pending} pending of ${c.total}</small></h2>
+        ${!safetyOk && this.editable() ? '<div class="banner banner--warning" role="alert">Complete the safety checklist (step 3) before recording any result.</div>' : ''}
+        ${ex.activities.map((a, i) => this.activityCard(a, i)).join('')}`;
+    },
+    activityCard(a, i) {
+      const ex = this.ex, t = ExecEngine.tplAct(ex, a.activityId), blocked = ExecEngine.isBlocked(ex, a), ev = ExecEngine.activityEval(a);
+      const obs = ex.observations.filter((o) => o.activityId === a.activityId);
+      const li = (l) => (l && l.length ? l.join(', ') : '');
+      const dis = this.dis();
+      return `<article class="ex-act ex-act--${esc(a.result.toLowerCase().replace(/[^a-z]/g, ''))}" data-ai="${i}" id="exAct${i}">
+        <header class="ex-act__head"><h3>${a.sequence}. ${esc(a.activityName)}</h3><span class="badge badge--plain">${esc(a.activityType)}</span>${ExecUI.resultBadge(a.result)}${a.lotoRequired ? '<span class="badge badge--warning">LOTO</span>' : ''}${a.shutdownRequired ? '<span class="badge badge--warning">Shutdown</span>' : ''}${a.readingRequired ? '<span class="badge badge--info">Reading required</span>' : ''}</header>
+        ${this.kv([['Description', t.description], ['Method', t.inspectionMethod || t.testMethod], ['Parameter', t.inspectionParameter], ['Reference value / range', a.referenceValue], ['Unit', t.unit], ['Criteria', t.referenceCriteria], ['Standard', t.applicableStandard],
+          ['Required tools', li(t.requiredTools)], ['Instruments', li(t.requiredInstruments)], ['Safety precautions', li(t.safetyPrecautions)], ['PPE', li(t.requiredPPE)], ['Estimated duration', t.estimatedDuration ? t.estimatedDuration + ' min' : ''], ['Instructions', t.instructions]])}
+        ${blocked.length ? `<div class="banner banner--danger" role="alert">Blocked by safety check: ${esc(blocked.map((b) => b.label).join('; '))}.</div>` : ''}
+        <div class="ex-res"><span class="ex-res__l">Result</span><div class="seg ex-seg" role="group" aria-label="Result of activity ${a.sequence}">${EXEC.RESULTS.map((r) => `<button type="button" class="seg__btn${a.result === r ? ' is-active' : ''}" data-act="result" data-ai="${i}" data-r="${r}" aria-pressed="${a.result === r}"${dis}>${r}</button>`).join('')}</div>
+          ${ev.proposal && a.result !== 'Not OK' ? '<span class="badge badge--danger">A reading is out of limits: proposed result Not OK</span>' : ''}
+          ${ev.eligibleOK && a.result === 'Pending' ? '<span class="badge badge--success">Readings eligible for OK</span>' : ''}</div>
+        ${a.result === 'N/A' ? `<div class="field"><label class="field__label" for="exNa${i}">N/A reason <span class="req">*</span></label><input class="input" id="exNa${i}" data-ai="${i}" data-f="naReason" value="${esc(a.naReason)}"${dis}></div>` : ''}
+        ${a.result === 'OK' && a.overrideRemarks ? `<p class="banner banner--warning">OK confirmed despite out-of-limit reading. Justification: ${esc(a.overrideRemarks)}</p>` : ''}
+        <details class="ex-sub" ${a.actualReadings.length || a.readingRequired ? 'open' : ''}><summary>Readings (${a.actualReadings.length})${ev.missing ? ` <span class="badge badge--warning">${esc(ev.missing)}</span>` : ''}</summary>
+          ${a.actualReadings.map((r, ri) => this.readingRow(a, i, r, ri)).join('')}
+          ${this.editable() ? `<div class="ex-addread"><select class="select select--sm" id="exRt${i}" aria-label="Reading type">${ExecUI.opts(EXEC.READING_TYPES, 'numeric')}</select><button class="btn btn--ghost btn--sm" type="button" data-act="add-reading" data-ai="${i}">${Utils.icon('plus', 'icon--sm')} Add reading</button></div>` : ''}
+        </details>
+        <details class="ex-sub" ${obs.length ? 'open' : ''}><summary>Observations (${obs.length})</summary>
+          ${obs.map((o) => `<div class="ex-obs"><div><span class="badge badge--plain">${esc(o.type)}</span> ${o.severity ? ExecUI.prioBadge(o.severity) : ''} <strong>${esc(o.observation)}</strong>${o.abnormalFinding ? `<br>Abnormal finding: ${esc(o.abnormalFinding)}` : ''}${o.recommendedAction ? `<br>Recommended: ${esc(o.recommendedAction)}` : ''}${o.remarks ? `<br><small>${esc(o.remarks)}</small>` : ''}</div>
+            ${this.editable() ? `<button class="btn btn--ghost btn--sm" type="button" data-act="del-obs" data-id="${esc(o.id)}" aria-label="Remove observation">${Utils.icon('trash', 'icon--sm')}</button>` : ''}</div>`).join('')}
+          ${this.editable() ? `<button class="btn btn--ghost btn--sm" type="button" data-act="add-obs" data-ai="${i}">${Utils.icon('plus', 'icon--sm')} Add observation</button>` : ''}</details>
+        <div class="field"><label class="field__label" for="exRem${i}">Remarks</label><input class="input" id="exRem${i}" data-ai="${i}" data-f="remarks" value="${esc(a.remarks)}"${dis}></div>
+        ${a.executedAt ? `<p class="muted">Result recorded by ${esc(a.executedBy)} at ${esc(execFmtTime(a.executedAt))}</p>` : ''}</article>`;
+    },
+    readingRow(a, ai, r, ri) {
+      const st = ExecEngine.readingState(r); const d = this.dis();
+      const f = (label, key, type, extra) => `<label class="ex-rf"><span>${label}</span><input class="input input--sm" type="${type || 'text'}" data-ai="${ai}" data-ri="${ri}" data-f="${key}" value="${esc(r[key] === null || r[key] === undefined ? '' : r[key])}"${extra || ''}${d}></label>`;
+      const actual = r.valueType === 'passfail'
+        ? `<label class="ex-rf"><span>Actual</span><select class="select select--sm" data-ai="${ai}" data-ri="${ri}" data-f="actualValue"${d}>${ExecUI.opts(['Pass', 'Fail'], r.actualValue, 'Select')}</select></label>`
+        : f('Actual value', 'actualValue', 'text', r.valueType === 'text' ? '' : ' inputmode="decimal"');
+      const tone = { in: 'success', out: 'danger', nolimit: 'warning', empty: 'plain', invalid: 'danger' }[st.state];
+      return `<div class="ex-read ex-read--${st.state}" data-ri="${ri}"><div class="ex-read__grid">
+        ${f('Parameter', 'parameterName')}${f('Phase', 'phase')}${f('Reference', 'referenceValue')}${r.valueType === 'text' || r.valueType === 'passfail' ? '' : f('Min', 'minimumLimit', 'text', ' inputmode="decimal"') + f('Max', 'maximumLimit', 'text', ' inputmode="decimal"')}
+        ${actual}${f('Unit', 'unit')}${f('Instrument', 'instrumentName')}${f('Instrument ID', 'instrumentId')}${f('Calibration due', 'calibrationDueDate', 'date')}
+        <label class="ex-rf"><span>Reading time</span><input class="input input--sm" type="datetime-local" data-ai="${ai}" data-ri="${ri}" data-f="readingAt" value="${esc(execLocalInput(r.readingAt))}"${d}></label>${f('Recorded by', 'recordedBy')}</div>
+        <div class="ex-read__st"><span class="badge badge--${tone}">${esc(st.msg)}</span>${r.calibrationDueDate && r.calibrationDueDate < SchedDate.today() ? '<span class="badge badge--warning">Instrument calibration overdue</span>' : ''}
+        ${this.editable() ? `<button class="btn btn--ghost btn--sm" type="button" data-act="del-reading" data-ai="${ai}" data-ri="${ri}" aria-label="Remove reading">${Utils.icon('trash', 'icon--sm')}</button>` : ''}</div></div>`;
+    },
+
+    /* ----- Step 5: findings and corrective actions ----- */
+    s5() {
+      const ex = this.ex; const acts = ExecService.actionsOf(ex); const notOk = ex.activities.filter((a) => a.result === 'Not OK'); const d = this.dis();
+      return `<h2 class="panel-title">Step 5 \u00b7 Findings and corrective actions</h2>
+        <div class="banner banner--info">Creating a corrective action does not mean the failed activity is repaired. Each action is tracked separately until it is completed.</div>
+        ${notOk.length ? notOk.map((a) => {
+          const mine = acts.filter((c) => (a.correctiveActionIds || []).includes(c.id));
+          return `<article class="ex-act ex-act--notok"><header class="ex-act__head"><h3>${a.sequence}. ${esc(a.activityName)}</h3>${ExecUI.resultBadge('Not OK')}${a.severity ? ExecUI.prioBadge(a.severity) : ''}</header>
+            ${a.abnormalFinding ? `<p>Finding: ${esc(a.abnormalFinding)}</p>` : ''}
+            ${mine.length ? mine.map((c) => `<div class="ex-obs"><div><strong>${esc(c.actionId)}</strong> ${ExecUI.prioBadge(c.priority)} ${ExecUI.statusBadge(c.status)}<br>${esc(c.problemTitle)} \u2014 ${esc(c.recommendedAction)}${c.targetDate ? `<br><small>Target ${esc(execFmtDate(c.targetDate))}</small>` : ''}</div><button class="btn btn--ghost btn--sm" type="button" data-act="edit-action" data-id="${esc(c.id)}">Edit</button></div>`).join('') : '<p class="muted">No corrective action yet.</p>'}
+            <button class="btn btn--primary btn--sm" type="button" data-act="new-action" data-ai="${ex.activities.indexOf(a)}"${ex.status === 'Cancelled' ? ' disabled' : ''}>${Utils.icon('plus', 'icon--sm')} Add corrective action</button>
+            <details class="ex-sub" ${a.disposition ? 'open' : ''}><summary>Approved disposition / authorized reason ${a.disposition ? '(recorded)' : ''}</summary>
+              <div class="field-grid"><div class="field"><label class="field__label" for="exDt${ex.activities.indexOf(a)}">Type</label><select class="select" id="exDt${ex.activities.indexOf(a)}" data-ai="${ex.activities.indexOf(a)}" data-f="dispType"${d}>${ExecUI.opts(EXEC.DISPOSITIONS, a.disposition ? a.disposition.type : '', 'None')}</select></div>
+              <div class="field field--wide"><label class="field__label" for="exDx${ex.activities.indexOf(a)}">Disposition / reason (who approved and why)</label><input class="input" id="exDx${ex.activities.indexOf(a)}" data-ai="${ex.activities.indexOf(a)}" data-f="dispText" value="${esc(a.disposition ? a.disposition.text : '')}"${d}></div></div>
+              <p class="muted">A Critical failure cannot be finalized without a corrective action or a recorded disposition.</p></details></article>`;
+        }).join('') : '<p class="muted">No activity is marked Not OK.</p>'}
+        ${acts.filter((c) => !notOk.some((a) => (a.correctiveActionIds || []).includes(c.id))).length ? `<h3>Other actions from this execution</h3>${acts.filter((c) => !notOk.some((a) => (a.correctiveActionIds || []).includes(c.id))).map((c) => `<div class="ex-obs"><div><strong>${esc(c.actionId)}</strong> ${ExecUI.statusBadge(c.status)} ${esc(c.problemTitle)}</div></div>`).join('')}` : ''}`;
+    },
+
+    /* ----- Step 6: review and sign-off ----- */
+    s6() {
+      const ex = this.ex;
+      if (this.editable()) { const so = ex.signoff = ex.signoff || {}; let ch = false; if (!so.completionDate) { so.completionDate = SchedDate.today(); ch = true; } if (!so.executedBy && ex.executedBy) { so.executedBy = ex.executedBy; ch = true; } if (ch) this.touch(); } const c = ExecEngine.counts(ex); const so = ex.signoff || {}; const d = this.dis();
+      const v = this.editable() ? ExecService.validateFinalization(ex) : { blockers: [], warnings: [] };
+      const safety = ex.safetyChecklist.filter((s) => s.response === 'Yes').length;
+      const dur = ExecEngine.durations(ex);
+      return `<h2 class="panel-title">Step 6 \u00b7 Final review and sign-off</h2>
+        ${this.kv([['Equipment', `${ex.equipmentId} \u00b7 ${(ex.equipmentSnapshot || {}).equipmentName || ''}`], ['Template', `${ex.templateId} V${ex.templateVersion}`], ['Scheduled date', execFmtDate(ex.scheduledDate)], ['Actual date', ex.executionStartAt ? execFmtDate(execLocalInput(ex.executionStartAt).slice(0, 10)) : ''],
+          ['Engineer', ex.executedBy], ['Technician', ex.technician], ['Total activities', c.total], ['OK', c.ok], ['Not OK', c.notOk], ['N/A', c.na], ['Pending', c.pending], ['Measurements', c.readings], ['Out-of-limit readings', c.outOfRange],
+          ['Abnormal findings', c.abnormal], ['Corrective actions', c.actions], ['Safety checks', `${safety} Yes \u00b7 ${ex.safetyChecklist.filter((s) => s.response === 'No').length} No \u00b7 ${ex.safetyChecklist.filter((s) => s.response === 'N/A').length} N/A \u00b7 ${ex.safetyChecklist.filter((s) => !s.response).length} unanswered`],
+          ['Active time', ExecEngine.fmtDuration(dur.active)], ['Paused time', ExecEngine.fmtDuration(dur.paused)], ['Status', ex.status]])}
+        ${this.editable() ? `<h3>Sign-off <span class="badge badge--warning">Manual entry</span></h3>
+        <p class="muted">There is no login system yet. These names are typed or selected manually. They are not digital signatures and are not legally verified approvals.</p>
+        <div class="field-grid">
+          <div class="field"><label class="field__label" for="soEx">Executed by <span class="req">*</span></label><input class="input" id="soEx" data-so="executedBy" value="${esc(so.executedBy || ex.executedBy)}" list="exPeopleE" autocomplete="off"></div>
+          <div class="field"><label class="field__label" for="soCh">Checked by <span class="req">*</span></label><input class="input" id="soCh" data-so="checkedBy" value="${esc(so.checkedBy || ex.checkedBy)}" list="exPeopleE" autocomplete="off"></div>
+          <div class="field"><label class="field__label" for="soAp">Approved by${EXEC.APPROVAL_REQUIRED ? ' <span class="req">*</span>' : ' (optional)'}</label><input class="input" id="soAp" data-so="approvedBy" value="${esc(so.approvedBy || ex.approvedBy)}" list="exPeopleE" autocomplete="off"></div>
+          <div class="field"><label class="field__label" for="soDt">Completion date <span class="req">*</span></label><input class="input" type="date" id="soDt" data-so="completionDate" value="${esc(so.completionDate || SchedDate.today())}" max="${esc(SchedDate.today())}"></div>
+          <div class="field field--wide"><label class="field__label" for="soRem">Completion remarks</label><textarea class="textarea" id="soRem" data-so="completionRemarks" rows="2">${esc(ex.completionRemarks)}</textarea></div>
+          <label class="check field--wide"><input type="checkbox" id="soDecl" data-so="declaration"${so.declaration ? ' checked' : ''}> I confirm these entries are accurate. This is a manual entry, not a verified digital signature.</label></div>
+        ${this.peopleLists()}
+        <div id="exVal">${this.validationHtml(v)}</div>
+        <div class="ex-final"><button class="btn btn--primary" type="button" data-act="complete">${Utils.icon('check-circle', 'icon--sm')} Complete PM</button></div>`
+        : `${ex.signoff && ex.signoff.executedBy ? this.kv([['Executed by', ex.signoff.executedBy], ['Checked by', ex.signoff.checkedBy], ['Approved by', ex.signoff.approvedBy], ['Sign-off method', ex.signoff.method], ['Completion date', execFmtDate(ex.completionDate)], ['Completion remarks', ex.completionRemarks]]) : ''}
+          ${EXEC.DONE.includes(ex.status) ? `<p><a class="btn btn--primary" href="#/pm-execution/report/${esc(ex.id)}">Open execution report</a></p>` : ''}
+          <h3>Activity log</h3><ul class="ex-log">${ex.activityLog.slice(0, 40).map((l) => `<li><span class="muted">${esc(execFmtTime(l.at))}</span> ${esc(l.message)}</li>`).join('')}</ul>`}`;
+    },
+    validationHtml(v) {
+      return `${v.blockers.length ? `<div class="banner banner--danger" role="alert"><strong>${v.blockers.length} item(s) must be fixed before completion:</strong><ul>${v.blockers.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>` : '<div class="banner banner--info">All completion checks pass.</div>'}
+        ${v.warnings.length ? `<div class="banner banner--warning"><strong>Warnings:</strong><ul>${v.warnings.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>` : ''}`;
+    },
+    refreshValidation() { const box = $('#exVal'); if (box) box.innerHTML = this.validationHtml(ExecService.validateFinalization(this.ex)); },
+
+    /* ----- events ----- */
+    goStep(n) { this.flush(); this.step = Math.max(1, Math.min(6, n)); this.renderStep(); window.scrollTo({ top: 0 }); },
+    async onClick(el) {
+      const ex = this.ex; if (!ex) return;
+      const act = el.dataset.act; const ai = el.dataset.ai !== undefined ? Number(el.dataset.ai) : -1;
+      switch (act) {
+        case 'step': this.goStep(Number(el.dataset.step)); break;
+        case 'prev': this.goStep(this.step - 1); break;
+        case 'next': this.goStep(this.step + 1); break;
+        case 'save-draft': case 'save-progress': { if (!this.flush()) break; const r = ExecService.savePMExecutionProgress(ex.id); if (r.ok) { this.ex = r.record; this.savedAt = r.record.lastSavedAt; this.setIndicator(); Toast.success(act === 'save-draft' ? 'Draft saved.' : 'Progress saved.'); } else Toast.error(r.error); break; }
+        case 'pause': { if (!this.flush()) break; const why = await ExecDlg.prompt({ title: 'Put PM on hold', label: 'Reason for putting this PM on hold', okLabel: 'Put on hold' }); if (!why) break; const r = ExecService.pausePMExecution(ex.id, why); if (r.ok) { this.ex = r.record; this.readonly = true; this.render(); Toast.info('Execution is on hold.'); } else Toast.error(r.error); break; }
+        case 'resume-exec': { const r = ExecService.resumePMExecution(ex.id); if (r.ok) { this.ex = r.record; this.readonly = false; this.render(); Toast.success('Execution resumed.'); } else Toast.error(r.error); break; }
+        case 'cancel-exec': {
+          const why = await ExecDlg.prompt({ title: 'Cancel this PM execution', label: 'Reason for cancelling', okLabel: 'Cancel PM', note: 'The scheduler occurrence stays open so the PM can be started again. Recorded data stays in this cancelled execution.' }); if (!why) break;
+          let by = ''; if (EXEC.CANCEL_AUTH_REQUIRED) { by = await ExecDlg.prompt({ title: 'Authorization', label: 'Authorized by' }); if (!by) break; }
+          const r = ExecService.cancelPMExecution(ex.id, why, by); if (r.ok) { this.dirty = false; Toast.info('Execution cancelled.'); execRoute(''); } else Toast.error(r.error); break; }
+        case 'safety': this.setSafety(Number(el.dataset.si), el.dataset.r); break;
+        case 'result': this.setResult(ai, el.dataset.r); break;
+        case 'add-reading': this.addReading(ai); break;
+        case 'del-reading': { ex.activities[ai].actualReadings.splice(Number(el.dataset.ri), 1); this.touch(); this.renderStep(); break; }
+        case 'add-obs': this.obsDialog(ai); break;
+        case 'del-obs': { ex.observations = ex.observations.filter((o) => o.id !== el.dataset.id); this.touch(); this.flush(); this.renderStep(); break; }
+        case 'new-action': ExecActionUI.dialog({ ex, ai }).then((ok) => { if (ok) { this.reload(); this.renderStep(); } }); break;
+        case 'edit-action': ExecActionUI.dialog({ id: el.dataset.id }).then((ok) => { if (ok) { this.reload(); this.renderStep(); } }); break;
+        case 'complete': this.complete(); break;
+        default: break;
+      }
+    },
+    onInput(el) { this.onChange(el, true); },
+    onChange(el, live) {
+      const ex = this.ex; if (!ex || !this.editable()) return;
+      if (el.dataset.bind) { ex[el.dataset.bind] = el.value; this.touch(); return; }
+      if (el.dataset.so) { const k = el.dataset.so; if (k === 'completionRemarks') ex.completionRemarks = el.value; else { ex.signoff = ex.signoff || {}; ex.signoff[k] = el.type === 'checkbox' ? el.checked : el.value; if (k === 'checkedBy') ex.checkedBy = el.value; if (k === 'approvedBy') ex.approvedBy = el.value; } this.touch(); clearTimeout(this.vTimer); this.vTimer = setTimeout(() => this.refreshValidation(), 600); return; }
+      if (el.dataset.si !== undefined && el.dataset.f) {
+        const s = ex.safetyChecklist[Number(el.dataset.si)]; if (!s) return;
+        if (el.dataset.f === 'remarks') s.remarks = el.value; else if (el.dataset.f === 'alt') { s.alternative = el.value.trim() ? { note: el.value.trim(), by: EXEC.USER, at: execNowIso() } : null; }
+        this.touch(); this.refreshSafetyBanner(); return;
+      }
+      if (el.dataset.ai !== undefined && el.dataset.f) {
+        const a = ex.activities[Number(el.dataset.ai)]; if (!a) return; const f = el.dataset.f;
+        if (el.dataset.ri !== undefined) {
+          const r = a.actualReadings[Number(el.dataset.ri)]; if (!r) return;
+          r[f] = f === 'readingAt' ? execFromLocalInput(el.value) : el.value;
+          if (f === 'actualValue' || f === 'minimumLimit' || f === 'maximumLimit' || f === 'calibrationDueDate') r.readingAt = r.readingAt || execNowIso();
+          this.touch(); this.refreshReadingBadge(el); return;
+        }
+        if (f === 'naReason') a.naReason = el.value; else if (f === 'remarks') a.remarks = el.value;
+        else if (f === 'dispType' || f === 'dispText') {
+          const cur = a.disposition || { type: '', text: '' };
+          if (f === 'dispType') cur.type = el.value; else cur.text = el.value;
+          a.disposition = cur.type || cur.text ? Object.assign(cur, { by: EXEC.USER, at: execNowIso() }) : null;
+        }
+        this.touch(); if (!live && f === 'dispType') this.renderStep();
+      }
+    },
+    refreshReadingBadge(el) {
+      const a = this.ex.activities[Number(el.dataset.ai)]; const r = a.actualReadings[Number(el.dataset.ri)]; const box = el.closest('.ex-read'); if (!box) return;
+      const st = ExecEngine.readingState(r); const tone = { in: 'success', out: 'danger', nolimit: 'warning', empty: 'plain', invalid: 'danger' }[st.state];
+      box.className = `ex-read ex-read--${st.state}`; const b = $('.ex-read__st .badge', box); if (b) { b.className = `badge badge--${tone}`; b.textContent = st.msg; }
+    },
+    renderStepKeepScroll() { const y = window.scrollY; const act = document.activeElement && document.activeElement.id; this.renderStep(); window.scrollTo({ top: y }); if (act) { const n = document.getElementById(act); if (n) n.focus(); } },
+
+    setSafety(i, r) {
+      const s = this.ex.safetyChecklist[i]; if (!this.editable() || !s) return;
+      s.response = r; s.verifiedBy = this.ex.executedBy || EXEC.USER; s.verifiedAt = execNowIso();
+      if (r !== 'No') s.alternative = null;
+      if (r === 'No') Toast.warning(`"${s.label}" is marked No. Affected work is blocked until it is resolved or an authorized safe alternative is recorded.`);
+      this.touch(); this.flush(); this.renderStep();
+    },
+    async setResult(i, r) {
+      const ex = this.ex, a = ex.activities[i]; if (!this.editable() || !a) return;
+      if (r === a.result) return;
+      if (r !== 'Pending') {
+        if (!ExecEngine.safetyComplete(ex)) { Toast.warning('Complete the safety checklist first.'); this.goStep(3); return; }
+        const b = ExecEngine.isBlocked(ex, a); if (b.length) { Toast.error('This activity is blocked by a safety check answered "No".'); return; }
+      }
+      const ev = ExecEngine.activityEval(a);
+      if (r === 'OK') {
+        if (a.readingRequired && !a.actualReadings.length) { Toast.warning('A mandatory reading is missing. Enter it before marking this activity OK.'); return; }
+        if (ev.empty) { Toast.warning(`${ev.empty} reading(s) are empty or invalid.`); return; }
+        if (ev.out) {
+          const choice = await new Promise((resolve) => {
+            const m = Modal.open({ title: 'Reading outside its limits', size: 'sm', body: `<div class="banner banner--danger">${ev.out} reading(s) are outside the configured limits. The proposed result is <strong>Not OK</strong>. The software never marks a result automatically \u2014 you decide.</div><div class="field"><label class="field__label" for="exOvr">Justification if you still mark OK</label><textarea class="textarea" id="exOvr" rows="2"></textarea><p class="field__error" role="alert" hidden></p></div>`,
+              actions: [{ id: 'x', label: 'Cancel', kind: 'ghost', value: null }, { id: 'no', label: 'Mark Not OK', kind: 'danger', value: { r: 'Not OK' } }, { id: 'ok', label: 'Mark OK anyway', kind: 'primary', closes: false, onClick: () => { const t = $('#exOvr', m.el).value.trim(); if (!t) { const er = $('.field__error', m.el); er.textContent = 'Enter a justification.'; er.hidden = false; return false; } m.close({ r: 'OK', why: t }); return true; } }] });
+            m.closed.then((v) => resolve(v && typeof v === 'object' ? v : null));
+          });
+          if (!choice) return;
+          if (choice.r === 'OK') a.overrideRemarks = choice.why; else r = 'Not OK';
+        }
+      }
+      if (r === 'N/A') { const why = await ExecDlg.prompt({ title: 'Mark N/A', label: 'Reason this activity is not applicable', value: a.naReason, okLabel: 'Mark N/A' }); if (!why) return; a.naReason = why; }
+      if (r !== 'OK') a.overrideRemarks = '';
+      if (r !== 'N/A') a.naReason = '';
+      a.result = r; a.executedBy = r === 'Pending' ? '' : (ex.technician || ex.executedBy || EXEC.USER); a.executedAt = r === 'Pending' ? '' : execNowIso();
+      this.touch(); this.flush(); this.renderStep();
+      if (r === 'Not OK') Toast.info('Activity marked Not OK. Add observations and a corrective action in step 5 if needed.');
+    },
+    addReading(i) {
+      const a = this.ex.activities[i]; if (!this.editable()) return;
+      const type = $(`#exRt${i}`).value || 'numeric'; const t = ExecEngine.tplAct(this.ex, a.activityId);
+      const inst = t.testInstrument || (t.requiredInstruments || [])[0] || '';
+      ExecEngine.readingTemplate(type).forEach((x) => a.actualReadings.push({
+        parameterName: t.inspectionParameter || a.activityName, valueType: type, referenceValue: a.referenceValue || '', minimumLimit: a.minimumLimit === null ? '' : a.minimumLimit, maximumLimit: a.maximumLimit === null ? '' : a.maximumLimit,
+        actualValue: '', unit: t.unit || '', phase: x.phase, instrumentName: inst, instrumentId: '', calibrationDueDate: '', readingAt: execNowIso(), recordedBy: this.ex.technician || this.ex.executedBy || ''
+      }));
+      this.touch(); this.renderStep();
+    },
+    obsDialog(i) {
+      const a = this.ex.activities[i];
+      const m = Modal.open({
+        title: `Add observation \u00b7 activity ${a.sequence}`, size: 'md',
+        body: `<div class="field-grid"><div class="field"><label class="field__label" for="obT">Type</label><select class="select" id="obT">${ExecUI.opts(EXEC.OBS_TYPES, 'Normal')}</select></div>
+          <div class="field"><label class="field__label" for="obS">Severity</label><select class="select" id="obS">${ExecUI.opts(EXEC.SEVERITIES, '', 'None')}</select></div>
+          <div class="field field--wide"><label class="field__label" for="obO">Observation <span class="req">*</span></label><textarea class="textarea" id="obO" rows="2"></textarea></div>
+          <div class="field field--wide"><label class="field__label" for="obA">Abnormal finding</label><input class="input" id="obA"></div>
+          <div class="field field--wide"><label class="field__label" for="obR">Recommended action</label><input class="input" id="obR"></div>
+          <div class="field field--wide"><label class="field__label" for="obM">Remarks</label><input class="input" id="obM"></div></div><p class="field__error" role="alert" hidden></p>`,
+        actions: [{ id: 'cancel', label: 'Cancel', kind: 'ghost' }, { id: 'ok', label: 'Add observation', kind: 'primary', closes: false, onClick: () => {
+          const v = (id) => $('#' + id, m.el).value.trim(); const type = v('obT'), sev = v('obS'), text = v('obO'), ab = v('obA');
+          const er = $('.field__error', m.el);
+          if (!text) { er.textContent = 'Enter the observation.'; er.hidden = false; return false; }
+          if (type !== 'Normal' && type !== 'Other' && !sev) { er.textContent = 'Choose a severity for an abnormal observation.'; er.hidden = false; return false; }
+          this.ex.observations.push({ id: Utils.uid('obs'), activityId: a.activityId, type, observation: text, abnormalFinding: ab, severity: sev, recommendedAction: v('obR'), remarks: v('obM'), by: this.ex.technician || this.ex.executedBy || EXEC.USER, at: execNowIso() });
+          this.touch(); this.flush(); this.renderStep(); m.close(true); return true;
+        } }]
+      });
+    },
+    async complete() {
+      if (!this.flush()) return;
+      const so = this.ex.signoff || {};
+      const r = ExecService.completePMExecution(this.ex.id, Object.assign({}, so, { completionRemarks: this.ex.completionRemarks }));
+      if (!r.ok) { if (r.blockers) { this.refreshValidation(); Toast.error(`${r.blockers.length} item(s) must be fixed before completion.`); } else Toast.error(r.error); return; }
+      this.reload(); this.readonly = true; this.dirty = false;
+      Toast.success(`${r.record.executionId} completed as ${r.record.status}. ${r.record.recurrenceNote || ''}`);
+      execRoute('report/' + r.record.id);
+    }
+  };
+  /* ---- Corrective action dialog + dashboard ---- */
+  const ExecActionUI = {
+    dialog({ ex, ai, id }) {
+      const edit = id ? ExecService.getCorrectiveActionById(id) : null;
+      if (id && !edit) { Toast.error('Corrective action was not found.'); return Promise.resolve(false); }
+      const act = edit ? null : ex.activities[ai];
+      const d = edit || { problemTitle: act ? `${act.activityName} \u2013 not OK` : '', problemDescription: act ? act.abnormalFinding : '', rootCause: '', recommendedAction: '', priority: act && ExecEngine.severityRank(act.severity) >= 3 ? act.severity : 'Medium', assignedEngineer: ex ? ex.executedBy : '', assignedTechnician: ex ? ex.technician : '', targetDate: '', remarks: '' };
+      const p = SchedService.people();
+      const f = (label, key, type, extra, wide) => `<div class="field${wide ? ' field--wide' : ''}"><label class="field__label" for="ca_${key}">${label}</label>${type === 'area' ? `<textarea class="textarea" id="ca_${key}" rows="2">${esc(d[key])}</textarea>` : `<input class="input" type="${type || 'text'}" id="ca_${key}" value="${esc(d[key])}" ${extra || ''}>`}<p class="field__error" role="alert" hidden data-err="${key}"></p></div>`;
+      return new Promise((resolve) => {
+        const m = Modal.open({
+          title: edit ? `Edit ${edit.actionId}` : 'Add corrective action', size: 'lg',
+          body: `<div class="field-grid">${f('Problem title <span class="req">*</span>', 'problemTitle', 'text', '', true)}${f('Problem description', 'problemDescription', 'area', '', true)}${f('Root cause', 'rootCause', 'area', '', true)}${f('Recommended action <span class="req">*</span>', 'recommendedAction', 'area', '', true)}
+            <div class="field"><label class="field__label" for="ca_priority">Priority</label><select class="select" id="ca_priority">${ExecUI.opts(EXEC.CA_PRIORITIES, d.priority)}</select></div>${f('Target date', 'targetDate', 'date')}
+            ${f('Assigned engineer', 'assignedEngineer', 'text', 'list="caPe"')}${f('Assigned technician', 'assignedTechnician', 'text', 'list="caPt"')}${f('Remarks', 'remarks', 'text', '', true)}</div>
+            <datalist id="caPe">${p.engineers.map((x) => `<option value="${esc(x)}">`).join('')}</datalist><datalist id="caPt">${p.technicians.map((x) => `<option value="${esc(x)}">`).join('')}</datalist>
+            <p class="muted">Creating an action does not mean the failed activity has been repaired.</p>`,
+          actions: [{ id: 'cancel', label: 'Cancel', kind: 'ghost', value: false }, { id: 'ok', label: edit ? 'Save changes' : 'Create action', kind: 'primary', closes: false, onClick: () => {
+            const v = (k) => $('#ca_' + k, m.el).value.trim();
+            const data = { problemTitle: v('problemTitle'), problemDescription: v('problemDescription'), rootCause: v('rootCause'), recommendedAction: v('recommendedAction'), priority: v('priority'), targetDate: v('targetDate'), assignedEngineer: v('assignedEngineer'), assignedTechnician: v('assignedTechnician'), remarks: v('remarks') };
+            const res = edit ? ExecService.updateCorrectiveAction(edit.id, data) : ExecService.createCorrectiveAction(ex.id, act.activityId, data);
+            $$('[data-err]', m.el).forEach((e) => { e.hidden = true; });
+            if (!res.ok) { if (res.errors) Object.keys(res.errors).forEach((k) => { const e = $(`[data-err="${k}"]`, m.el); if (e) { e.textContent = res.errors[k]; e.hidden = false; } }); else Toast.error(res.error); return false; }
+            Toast.success(edit ? 'Corrective action updated.' : `${res.record.actionId} created.`); m.close(true); return true;
+          } }]
+        });
+        m.closed.then((v) => resolve(v === true));
+      });
+    },
+    historyDialog(a) { Modal.open({ title: `${a.actionId} \u00b7 history`, size: 'md', body: `<ul class="ex-log">${a.activityLog.map((l) => `<li><span class="muted">${esc(execFmtTime(l.at))} \u00b7 ${esc(l.by)}</span> ${esc(l.message)}</li>`).join('')}</ul>`, actions: [{ id: 'close', label: 'Close', kind: 'primary' }] }); }
+  };
+
+  const ExecActionsView = {
+    f: { q: '', status: '', priority: '', overdue: '', equipmentId: '', assigned: '' },
+    mount() {
+      ExecHost.el.innerHTML = `${ExecUI.head('actions', 'Corrective Actions')}<section class="eq-stats sd-stats" id="caStats"></section>
+        <section class="card eq-toolbar"><div class="eq-toolbar__row"><div class="eq-search">${Utils.icon('search', 'eq-search__icon')}<input class="input eq-search__input" id="caSearch" type="search" placeholder="Search action, equipment, problem, engineer" aria-label="Search corrective actions" value="${esc(this.f.q)}"></div>
+          <button class="btn btn--ghost" type="button" data-act="ca-export">${Utils.icon('download', 'icon--sm')} Export CSV</button><button class="btn btn--ghost" type="button" data-act="ca-reset">${Utils.icon('x', 'icon--sm')} Clear filters</button></div>
+          <div class="eq-filters__grid" id="caFilters"></div></section><section class="card eq-results"><p class="eq-count" id="caCount" role="status"></p><div id="caBody"></div></section>`;
+      const all = ExecService.getCorrectiveActions(); const u = (fn) => Array.from(new Set(all.map(fn).filter(Boolean))).sort();
+      const sel = (k, l, o) => `<div class="field"><label class="field__label" for="caf_${k}">${l}</label><select class="select" id="caf_${k}" data-cf="${k}">${ExecUI.opts(o, this.f[k], 'All')}</select></div>`;
+      $('#caFilters').innerHTML = sel('status', 'Status', EXEC.CA_STATUSES) + sel('priority', 'Priority', EXEC.CA_PRIORITIES) + sel('overdue', 'Overdue', [['1', 'Overdue only']]) + sel('equipmentId', 'Equipment', u((a) => a.equipmentId)) + sel('assigned', 'Assigned to', u((a) => a.assignedEngineer).concat(u((a) => a.assignedTechnician)));
+      this.update();
+    },
+    destroy() {},
+    update() {
+      const st = ExecService.actionStats();
+      $('#caStats').innerHTML = [['Total actions', 'list' in {} ? 'file' : 'file', 'navy', st.total], ['Open', 'alert', 'amber', st.open], ['In Progress', 'activity', 'teal', st.inProgress], ['Overdue', 'clock', 'red', st.overdue], ['Completed', 'check-circle', 'green', st.completed], ['Critical Pending', 'alert', 'red', st.criticalPending]]
+        .map(([l, i, t, v]) => `<div class="stat kpi--${t}"><span class="stat__icon">${Utils.icon(i)}</span><span class="stat__text"><span class="stat__value">${v}</span><span class="stat__label">${l}</span></span></div>`).join('');
+      const list = ExecService.getCorrectiveActions(Object.assign({}, this.f, { overdue: !!this.f.overdue })).sort((a, b) => ExecEngine.severityRank(b.priority) - ExecEngine.severityRank(a.priority) || str(a.targetDate || '9').localeCompare(str(b.targetDate || '9')));
+      $('#caCount').textContent = `${list.length} corrective action${list.length === 1 ? '' : 's'}`;
+      $('#caBody').innerHTML = list.length ? `<div class="table-wrap"><table class="table table--eq"><thead><tr><th>Action</th><th>Equipment</th><th>Problem</th><th>Priority</th><th>Assigned</th><th>Target</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map((a) => `<tr>
+          <td><strong>${esc(a.actionId)}</strong><br><a href="#/pm-execution/view/${esc(a.executionRef)}"><small>${esc(a.executionId)}</small></a></td><td>${esc(a.equipmentId)}<br><small>${esc(a.equipmentName)}</small></td>
+          <td>${esc(a.problemTitle)}<br><small>${esc(a.recommendedAction)}</small></td><td>${ExecUI.prioBadge(a.priority)}</td><td>${esc(a.assignedEngineer || '\u2014')}${a.assignedTechnician ? `<br><small>${esc(a.assignedTechnician)}</small>` : ''}</td>
+          <td>${esc(execFmtDate(a.targetDate))}${ExecService.isOverdue(a) ? ' <span class="badge badge--danger">Overdue</span>' : ''}</td><td>${ExecUI.statusBadge(a.status)}</td>
+          <td class="col-actions--sd"><button class="btn btn--ghost btn--sm" type="button" data-act="ca-edit" data-id="${esc(a.id)}">Edit / Assign</button> <button class="btn btn--ghost btn--sm" type="button" data-act="ca-status" data-id="${esc(a.id)}">Status</button> <button class="btn btn--ghost btn--sm" type="button" data-act="ca-hist" data-id="${esc(a.id)}">History</button></td></tr>`).join('')}</tbody></table></div>`
+        : `<div class="empty-state"><span class="empty-state__icon">${Utils.icon('check-circle', 'icon--lg')}</span><h3>No corrective actions</h3><p>${ExecService.getCorrectiveActions().length ? 'Nothing matches the filters.' : 'Actions are created from Not OK activities during a PM execution.'}</p></div>`;
+    },
+    onInput(el) { if (el.id === 'caSearch') { this.f.q = el.value; this.update(); } },
+    onChange(el) { if (el.dataset.cf) { this.f[el.dataset.cf] = el.value; this.update(); } },
+    async onClick(el) {
+      const a = el.dataset.id ? ExecService.getCorrectiveActionById(el.dataset.id) : null;
+      switch (el.dataset.act) {
+        case 'ca-reset': Object.keys(this.f).forEach((k) => { this.f[k] = ''; }); this.mount(); break;
+        case 'ca-export': pmDownload(`pm_corrective_actions_${pmStamp()}.csv`, '\uFEFF' + ExecService.actionsCsv(ExecService.getCorrectiveActions(Object.assign({}, this.f, { overdue: !!this.f.overdue }))), 'text/csv;charset=utf-8'); Toast.success('Export started.'); break;
+        case 'ca-edit': if (a) await ExecActionUI.dialog({ id: a.id }); break;
+        case 'ca-hist': if (a) ExecActionUI.historyDialog(a); break;
+        case 'ca-status': if (a) this.statusDialog(a); break;
+        default: break;
+      }
+    },
+    statusDialog(a) {
+      const m = Modal.open({
+        title: `${a.actionId} \u00b7 update status`, size: 'sm',
+        body: `<div class="field"><label class="field__label" for="cs_st">Status</label><select class="select" id="cs_st">${ExecUI.opts(EXEC.CA_STATUSES, a.status)}</select></div>
+          <div class="field"><label class="field__label" for="cs_dt">Completion date (when Completed)</label><input class="input" type="date" id="cs_dt" value="${esc(a.completedAt || SchedDate.today())}" max="${esc(SchedDate.today())}"></div>
+          <div class="field"><label class="field__label" for="cs_rm">Progress remarks</label><textarea class="textarea" id="cs_rm" rows="2"></textarea></div><p class="field__error" role="alert" hidden></p>`,
+        actions: [{ id: 'cancel', label: 'Cancel', kind: 'ghost' }, { id: 'ok', label: 'Update', kind: 'primary', closes: false, onClick: () => {
+          const st = $('#cs_st', m.el).value, rm = $('#cs_rm', m.el).value.trim(), dt = $('#cs_dt', m.el).value;
+          const res = st === a.status ? ExecService.addActionProgress(a.id, rm) : ExecService.setCorrectiveActionStatus(a.id, st, rm, dt);
+          if (!res.ok) { const er = $('.field__error', m.el); er.textContent = res.error; er.hidden = false; return false; }
+          Toast.success('Corrective action updated.'); m.close(true); return true;
+        } }]
+      });
+    }
+  };
+
+  /* ---- Printable execution report ---- */
+  const ExecReport = {
+    orient: 'portrait', ex: null,
+    mount(args) {
+      const ex = ExecService.getPMExecutionById(args.id); this.ex = ex;
+      if (!ex) { ExecHost.el.innerHTML = `${ExecUI.head('', 'Report')}<div class="empty-state"><h3>Execution not found</h3><a class="btn btn--primary" href="#/pm-execution">Back</a></div>`; return; }
+      let style = document.getElementById('execPageStyle'); if (!style) { style = document.createElement('style'); style.id = 'execPageStyle'; document.head.appendChild(style); }
+      this.applyOrient();
+      ExecHost.el.innerHTML = `<div class="exec-noprint">${ExecUI.head('', 'Report')}
+        <section class="card ex-pad ex-actions"><button class="btn btn--primary" type="button" data-act="print">${Utils.icon('file-text', 'icon--sm')} Print / Save as PDF</button>
+          <label class="ex-orient">Page <select class="select select--sm" id="exOrient"><option value="portrait">A4 portrait</option><option value="landscape">A4 landscape</option></select></label>
+          <button class="btn btn--ghost" type="button" data-act="csv-readings">${Utils.icon('download', 'icon--sm')} Readings CSV</button><button class="btn btn--ghost" type="button" data-act="csv-actions">${Utils.icon('download', 'icon--sm')} Corrective actions CSV</button>
+          <a class="btn btn--ghost" href="#/pm-execution/view/${esc(ex.id)}">Open execution</a><a class="btn btn--ghost" href="#/pm-execution">Back to PM jobs</a>
+          <p class="muted">Use the browser print dialog and choose "Save as PDF". Page numbers appear in the printout.</p></section></div>
+        <article class="exec-report" id="exReport">${this.html(ex)}</article>`;
+      $('#exOrient').value = this.orient;
+    },
+    destroy() { const s = document.getElementById('execPageStyle'); if (s) s.textContent = ''; },
+    applyOrient() { const s = document.getElementById('execPageStyle'); if (s) s.textContent = `@page{size:A4 ${this.orient};margin:14mm 12mm 16mm}`; },
+    html(ex) {
+      const s = ex.equipmentSnapshot || {}, t = ex.templateSnapshot || {}, c = ExecEngine.counts(ex), acts = ExecService.actionsOf(ex), so = ex.signoff || {}, dur = ExecEngine.durations(ex);
+      let plant = ''; try { const st = Store.get('settings', null) || {}; plant = [st.companyName || st.company, st.plantName || st.plant].filter(Boolean).join(' \u00b7 '); } catch (e) { plant = ''; }
+      const kv = (rows) => { const r = rows.filter(([, v]) => v !== '' && v !== undefined && v !== null); return r.length ? `<table class="rp-kv"><tbody>${r.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>` : ''; };
+      const sec = (title, body) => (body ? `<section class="rp-sec"><h2>${esc(title)}</h2>${body}</section>` : '');
+      const readings = [].concat(...ex.activities.map((a) => a.actualReadings.map((r) => ({ a, r }))));
+      const obs = ex.observations.map((o) => ({ o, a: ex.activities.find((x) => x.activityId === o.activityId) }));
+      return `<header class="rp-head"><div><p class="rp-brand">ELECTRICAL MAINTENANCE PRO</p><h1>Preventive Maintenance Execution Report</h1>${plant ? `<p>${esc(plant)}</p>` : ''}</div>
+          <div class="rp-meta"><strong>${esc(ex.executionId)}</strong><br>${ExecUI.statusBadge(ex.status)}<br><small>Printed ${esc(new Date().toLocaleString())}</small></div></header>
+        ${sec('Equipment', kv([['Equipment ID', s.equipmentId], ['Name', s.equipmentName], ['Category', s.category], ['Location', s.location], ['Manufacturer', s.manufacturer], ['Model', s.modelNumber], ['Serial number', s.serialNumber], ...(s.specs || []).map((x) => [x.label, x.value]), ['Installation date', s.installationDate ? execFmtDate(s.installationDate) : ''], ['Criticality', s.criticality]]))}
+        ${sec('Schedule', kv([['Schedule ID', ex.scheduleId], ['Occurrence ID', ex.occurrenceId], ['Scheduled date', execFmtDate(ex.scheduledDate)], ['Original due date', execFmtDate(ex.originalDueDate)], ['Revised due date', ex.revisedDueDate ? execFmtDate(ex.revisedDueDate) : ''], ['Frequency', t.frequency]]))}
+        ${sec('Template and Version', kv([['Template', `${t.templateId} \u00b7 ${t.templateName}`], ['Executing Template Version', 'V' + ex.templateVersion], ['Maintenance type', t.maintenanceType]]))}
+        ${sec('Execution', kv([['Status', ex.status], ['Started', execFmtTime(ex.executionStartAt)], ['Completed', execFmtTime(ex.completedAt)], ['Completion date', ex.completionDate ? execFmtDate(ex.completionDate) : ''], ['Executed by', ex.executedBy], ['Technician', ex.technician], ['Active time', ExecEngine.fmtDuration(dur.active)], ['Paused time', ExecEngine.fmtDuration(dur.paused)]]))}
+        ${sec('Safety Checklist', `<p class="rp-note">${esc(EXEC.SAFETY_DISCLAIMER)}</p><table class="rp-t"><thead><tr><th>#</th><th>Check</th><th>Response</th><th>Remarks / alternative</th><th>Verified</th></tr></thead><tbody>${ex.safetyChecklist.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.label)}</td><td>${esc(x.response || '\u2014')}</td><td>${esc(x.remarks)}${x.alternative ? ` <em>Alternative: ${esc(x.alternative.note)}</em>` : ''}</td><td>${esc(x.verifiedBy)}${x.verifiedAt ? '<br>' + esc(execFmtTime(x.verifiedAt)) : ''}</td></tr>`).join('')}</tbody></table>`)}
+        ${sec('Activity Results', `<table class="rp-t"><thead><tr><th>#</th><th>Activity</th><th>Type</th><th>Reference</th><th>Result</th><th>Remarks</th></tr></thead><tbody>${ex.activities.map((a) => `<tr><td>${a.sequence}</td><td>${esc(a.activityName)}</td><td>${esc(a.activityType)}</td><td>${esc(a.referenceValue)}</td><td><strong>${esc(a.result)}</strong></td><td>${esc([a.naReason && 'N/A: ' + a.naReason, a.overrideRemarks && 'OK despite out-of-limit: ' + a.overrideRemarks, a.remarks].filter(Boolean).join(' | '))}</td></tr>`).join('')}</tbody></table>`)}
+        ${sec('Actual Readings', readings.length ? `<table class="rp-t"><thead><tr><th>Activity</th><th>Parameter</th><th>Phase</th><th>Limits</th><th>Actual</th><th>Unit</th><th>Check</th><th>Instrument</th><th>Time</th></tr></thead><tbody>${readings.map(({ a, r }) => { const st = ExecEngine.readingState(r); return `<tr><td>${a.sequence}</td><td>${esc(r.parameterName)}</td><td>${esc(r.phase)}</td><td>${esc([r.minimumLimit, r.maximumLimit].some((x) => !execIsBlank(x)) ? `${execIsBlank(r.minimumLimit) ? '\u2013' : r.minimumLimit} to ${execIsBlank(r.maximumLimit) ? '\u2013' : r.maximumLimit}` : r.referenceValue || '\u2014')}</td><td>${esc(r.actualValue)}</td><td>${esc(r.unit)}</td><td>${esc(st.state === 'nolimit' ? 'Reference Limit Not Configured' : st.state === 'in' ? 'Within limits' : st.state === 'out' ? 'Out of limits' : st.msg)}</td><td>${esc(r.instrumentName)} ${esc(r.instrumentId)}${r.calibrationDueDate ? `<br><small>Cal. due ${esc(r.calibrationDueDate)}</small>` : ''}</td><td>${esc(execFmtTime(r.readingAt))}</td></tr>`; }).join('')}</tbody></table>` : '')}
+        ${sec('Observations and Findings', obs.length ? `<table class="rp-t"><thead><tr><th>Activity</th><th>Type</th><th>Severity</th><th>Observation</th><th>Abnormal finding</th><th>Recommended action</th></tr></thead><tbody>${obs.map(({ o, a }) => `<tr><td>${a ? a.sequence : ''}</td><td>${esc(o.type)}</td><td>${esc(o.severity)}</td><td>${esc(o.observation)}</td><td>${esc(o.abnormalFinding)}</td><td>${esc(o.recommendedAction)}</td></tr>`).join('')}</tbody></table>` : '')}
+        ${sec('Corrective Actions', acts.length ? `<table class="rp-t"><thead><tr><th>Action</th><th>Activity</th><th>Problem</th><th>Recommended action</th><th>Priority</th><th>Assigned</th><th>Target</th><th>Status</th></tr></thead><tbody>${acts.map((a) => `<tr><td>${esc(a.actionId)}</td><td>${esc(a.activityName)}</td><td>${esc(a.problemTitle)}</td><td>${esc(a.recommendedAction)}</td><td>${esc(a.priority)}</td><td>${esc(a.assignedEngineer)} ${esc(a.assignedTechnician)}</td><td>${esc(a.targetDate)}</td><td>${esc(a.status)}</td></tr>`).join('')}</tbody></table><p class="rp-note">An action in this list does not mean the failed activity has been repaired.</p>` : '')}
+        ${sec('Sign-off', `<p class="rp-note">Manual entry. There is no login system, so these names are not verified digital signatures or legally verified approvals.</p>${kv([['Executed by', so.executedBy], ['Checked by', so.checkedBy], ['Approved by', so.approvedBy], ['Completion date/time', ex.completedAt ? execFmtTime(ex.completedAt) : ''], ['Completion remarks', ex.completionRemarks]])}`)}
+        ${sec('Final Summary', kv([['Total activities', c.total], ['OK', c.ok], ['Not OK', c.notOk], ['N/A', c.na], ['Pending', c.pending], ['Readings', c.readings], ['Out-of-limit readings', c.outOfRange], ['Abnormal findings', c.abnormal], ['Corrective actions', acts.length], ['Final status', ex.status], ['Next PM', ex.recurrenceNote]]))}`;
+    },
+    onClick(el) {
+      const ex = this.ex; if (!ex) return;
+      if (el.dataset.act === 'print') window.print();
+      else if (el.dataset.act === 'csv-readings') { pmDownload(`${ex.executionId}_readings.csv`, '\uFEFF' + ExecService.readingsCsv([ex]), 'text/csv;charset=utf-8'); Toast.success('Export started.'); }
+      else if (el.dataset.act === 'csv-actions') { pmDownload(`${ex.executionId}_corrective_actions.csv`, '\uFEFF' + ExecService.actionsCsv(ExecService.actionsOf(ex)), 'text/csv;charset=utf-8'); Toast.success('Export started.'); }
+    },
+    onInput() {}, onChange(el) { if (el.id === 'exOrient') { this.orient = el.value; this.applyOrient(); } }
+  };
+  /* ---- 14e. Module wiring ------------------------------------------------------------------ */
+  const ExecModule = {
+    init() {
+      const section = document.createElement('section');
+      section.className = 'view'; section.id = 'view-pm-execution'; section.dataset.view = 'pm-execution'; section.hidden = true;
+      section.setAttribute('aria-labelledby', 'title-pm-execution');
+      $('#views').appendChild(section); ExecHost.el = section;
+      section.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-act]');
+        if (!el || !section.contains(el) || el.closest('.modal')) return;
+        if (ExecHost.current && ExecHost.current.onClick) ExecHost.current.onClick(el, e);
+      });
+      section.addEventListener('input', (e) => { if (ExecHost.current && ExecHost.current.onInput) ExecHost.current.onInput(e.target); });
+      section.addEventListener('change', (e) => { if (ExecHost.current && ExecHost.current.onChange) ExecHost.current.onChange(e.target); });
+      section.addEventListener('submit', (e) => e.preventDefault());
+      section.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input:not([type=checkbox]):not([type=radio])')) e.preventDefault(); });
+      document.addEventListener('emp:routechange', (e) => { if (e.detail.id === 'pm-execution') this.route(e.detail.parts || ['pm-execution']); else this.unmount(); });
+      const refresh = () => {
+        if (ExecHost.current === ExecDash) ExecDash.update();
+        else if (ExecHost.current === ExecActionsView) ExecActionsView.update();
+        else if (ExecHost.current === ExecPicker) ExecPicker.update();
+      };
+      document.addEventListener('emp:execchange', refresh);
+      document.addEventListener('emp:schedchange', refresh);
+      document.addEventListener('emp:equipmentchange', refresh);
+      document.addEventListener('click', (e) => {
+        const q = e.target.closest('[data-exec-quick]'); if (!q) return;
+        ExecDash.quickApply(q.dataset.execQuick); if (location.hash === '#/pm-execution') this.route(['pm-execution']);
+      });
+      window.addEventListener('storage', (e) => {
+        if ([EXEC.KEY, EXEC.ACTIONS_KEY, EXEC.LOG_KEY].includes(e.key)) { ExecService.invalidate(); execEmit('external', null); }
+      });
+    },
+    route(parts) {
+      const sub = parts[1] || '';
+      if (sub === 'start') this.mount(ExecPicker, {});
+      else if (sub === 'run' && parts[2]) this.mount(ExecWizard, { id: parts[2], mode: 'run' });
+      else if (sub === 'view' && parts[2]) this.mount(ExecWizard, { id: parts[2], mode: 'view', step: 6 });
+      else if (sub === 'report' && parts[2]) this.mount(ExecReport, { id: parts[2] });
+      else if (sub === 'actions') this.mount(ExecActionsView, {});
+      else this.mount(ExecDash, {});
+    },
+    mount(ctrl, args) {
+      if (ExecHost.current && ExecHost.current.destroy) ExecHost.current.destroy();
+      ExecHost.current = ctrl; ctrl.mount(args);
+    },
+    unmount() { if (ExecHost.current && ExecHost.current.destroy) ExecHost.current.destroy(); ExecHost.current = null; }
+  };
+
+  const ExecAPI = Object.freeze({
+    getPMExecutions: () => ExecService.getPMExecutions(), getPMExecutionById: (id) => ExecService.getPMExecutionById(id), getPMExecutionByOccurrenceId: (id) => ExecService.getPMExecutionByOccurrenceId(id),
+    createPMExecution: (o, opts) => ExecService.createPMExecution(o, opts), startPMExecution: (id) => ExecService.startPMExecution(id), updatePMExecution: (id, d) => ExecService.updatePMExecution(id, d),
+    savePMExecutionProgress: (id) => ExecService.savePMExecutionProgress(id), pausePMExecution: (id, r) => ExecService.pausePMExecution(id, r), resumePMExecution: (id) => ExecService.resumePMExecution(id),
+    cancelPMExecution: (id, r, a) => ExecService.cancelPMExecution(id, r, a), completePMExecution: (id, s) => ExecService.completePMExecution(id, s), validateFinalization: (ex) => ExecService.validateFinalization(ex),
+    getCorrectiveActions: (f) => ExecService.getCorrectiveActions(f), createCorrectiveAction: (e, a, d) => ExecService.createCorrectiveAction(e, a, d), updateCorrectiveAction: (id, p) => ExecService.updateCorrectiveAction(id, p),
+    setCorrectiveActionStatus: (id, s, r, d) => ExecService.setCorrectiveActionStatus(id, s, r, d), stats: () => ExecService.stats(), jobRows: () => ExecService.jobRows(), history: (eq) => ExecLog.history(eq), logs: () => ExecLog.system(),
+    readingsCsv: (l) => ExecService.readingsCsv(l), actionsCsv: (l) => ExecService.actionsCsv(l), engine: ExecEngine
+  });
+
+  /* equipment detail: real execution history from the history log */
+  function execEquipmentHistoryHtml(equipmentId) {
+    const h = ExecLog.history(equipmentId);
+    if (!h.length) return '<p class="muted">No PM has been executed for this equipment yet.</p>';
+    return `<div class="table-wrap"><table class="table table--eq"><thead><tr><th>Completed</th><th>Execution</th><th>Template</th><th>Status</th><th>Inspection</th><th>Findings</th><th>Actions</th><th>Executed by</th></tr></thead><tbody>${h.map((x) => `<tr>
+      <td>${esc(execFmtDate(x.completionDate))}</td><td><a href="${esc(x.link)}">${esc(x.executionId)}</a></td><td>${esc(x.templateId)} V${esc(x.templateVersion)}</td><td>${esc(x.status)}</td>
+      <td>${x.inspectionSummary.ok} OK \u00b7 ${x.inspectionSummary.notOk} Not OK \u00b7 ${x.inspectionSummary.na} N/A</td><td>${x.abnormalFindings}</td><td>${esc((x.correctiveActionRefs || []).join(', ') || '\u2014')}</td><td>${esc(x.executedBy)}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+
 
   /* ======================================================================
      10. APP BOOTSTRAP
@@ -10214,6 +11832,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
       Equipment.init();
       PMModule.init();
       SchedModule.init();
+      ExecModule.init();
       Router.init();
       this.footer();
 
@@ -10224,7 +11843,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
       });
 
       // Public namespace for upcoming phases (Equipment Master, PM engine, etc.)
-      window.EMP = Object.freeze({ APP, Utils, Store, DataService, Registry, Router, Theme, Sidebar, PMScheduler: SchedAPI });
+      window.EMP = Object.freeze({ APP, Utils, Store, DataService, Registry, Router, Theme, Sidebar, PMScheduler: SchedAPI, PMExecution: ExecAPI });
     },
     footer() {
       const year = new Date().getFullYear();
