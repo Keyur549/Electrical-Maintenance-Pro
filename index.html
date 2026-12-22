@@ -7,7 +7,7 @@
   <meta name="description" content="Electrical Maintenance Pro — industrial electrical maintenance management (CMMS).">
   <title>Electrical Maintenance Pro</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="EM Pro">
@@ -8546,6 +8546,10 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
     invalidate() { this.cache = null; }
   };
 
+  /* an occurrence with an active PM execution (Phase 5) must not be moved, skipped or cancelled underneath it */
+  function schedActiveExec(occ) { try { return typeof ExecService !== 'undefined' ? ExecService.activeForOccurrence(occ.occurrenceId) : null; } catch (e) { return null; } }
+  const schedExecMsg = (x, what) => `${x.executionId} is ${x.status} for this occurrence. Complete or cancel the PM execution before ${what}.`;
+
   const SchedService = {
     /* ----- reads ----- */
     getPMSchedules() { return SchedStore.load().slice(); },
@@ -8984,6 +8988,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
       const { list, cur } = f;
       if (cur.status === 'Cancelled') return { ok: false, error: 'This schedule is cancelled.' };
       if (f.o.status !== 'Open') return { ok: false, error: `A ${f.o.status.toLowerCase()} occurrence cannot be rescheduled.` };
+      { const x = schedActiveExec(f.o); if (x) return { ok: false, error: schedExecMsg(x, 'rescheduling') }; }
       if (!SchedDate.valid(newDate)) return { ok: false, error: 'Enter a valid new due date.', errors: { newDate: 'Enter a valid new due date.' } };
       if (str(reason).length < 3) return { ok: false, error: 'A reason is mandatory when rescheduling.', errors: { reason: 'Enter the reason for rescheduling.' } };
       const prev = SchedEngine.effectiveDate(f.o);
@@ -9003,6 +9008,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
     skipOccurrence(scheduleId, occId, reason) {
       const f = this._occ(scheduleId, occId); if (f.error) return { ok: false, error: f.error };
       if (f.o.status !== 'Open') return { ok: false, error: `A ${f.o.status.toLowerCase()} occurrence cannot be skipped.` };
+      { const x = schedActiveExec(f.o); if (x) return { ok: false, error: schedExecMsg(x, 'skipping') }; }
       if (str(reason).length < 3) return { ok: false, error: 'A reason is mandatory when skipping a PM.', errors: { reason: 'Enter the reason for skipping.' } };
       const next = pmClone(f.cur); const o = next.occurrences.find((x) => x.id === f.o.id);
       o.status = 'Skipped'; o.skipReason = str(reason); o.updatedAt = schedNowIso();
@@ -9011,6 +9017,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
     cancelOccurrence(scheduleId, occId, reason) {
       const f = this._occ(scheduleId, occId); if (f.error) return { ok: false, error: f.error };
       if (f.o.status !== 'Open') return { ok: false, error: `A ${f.o.status.toLowerCase()} occurrence cannot be cancelled.` };
+      { const x = schedActiveExec(f.o); if (x) return { ok: false, error: schedExecMsg(x, 'cancelling') }; }
       if (str(reason).length < 3) return { ok: false, error: 'A reason is mandatory when cancelling a PM.', errors: { reason: 'Enter the reason for cancelling.' } };
       const next = pmClone(f.cur); const o = next.occurrences.find((x) => x.id === f.o.id);
       o.status = 'Cancelled'; o.cancellationReason = str(reason); o.updatedAt = schedNowIso();
@@ -9021,6 +9028,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
       if (!cur) return { ok: false, error: 'Schedule was not found.' };
       if (cur.status === 'Cancelled') return { ok: false, error: 'This schedule is already cancelled.' };
       if (str(reason).length < 3) return { ok: false, error: 'A reason is mandatory when cancelling a schedule.', errors: { reason: 'Enter the reason for cancelling.' } };
+      { const busy = cur.occurrences.filter((o) => o.status === 'Open').map(schedActiveExec).find(Boolean); if (busy) return { ok: false, error: schedExecMsg(busy, 'cancelling the schedule') }; }
       const next = pmClone(cur); next.status = 'Cancelled'; next.cancelReason = str(reason);
       let n = 0;
       next.occurrences.forEach((o) => { if (o.status === 'Open') { o.status = 'Cancelled'; o.cancellationReason = `Schedule cancelled: ${str(reason)}`; o.updatedAt = schedNowIso(); n += 1; } });
@@ -10364,7 +10372,14 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
   };
   /* ---- 14b. Engine: pure functions (no storage, no DOM) ------------------------------------ */
   const execNowIso = () => new Date().toISOString();
-  const execNum = (v) => { if (v === '' || v === null || v === undefined) return null; const n = Number(String(v).trim().replace(/,/g, '')); return Number.isFinite(n) ? n : null; };
+  /* strict decimal numbers only: no hex, no thousands/decimal commas, no Infinity */
+  const execNum = (v) => {
+    if (v === '' || v === null || v === undefined) return null;
+    if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+    const t = String(v).trim();
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(t)) return null;
+    const n = Number(t); return Number.isFinite(n) ? n : null;
+  };
   const execIsBlank = (v) => v === undefined || v === null || String(v).trim() === '';
 
   const ExecEngine = {
@@ -10393,6 +10408,9 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
       const v = execNum(raw);
       if (v === null) return { state: 'invalid', msg: 'Enter a valid number' };
       const lo = execNum(r.minimumLimit), hi = execNum(r.maximumLimit);
+      if (!execIsBlank(r.minimumLimit) && lo === null) return { state: 'invalid', msg: 'Minimum limit is not a valid number' };
+      if (!execIsBlank(r.maximumLimit) && hi === null) return { state: 'invalid', msg: 'Maximum limit is not a valid number' };
+      if (lo !== null && hi !== null && lo > hi) return { state: 'invalid', msg: 'Minimum limit is greater than maximum limit' };
       if (lo === null && hi === null) return { state: 'nolimit', msg: 'Reference Limit Not Configured' };
       if (lo !== null && v < lo) return { state: 'out', msg: `Below minimum (${lo}${r.unit ? ' ' + r.unit : ''})` };
       if (hi !== null && v > hi) return { state: 'out', msg: `Above maximum (${hi}${r.unit ? ' ' + r.unit : ''})` };
@@ -10476,6 +10494,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
     validate(ex, actions) {
       const blockers = [], warnings = [];
       const so = ex.signoff || {};
+      if (ex.templateSnapshot && ex.templateSnapshot.snapshotMissing) blockers.push('The saved template snapshot is missing from storage, so the activities cannot be verified.');
       if (execIsBlank(ex.executedBy)) blockers.push('Executed-by (engineer) is missing.');
       if (execIsBlank(ex.technician)) blockers.push('Technician information is missing.');
       (ex.safetyChecklist || []).forEach((s, i) => {
@@ -10534,7 +10553,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
   const execPad = (n, w) => String(n).padStart(w, '0');
 
   /* generic safe store: tolerant JSON parsing, corrupt-copy backup, never overwrites data it cannot read */
-  function execMakeStore(key, normalize, label) {
+  function execMakeStore(key, normalize, label, pack) {
     return {
       cache: null, corrupt: false,
       load() {
@@ -10552,7 +10571,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
         return this.cache;
       },
       commit(next) {
-        try { localStorage.setItem(key, JSON.stringify(next)); } catch (e) { return { ok: false, error: 'The browser storage is full or blocked, so the change could not be saved. Export your data and free some space.' }; }
+        try { localStorage.setItem(key, JSON.stringify(pack ? next.map(pack) : next)); } catch (e) { return { ok: false, error: 'The browser storage is full or blocked, so the change could not be saved. Export your data and free some space.' }; }
         this.cache = next; return { ok: true };
       },
       invalidate() { this.cache = null; }
@@ -10580,6 +10599,11 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
       holdReason: '', cancelReason: '', signoff: {}, completionDate: null, completionRef: '', equipmentWarningAck: null, recurrenceNote: '', schemaVersion: EXEC.SCHEMA
     }, r);
     if (!EXEC.STATUSES.includes(e.status)) e.status = 'Not Started';
+    /* the template snapshot is stored once per version in the Phase 4 snapshot pool; executions keep a reference to save space */
+    if (e.templateSnapshot && e.templateSnapshot._ref) {
+      const t = SchedSnapshots.get(e.templateId, e.templateVersion);
+      if (t) e.templateSnapshot = execClone(t); else { e.templateSnapshot = { templateId: e.templateId, templateName: e.templateId, activities: [], snapshotMissing: true }; }
+    }
     e.activities = (Array.isArray(e.activities) ? e.activities : []).map(normalizeActivityExec);
     e.safetyChecklist = (Array.isArray(e.safetyChecklist) ? e.safetyChecklist : []).filter((s) => s && typeof s === 'object');
     e.observations = (Array.isArray(e.observations) ? e.observations : []).filter((s) => s && typeof s === 'object');
@@ -10598,7 +10622,12 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
     a.activityLog = (Array.isArray(a.activityLog) ? a.activityLog : []).filter((l) => l && typeof l === 'object');
     return a;
   }
-  const ExecStore = execMakeStore(EXEC.KEY, normalizeExecution, 'Executions');
+  const execPack = (e) => {
+    const t = e.templateSnapshot; if (!t || t._ref || t.snapshotMissing) return t && t.snapshotMissing ? Object.assign({}, e, { templateSnapshot: { _ref: true } }) : e;
+    const pool = SchedSnapshots.get(e.templateId, e.templateVersion);
+    return pool && Array.isArray(pool.activities) && pool.activities.length === (t.activities || []).length ? Object.assign({}, e, { templateSnapshot: { _ref: true } }) : e;
+  };
+  const ExecStore = execMakeStore(EXEC.KEY, normalizeExecution, 'Executions', execPack);
   const ExecActionStore = execMakeStore(EXEC.ACTIONS_KEY, normalizeAction, 'Corrective actions');
   const ExecLogStore = execMakeStore(EXEC.LOG_KEY, (x) => x, 'Execution logs');
 
@@ -10611,7 +10640,12 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
       return ExecLogStore.commit(list.filter((x) => x.kind === 'history' || keep.has(x.id)));
     },
     system: () => ExecLogStore.load().filter((x) => x.kind !== 'history'),
-    history: (equipmentId) => ExecLogStore.load().filter((x) => x.kind === 'history' && (!equipmentId || x.equipmentId === equipmentId)).sort((a, b) => str(b.completionDate).localeCompare(str(a.completionDate)) || str(b.at).localeCompare(str(a.at)))
+    /* stored entries are never edited; corrective actions raised after completion are linked when read */
+    history: (equipmentId) => ExecLogStore.load().filter((x) => x.kind === 'history' && (!equipmentId || x.equipmentId === equipmentId)).map((x) => {
+      const live = ExecActionStore.load().filter((a) => a.executionRef === x.executionRef).map((a) => a.actionId);
+      const refs = Array.from(new Set([].concat(x.correctiveActionRefs || [], live)));
+      return refs.length === (x.correctiveActionRefs || []).length ? x : Object.assign({}, x, { correctiveActionRefs: refs });
+    }).sort((a, b) => str(b.completionDate).localeCompare(str(a.completionDate)) || str(b.at).localeCompare(str(a.at)))
   };
 
   function execEquipmentSnapshot(rec, sch) {
@@ -11274,7 +11308,9 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
       const e = this.ex;
       const res = ExecService.updatePMExecution(e.id, { safetyChecklist: e.safetyChecklist, activities: e.activities, observations: e.observations, executedBy: e.executedBy, technician: e.technician, checkedBy: e.checkedBy, approvedBy: e.approvedBy, completionRemarks: e.completionRemarks, signoff: e.signoff });
       if (!res.ok) { this.setIndicator('Not saved', true); Toast.error(res.error); return false; }
-      this.ex = res.record; this.dirty = false; this.savedAt = res.record.lastSavedAt; this.setIndicator(); return true;
+      /* keep the working copy (handlers and open dialogs hold references into it); only adopt the derived/saved fields */
+      ExecEngine.sync(this.ex); this.ex.updatedAt = res.record.updatedAt; this.ex.lastSavedAt = res.record.lastSavedAt; this.ex.activityLog = res.record.activityLog;
+      this.dirty = false; this.savedAt = res.record.lastSavedAt; this.setIndicator(); return true;
     },
     setIndicator(msg, bad) {
       const el = $('#exSaved', ExecHost.el); if (!el) return;
@@ -11557,7 +11593,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
           const choice = await new Promise((resolve) => {
             const m = Modal.open({ title: 'Reading outside its limits', size: 'sm', body: `<div class="banner banner--danger">${ev.out} reading(s) are outside the configured limits. The proposed result is <strong>Not OK</strong>. The software never marks a result automatically \u2014 you decide.</div><div class="field"><label class="field__label" for="exOvr">Justification if you still mark OK</label><textarea class="textarea" id="exOvr" rows="2"></textarea><p class="field__error" role="alert" hidden></p></div>`,
               actions: [{ id: 'x', label: 'Cancel', kind: 'ghost', value: null }, { id: 'no', label: 'Mark Not OK', kind: 'danger', value: { r: 'Not OK' } }, { id: 'ok', label: 'Mark OK anyway', kind: 'primary', closes: false, onClick: () => { const t = $('#exOvr', m.el).value.trim(); if (!t) { const er = $('.field__error', m.el); er.textContent = 'Enter a justification.'; er.hidden = false; return false; } m.close({ r: 'OK', why: t }); return true; } }] });
-            m.closed.then((v) => resolve(v && typeof v === 'object' ? v : null));
+            m.closed.then((v) => { resolve(v && typeof v === 'object' ? v : null); });
           });
           if (!choice) return;
           if (choice.r === 'OK') a.overrideRemarks = choice.why; else r = 'Not OK';
@@ -11800,7 +11836,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
     savePMExecutionProgress: (id) => ExecService.savePMExecutionProgress(id), pausePMExecution: (id, r) => ExecService.pausePMExecution(id, r), resumePMExecution: (id) => ExecService.resumePMExecution(id),
     cancelPMExecution: (id, r, a) => ExecService.cancelPMExecution(id, r, a), completePMExecution: (id, s) => ExecService.completePMExecution(id, s), validateFinalization: (ex) => ExecService.validateFinalization(ex),
     getCorrectiveActions: (f) => ExecService.getCorrectiveActions(f), createCorrectiveAction: (e, a, d) => ExecService.createCorrectiveAction(e, a, d), updateCorrectiveAction: (id, p) => ExecService.updateCorrectiveAction(id, p),
-    setCorrectiveActionStatus: (id, s, r, d) => ExecService.setCorrectiveActionStatus(id, s, r, d), stats: () => ExecService.stats(), jobRows: () => ExecService.jobRows(), history: (eq) => ExecLog.history(eq), logs: () => ExecLog.system(),
+    setCorrectiveActionStatus: (id, s, r, d) => ExecService.setCorrectiveActionStatus(id, s, r, d), addActionProgress: (id, r) => ExecService.addActionProgress(id, r), stats: () => ExecService.stats(), jobRows: () => ExecService.jobRows(), history: (eq) => ExecLog.history(eq), logs: () => ExecLog.system(),
     readingsCsv: (l) => ExecService.readingsCsv(l), actionsCsv: (l) => ExecService.actionsCsv(l), engine: ExecEngine
   });
 
