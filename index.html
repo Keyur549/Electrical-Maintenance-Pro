@@ -1283,6 +1283,37 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
   @page{@bottom-right{content:"Page " counter(page) " of " counter(pages)}}
 }
 
+/* Equipment History Card (Phase 6) */
+.hs-head .ex-kv{margin-top:12px}
+@media (max-width:640px){.hs-head .ex-kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hs-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}.hs-tabs .sd-tab{white-space:nowrap}
+.hs-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;margin-bottom:16px}
+.hs-chartcard{margin:0}.hs-chart{position:relative;height:230px}.hs-note{margin:6px 0 0;font-size:12px}
+.chart-fallback{display:grid;place-items:center;height:100%;text-align:center;color:var(--muted,#5b6b7d);font-size:13px;padding:8px;border:1px dashed var(--border,#d9e0ea);border-radius:8px}
+.hs-tl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}.hs-empty{list-style:none}
+.hs-ev{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;border:1px solid var(--border,#d9e0ea);border-left:6px solid #9aa7b5;border-radius:10px;padding:10px 12px}
+.hs-ev--pm{border-left-color:#2e7d32}.hs-ev--breakdown{border-left-color:#b3261e}.hs-ev--testing{border-left-color:#0b6e8a}.hs-ev--corrective{border-left-color:#e0a100}.hs-ev--component{border-left-color:#5b4bb3}.hs-ev--change{border-left-color:#b36b00}
+.hs-ev.is-void{opacity:.6}.hs-ev.is-void .hs-ev__title{text-decoration:line-through}
+.hs-ev__when{display:grid;align-content:start;gap:2px;font-size:13px}.hs-ev__when span{color:var(--muted,#5b6b7d)}
+.hs-ev__head{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.hs-ev__title{margin:6px 0 2px;font-size:16px}
+.hs-ev__desc,.hs-ev__line{margin:4px 0;overflow-wrap:anywhere}.hs-ev__meta{margin:6px 0;font-size:12px;color:var(--muted,#5b6b7d);overflow-wrap:anywhere}
+@media (max-width:640px){.hs-ev{grid-template-columns:1fr}.hs-ev__when{display:flex;gap:10px}}
+tr.is-void{opacity:.55;text-decoration:line-through}
+.hs-log{padding-left:18px;display:grid;gap:6px}
+.hs-master{border:1px solid var(--border,#d9e0ea);border-radius:10px;padding:10px 12px;margin-top:14px}
+.hs-groups{border:1px solid var(--border,#d9e0ea);border-radius:10px;margin:12px 0;display:flex;flex-wrap:wrap;gap:6px 18px;padding:8px 12px}.hs-check{display:inline-flex;gap:6px;align-items:center;min-height:32px}
+.ex-kv dd{white-space:pre-wrap}
+.rp-meta{text-align:right;font-size:12px}.rp-meta p{margin:2px 0}
+.hs-report h1{font-size:22px}
+.hs-scroll{overflow-x:auto;max-width:100%}.hs-report{max-width:100%;overflow-wrap:anywhere}
+.rp-head{flex-wrap:wrap}
+@media print{
+  section.view#view-history{display:block!important}
+  section.view#view-history .exec-noprint,section.view#view-history .page-head{display:none!important}
+  .hs-scroll{overflow:visible}
+  .hs-report{border:0;padding:0}.hs-report .rp-t{font-size:10px}
+}
+
 </style>
   <script>
     /* Apply saved theme / sidebar state before first paint (prevents flash). */
@@ -1848,7 +1879,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
       ]
     },
     {
-      id: 'history', label: 'Equipment History', icon: 'clock', group: 'Assets & Preventive Maintenance',
+      id: 'history', label: 'Equipment History', icon: 'clock', group: 'Assets & Preventive Maintenance', custom: true,
       short: 'Lifecycle record per asset',
       description: 'Complete maintenance, breakdown and testing timeline for every asset across its lifecycle.',
       keywords: ['timeline', 'log', 'lifecycle', 'records', 'audit'],
@@ -3469,6 +3500,8 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
       counts.pmSchedules = (counts.pmSchedules || 0) + sc; counts.total += sc;
       const xc = typeof execCountFor === 'function' ? execCountFor('equipmentId', rec.equipmentId) : 0;
       counts.pmExecutions = (counts.pmExecutions || 0) + xc; counts.total += xc;
+      const hc = typeof histCountFor === 'function' ? histCountFor(rec.equipmentId) : 0;
+      counts.historyRecords = (counts.historyRecords || 0) + hc; counts.total += hc;
       return counts;
     },
     deleteEquipment(recordId) {
@@ -4987,6 +5020,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
             <div class="detail-badges">${EqUI.statusBadge(r.status)} ${EqUI.critBadge(r.criticality)} ${r.archived ? '<span class="badge badge--plain badge--warning">Archived</span>' : ''}</div>
           </div>
           <div class="page-head__aside eq-actions">
+            <a class="btn btn--ghost" href="#/history/card/${encodeURIComponent(r.equipmentId)}">${Utils.icon('clock', 'icon--sm')} History Card</a>
             <button class="btn btn--ghost" type="button" data-act="back">${Utils.icon('arrow-left', 'icon--sm')} Back to list</button>
             ${r.archived
               ? `<button class="btn btn--ghost" type="button" data-act="restore">${Utils.icon('restore', 'icon--sm')} Restore</button>`
@@ -11849,6 +11883,1222 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
       <td>${x.inspectionSummary.ok} OK \u00b7 ${x.inspectionSummary.notOk} Not OK \u00b7 ${x.inspectionSummary.na} N/A</td><td>${x.abnormalFindings}</td><td>${esc((x.correctiveActionRefs || []).join(', ') || '\u2014')}</td><td>${esc(x.executedBy)}</td></tr>`).join('')}</tbody></table></div>`;
   }
 
+  /* ======================================================================
+     15. EQUIPMENT HISTORY CARD (PHASE 6)
+     ----------------------------------------------------------------------
+     15a. Configuration   15b. Stores & services (timeline aggregator)
+     15c. Views (list, card, tabs)   15d. Forms   15e. Report, CSV, wiring
+     The timeline is DERIVED live from the source modules (Equipment Master, PM Execution,
+     Corrective Actions, PM Scheduler) plus the Phase 6 records. Source records are never copied.
+     ====================================================================== */
+
+  /* ---- 15a. Configuration ------------------------------------------------------------------- */
+  const HIST = {
+    KEY: 'electrical_maintenance_equipment_history',        // structured records: electrical tests, breakdowns, component replacements
+    MANUAL_KEY: 'electrical_maintenance_manual_history',    // manually entered historical records
+    CHANGES_KEY: 'electrical_maintenance_equipment_changes', // technical change history
+    META_KEY: 'electrical_maintenance_history_metadata',    // document metadata (files live in the Phase 2 file store)
+    USER: 'Admin User', SCHEMA: 1,
+    EVENT_TYPES: ['Equipment Created', 'Equipment Installed', 'Equipment Commissioned', 'Preventive Maintenance', 'PM Inspection', 'Electrical Measurement', 'Breakdown',
+      'Corrective Maintenance', 'Corrective Action', 'Electrical Testing', 'Component Replacement', 'Equipment Repair', 'Equipment Modification', 'Calibration',
+      'Equipment Status Change', 'Maintenance Observation', 'Other Maintenance Activity'],
+    /* manual record type -> timeline event type */
+    MANUAL_TYPES: [
+      ['Installation', 'Equipment Installed'], ['Commissioning', 'Equipment Commissioned'], ['Maintenance', 'Other Maintenance Activity'], ['Electrical Testing', 'Electrical Testing'],
+      ['Repair', 'Equipment Repair'], ['Component Replacement', 'Component Replacement'], ['Modification', 'Equipment Modification'], ['Inspection', 'PM Inspection'],
+      ['Observation', 'Maintenance Observation'], ['Calibration', 'Calibration'], ['Corrective Maintenance', 'Corrective Maintenance'], ['Other', 'Other Maintenance Activity']
+    ],
+    /* filter groups used by the timeline and the report */
+    GROUPS: [
+      ['pm', 'PM records'], ['breakdown', 'Breakdown records'], ['testing', 'Electrical testing'], ['corrective', 'Corrective maintenance and actions'],
+      ['component', 'Component replacement'], ['observation', 'Observations'], ['change', 'Technical changes and modifications'], ['lifecycle', 'Installation, commissioning and status'], ['other', 'Other activity']
+    ],
+    GROUP_OF: {
+      'Equipment Created': 'lifecycle', 'Equipment Installed': 'lifecycle', 'Equipment Commissioned': 'lifecycle', 'Equipment Status Change': 'lifecycle',
+      'Preventive Maintenance': 'pm', 'PM Inspection': 'pm', 'Electrical Measurement': 'testing', Breakdown: 'breakdown', 'Corrective Maintenance': 'corrective', 'Corrective Action': 'corrective',
+      'Electrical Testing': 'testing', 'Component Replacement': 'component', 'Equipment Repair': 'corrective', 'Equipment Modification': 'change', Calibration: 'other',
+      'Maintenance Observation': 'observation', 'Other Maintenance Activity': 'other'
+    },
+    /* event types that count as maintenance work (used for "Last Maintenance Date") */
+    MAINT_TYPES: ['Preventive Maintenance', 'PM Inspection', 'Corrective Maintenance', 'Equipment Repair', 'Component Replacement', 'Equipment Modification', 'Calibration', 'Other Maintenance Activity', 'Electrical Measurement'],
+    TEST_RESULTS: ['Pass', 'Fail', 'Conditional', 'Not Applicable'],
+    TEST_CATEGORIES: {
+      'Transformer Testing': ['Insulation Resistance', 'Polarization Index', 'Winding Resistance', 'Transformer Ratio', 'Vector Group Verification', 'Oil BDV', 'Earth Resistance', 'Temperature Observations'],
+      'HT Panel / VCB Testing': ['Insulation Resistance', 'Contact Resistance', 'Breaker Timing', 'Mechanical Operation', 'Trip Circuit Verification', 'Protection Relay Testing', 'Functional Testing'],
+      'LT Panel / ACB Testing': ['Busbar Insulation Resistance', 'Contact Resistance', 'Breaker Functional Test', 'Protection Trip Test', 'Thermal Inspection'],
+      'Motor Testing': ['Insulation Resistance', 'PI', 'Winding Resistance', 'Earth Continuity', 'Vibration', 'Temperature', 'Running Current'],
+      'Cable Testing': ['Insulation Resistance', 'Continuity', 'High Voltage Test', 'Phase Identification'],
+      'Earthing System': ['Earth Resistance', 'Earth Continuity', 'Inspection Observations'],
+      Other: ['Other']
+    },
+    BD_STATUSES: ['Open', 'In Progress', 'Closed', 'Cancelled', 'Duplicate'],
+    BD_INVALID: ['Cancelled', 'Duplicate'],
+    BD_CATEGORIES: ['Electrical', 'Mechanical', 'Protection / Control', 'Instrumentation', 'Operational', 'External / Utility', 'Other'],
+    COMPONENT_EXAMPLES: ['VCB Vacuum Interrupter', 'VCB Closing Coil', 'VCB Trip Coil', 'ACB Contacts', 'MCCB', 'Motor Bearing', 'Motor Cooling Fan', 'VFD Cooling Fan', 'VFD Control Card',
+      'Transformer Gasket', 'Cable Termination Kit', 'Panel Cooling Fan', 'Capacitor', 'Battery', 'Protection Relay'],
+    CHANGE_CATEGORIES: ['Motor replacement', 'VFD replacement', 'Transformer capacity modification', 'Breaker rating change', 'Protection relay setting modification', 'Cable replacement',
+      'Panel modification', 'Equipment relocation', 'Major wiring modification', 'Other'],
+    DOC_TYPES: ['Electrical Test Report', 'Thermography Report', 'OEM Report', 'Inspection Report', 'Breakdown Photo', 'Replacement Invoice', 'Commissioning Report', 'Maintenance Checklist', 'Other'],
+    MAX_DOC_BYTES: 5 * 1024 * 1024,
+    TABS: [['overview', 'Overview'], ['history', 'Complete History'], ['pm', 'PM History'], ['breakdown', 'Breakdown History'], ['testing', 'Electrical Testing'],
+      ['actions', 'Corrective Actions'], ['components', 'Component Replacement'], ['documents', 'Documents'], ['changes', 'Technical Changes'], ['log', 'Activity Log']]
+  };
+  /* ---- 15b. Stores, normalisers and the timeline aggregator ---------------------------------- */
+  const hStr = (v) => (v === undefined || v === null ? '' : String(v).trim());
+  const hNow = () => new Date().toISOString();
+  const hPad = (n) => String(n).padStart(2, '0');
+  const hLocalDate = (iso) => { if (!iso) return ''; const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}-${hPad(d.getMonth() + 1)}-${hPad(d.getDate())}`; };
+  const hLocalTime = (iso) => { if (!iso) return ''; const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : `${hPad(d.getHours())}:${hPad(d.getMinutes())}`; };
+  const hValidTime = (t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+  const hValidDate = (d) => !!d && SchedDate.valid(d);
+  const hEmit = (type, record) => document.dispatchEvent(new CustomEvent('emp:histchange', { detail: { type, record: record || null } }));
+  const hLog = (type, message) => ({ id: Utils.uid('hl'), at: hNow(), type, message, by: HIST.USER });
+  const hList = (v) => (Array.isArray(v) ? v : []);
+  const hMs = (s) => { const t = new Date(s).getTime(); return Number.isFinite(t) ? t : NaN; };
+  /* downtime is only calculated when BOTH start and end are recorded and end is not before start */
+  const hDowntime = (start, end) => { const a = hMs(start), b = hMs(end); return Number.isFinite(a) && Number.isFinite(b) && b >= a ? Math.round(((b - a) / 36e5) * 100) / 100 : null; };
+  function hParseReadings(text) {
+    return hStr(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((raw) => {
+      const m = /^(.+?)\s*[:=]\s*(-?\d+(?:\.\d+)?)\s*(.*)$/.exec(raw);
+      return m ? { label: m[1].trim(), value: m[2], unit: m[3].trim(), raw } : { label: raw, value: '', unit: '', raw };
+    });
+  }
+  const hReadSummary = (list, n) => { const a = hList(list).map((r) => (r.value !== '' ? `${r.label}: ${r.value}${r.unit ? ' ' + r.unit : ''}` : r.raw)); return a.slice(0, n || 4).join('; ') + (a.length > (n || 4) ? ` (+${a.length - (n || 4)} more)` : ''); };
+  const hBase = (r) => ({ id: '', equipmentId: '', createdAt: '', updatedAt: '', createdBy: HIST.USER, status: 'Active', voidReason: '', documentIds: [], activityLog: [], schemaVersion: HIST.SCHEMA, ...r });
+
+  function normManual(r) {
+    const m = Object.assign(hBase({}), { kind: 'manual', historyRecordId: '', recordType: 'Other', eventType: 'Other Maintenance Activity', eventTitle: '', eventDate: '', eventTime: '', description: '', workPerformed: '', readings: '', observations: '',
+      result: '', executedBy: '', technician: '', checkedBy: '', referenceDocument: '', remarks: '', isManualEntry: true, correctiveActionIds: [] }, r);
+    m.activityLog = hList(m.activityLog).filter((l) => l && typeof l === 'object'); m.documentIds = hList(m.documentIds); m.isManualEntry = true;
+    return m;
+  }
+  function normRec(r) {
+    const k = r.kind;
+    const base = hBase({ kind: k });
+    const per = {
+      test: { testId: '', testName: '', testCategory: '', testDate: '', testTime: '', performedBy: '', checkedBy: '', agency: '', instrumentName: '', instrumentId: '', calibrationDue: '', testVoltage: '', standard: '', readingsText: '', readings: [], result: 'Not Applicable', observations: '', reportRef: '', remarks: '' },
+      breakdown: { breakdownId: '', breakdownDate: '', breakdownTime: '', problem: '', category: '', failureType: '', rootCause: '', startTime: '', endTime: '', downtimeHours: null, productionImpact: '', tempAction: '', permAction: '', spareParts: '', repairedBy: '', verifiedBy: '', status: 'Open', closureRemarks: '' },
+      component: { replacementId: '', componentName: '', componentType: '', oldDetails: '', newDetails: '', manufacturer: '', model: '', serialNumber: '', rating: '', quantity: 1, replacementDate: '', reason: '', failureObservation: '', replacedBy: '', verifiedBy: '', relatedExecutionId: '', relatedBreakdownId: '', cost: '', warranty: '', remarks: '' }
+    }[k] || {};
+    const o = Object.assign(base, per, r);
+    if (k === 'test') o.readings = Array.isArray(r.readings) ? r.readings : hParseReadings(o.readingsText);
+    if (k === 'breakdown') o.downtimeHours = hDowntime(o.startTime, o.endTime);
+    o.activityLog = hList(o.activityLog).filter((l) => l && typeof l === 'object'); o.documentIds = hList(o.documentIds);
+    return o;
+  }
+  function normChange(r) {
+    const c = Object.assign(hBase({}), { kind: 'change', changeId: '', changeDate: '', category: '', previousConfig: '', newConfig: '', reason: '', approvedBy: '', executedBy: '', relatedRecordId: '', supportingDocument: '', remarks: '', masterUpdate: null }, r);
+    c.activityLog = hList(c.activityLog).filter((l) => l && typeof l === 'object'); return c;
+  }
+  function normDoc(r) {
+    const d = Object.assign({ id: '', kind: 'document', documentId: '', fileName: '', fileType: '', docType: 'Other', equipmentId: '', recordRef: '', uploadDate: '', uploadedBy: HIST.USER, description: '', storage: 'metadata-only', fileKey: '', size: 0, createdAt: '', schemaVersion: HIST.SCHEMA }, r);
+    return d;
+  }
+  const HistManualStore = execMakeStore(HIST.MANUAL_KEY, normManual, 'Manual history records');
+  const HistRecStore = execMakeStore(HIST.KEY, normRec, 'Equipment history records');
+  const HistChangeStore = execMakeStore(HIST.CHANGES_KEY, normChange, 'Technical changes');
+  const HistMetaStore = execMakeStore(HIST.META_KEY, normDoc, 'History documents');
+  const HIST_KINDS = {
+    manual: { idField: 'historyRecordId', prefix: 'HIST-', w: 6, label: 'History record' }, test: { idField: 'testId', prefix: 'TST-', w: 4, label: 'Test record' },
+    breakdown: { idField: 'breakdownId', prefix: 'BD-', w: 4, label: 'Breakdown record' }, component: { idField: 'replacementId', prefix: 'CMP-', w: 4, label: 'Replacement record' },
+    change: { idField: 'changeId', prefix: 'CHG-', w: 4, label: 'Change record' }
+  };
+  const hStoreOf = (kind) => (kind === 'manual' ? HistManualStore : kind === 'change' ? HistChangeStore : HistRecStore);
+  const hAllOf = (kind) => (kind === 'manual' ? HistManualStore.load() : kind === 'change' ? HistChangeStore.load() : HistRecStore.load().filter((r) => r.kind === kind));
+
+  /* ---- unified timeline event ---- */
+  function hEvent(o) {
+    const e = Object.assign({ id: '', historyRecordId: '', equipmentId: '', eventType: '', eventTitle: '', eventDate: '', eventTime: '', eventTimestamp: '', description: '', sourceModule: '', sourceRecordId: '', sourceReference: '',
+      result: '', readingsSummary: '', executedBy: '', technician: '', checkedBy: '', approvedBy: '', observations: [], correctiveActionIds: [], documentIds: [], remarks: '', createdAt: '', updatedAt: '', createdBy: '',
+      isManualEntry: false, status: '', valid: true, addedAt: '', activityLog: [], kind: '', refId: '', atIso: '' }, o);
+    /* seconds (when the source has a real time stamp) only break ties between events in the same minute */
+    const sec = e.atIso && !Number.isNaN(new Date(e.atIso).getTime()) ? ':' + hPad(new Date(e.atIso).getSeconds()) : ':00';
+    e.eventTimestamp = e.eventDate ? e.eventDate + 'T' + (e.eventTime || '00:00') + sec : '';
+    e.group = HIST.GROUP_OF[e.eventType] || 'other';
+    e.historyRecordId = e.historyRecordId || e.sourceRecordId;
+    return e;
+  }
+  const hCompare = (a, b, dir) => {
+    let c = a.eventTimestamp.localeCompare(b.eventTimestamp) || String(a.id).localeCompare(String(b.id), undefined, { numeric: true });
+    return dir === 'asc' ? c : -c;
+  };
+  const hExecDone = (e) => e.status === 'Completed' || e.status === 'Completed With Findings';
+
+  const HistService = {
+    cache: null,
+    invalidate() { this.cache = null; },
+    reloadAll() { [HistManualStore, HistRecStore, HistChangeStore, HistMetaStore].forEach((s) => s.invalidate()); this.cache = null; },
+
+    /* every event of every equipment, built live from the source records (nothing is copied) */
+    build() {
+      if (this.cache) return this.cache;
+      const map = new Map();
+      const push = (ev) => { if (!ev.equipmentId || !ev.eventDate) return; if (!map.has(ev.equipmentId)) map.set(ev.equipmentId, []); map.get(ev.equipmentId).push(ev); };
+      const docs = HistMetaStore.load();
+      /* 1. Equipment Master lifecycle */
+      EquipmentService.getEquipment({ includeArchived: true }).forEach((rec) => {
+        const inst = rec.installationDetails || {};
+        const common = { equipmentId: rec.equipmentId, sourceModule: 'EQUIPMENT_MASTER', sourceRecordId: rec.equipmentId, sourceReference: '#/equipment/view/' + rec.id, createdBy: HIST.USER, status: 'Recorded' };
+        push(hEvent(Object.assign({}, common, { id: 'eq:created:' + rec.id, eventType: 'Equipment Created', eventTitle: 'Equipment registered in Equipment Master', eventDate: hLocalDate(rec.createdAt), eventTime: hLocalTime(rec.createdAt),
+          description: 'System record creation date. It can differ from the physical installation date.', addedAt: rec.createdAt, atIso: rec.createdAt })));
+        if (hValidDate(inst.installationDate)) push(hEvent(Object.assign({}, common, { id: 'eq:inst:' + rec.id, eventType: 'Equipment Installed', eventTitle: 'Equipment installed', eventDate: inst.installationDate, description: 'Installation date from Equipment Master.', addedAt: rec.createdAt })));
+        if (hValidDate(inst.commissioningDate)) push(hEvent(Object.assign({}, common, { id: 'eq:comm:' + rec.id, eventType: 'Equipment Commissioned', eventTitle: 'Equipment commissioned', eventDate: inst.commissioningDate, description: 'Commissioning date from Equipment Master.', addedAt: rec.createdAt })));
+        hList(rec.activityLog).filter((l) => l.type === 'status-changed').forEach((l) => {
+          const ch = (l.changes && l.changes[0]) || {};
+          push(hEvent(Object.assign({}, common, { id: 'eq:st:' + rec.id + ':' + l.id, eventType: 'Equipment Status Change', eventTitle: `Status changed: ${ch.from || '\u2014'} \u2192 ${ch.to || '\u2014'}`, eventDate: hLocalDate(l.at), eventTime: hLocalTime(l.at),
+            description: l.message, executedBy: l.user || '', sourceRecordId: l.id, addedAt: l.at, atIso: l.at })));
+        });
+      });
+      /* 2. PM executions (completed only; drafts and in-progress ones are not maintenance history) */
+      ExecService.getPMExecutions().filter(hExecDone).forEach((ex) => {
+        const c = ExecEngine.counts(ex); const when = ex.completedAt || ex.executionEndAt;
+        const date = hValidDate(ex.completionDate) ? ex.completionDate : hLocalDate(when);
+        const tn = (ex.templateSnapshot && ex.templateSnapshot.templateName) || ex.templateId;
+        const so = ex.signoff || {};
+        push(hEvent({
+          id: 'pm:' + ex.id, equipmentId: ex.equipmentId, eventType: 'Preventive Maintenance', eventTitle: `${tn} \u2013 ${ex.executionId}`, eventDate: date, eventTime: hLocalTime(when),
+          description: `PM executed from template ${ex.templateId} V${ex.templateVersion}. ${c.ok} OK, ${c.notOk} Not OK, ${c.na} N/A of ${c.total} activities.${ex.completionRemarks ? ' ' + ex.completionRemarks : ''}`,
+          sourceModule: 'PM_EXECUTION', sourceRecordId: ex.executionId, sourceReference: '#/pm-execution/view/' + ex.id, result: ex.status,
+          readingsSummary: c.readings ? `${c.readings} reading(s)${c.outOfRange ? `, ${c.outOfRange} outside limits` : ''}` : '',
+          observations: hList(ex.observations).map((o) => `${o.type || 'Observation'}: ${o.observation || ''}`.trim()).filter(Boolean),
+          correctiveActionIds: ExecService.actionsOf(ex).map((a) => a.actionId), executedBy: so.executedBy || ex.executedBy, technician: ex.technician, checkedBy: ex.checkedBy || so.checkedBy || '', approvedBy: ex.approvedBy || so.approvedBy || '',
+          remarks: ex.completionRemarks, status: ex.status, createdAt: ex.createdAt, updatedAt: ex.updatedAt, addedAt: ex.completedAt || ex.updatedAt, atIso: when, kind: 'pm', refId: ex.id
+        }));
+      });
+      /* 3. Corrective actions raised in PM executions */
+      ExecService.getCorrectiveActions().forEach((a) => {
+        push(hEvent({
+          id: 'ca:' + a.id, equipmentId: a.equipmentId, eventType: 'Corrective Action', eventTitle: `${a.actionId} \u2013 ${a.problemTitle}`, eventDate: hLocalDate(a.createdAt), eventTime: hLocalTime(a.createdAt),
+          description: [a.problemDescription, a.recommendedAction ? 'Recommended: ' + a.recommendedAction : ''].filter(Boolean).join(' '), sourceModule: 'CORRECTIVE_ACTION', sourceRecordId: a.actionId, sourceReference: '#/pm-execution/actions',
+          result: a.status, executedBy: a.assignedEngineer, technician: a.assignedTechnician, correctiveActionIds: [a.actionId], remarks: a.remarks, status: a.status, createdAt: a.createdAt, updatedAt: a.updatedAt, addedAt: a.createdAt, atIso: a.createdAt, kind: 'ca', refId: a.id,
+          observations: a.rootCause ? ['Root cause: ' + a.rootCause] : []
+        }));
+      });
+      /* 4. Manually entered historical records */
+      HistManualStore.load().forEach((m) => push(hEvent({
+        id: 'man:' + m.id, historyRecordId: m.historyRecordId, equipmentId: m.equipmentId, eventType: m.eventType, eventTitle: m.eventTitle, eventDate: m.eventDate, eventTime: m.eventTime,
+        description: [m.description, m.workPerformed ? 'Work performed: ' + m.workPerformed : ''].filter(Boolean).join('\n'), sourceModule: 'MANUAL_HISTORY', sourceRecordId: m.historyRecordId, sourceReference: '', result: m.result,
+        readingsSummary: m.readings, observations: m.observations ? [m.observations] : [], executedBy: m.executedBy, technician: m.technician, checkedBy: m.checkedBy, remarks: m.remarks, createdAt: m.createdAt, updatedAt: m.updatedAt,
+        createdBy: m.createdBy, isManualEntry: true, status: m.status === 'Voided' ? 'Voided' : 'Active', valid: m.status !== 'Voided', addedAt: m.createdAt, activityLog: m.activityLog, kind: 'manual', refId: m.id, documentIds: m.documentIds
+      })));
+      /* 5. Structured records (tests, breakdowns, replacements) */
+      HistRecStore.load().forEach((r) => {
+        const voided = r.status === 'Voided';
+        if (r.kind === 'test') push(hEvent({
+          id: 'tst:' + r.id, historyRecordId: r.testId, equipmentId: r.equipmentId, eventType: 'Electrical Testing', eventTitle: `${r.testName}${r.testCategory ? ' (' + r.testCategory + ')' : ''}`, eventDate: r.testDate, eventTime: r.testTime,
+          description: [r.standard ? 'Reference: ' + r.standard : '', r.testVoltage ? 'Test voltage: ' + r.testVoltage : '', r.agency ? 'Agency: ' + r.agency : ''].filter(Boolean).join('. '), sourceModule: 'ELECTRICAL_TESTING', sourceRecordId: r.testId,
+          result: r.result, readingsSummary: hReadSummary(r.readings), observations: r.observations ? [r.observations] : [], executedBy: r.performedBy, checkedBy: r.checkedBy, remarks: r.remarks, createdAt: r.createdAt, updatedAt: r.updatedAt, createdBy: r.createdBy,
+          status: voided ? 'Voided' : r.result, valid: !voided, addedAt: r.createdAt, activityLog: r.activityLog, kind: 'test', refId: r.id, documentIds: r.documentIds
+        }));
+        if (r.kind === 'breakdown') push(hEvent({
+          id: 'bd:' + r.id, historyRecordId: r.breakdownId, equipmentId: r.equipmentId, eventType: 'Breakdown', eventTitle: r.problem.slice(0, 120), eventDate: r.breakdownDate, eventTime: r.breakdownTime,
+          description: [r.problem, r.rootCause ? 'Root cause: ' + r.rootCause : '', r.downtimeHours !== null ? `Downtime: ${r.downtimeHours} h` : ''].filter(Boolean).join(' '), sourceModule: 'BREAKDOWN', sourceRecordId: r.breakdownId,
+          result: r.status, executedBy: r.repairedBy, checkedBy: r.verifiedBy, remarks: r.closureRemarks, observations: r.failureType ? ['Failure type: ' + r.failureType] : [], createdAt: r.createdAt, updatedAt: r.updatedAt, createdBy: r.createdBy,
+          status: voided ? 'Voided' : r.status, valid: !voided && !HIST.BD_INVALID.includes(r.status), addedAt: r.createdAt, activityLog: r.activityLog, kind: 'breakdown', refId: r.id, documentIds: r.documentIds
+        }));
+        if (r.kind === 'component') push(hEvent({
+          id: 'cmp:' + r.id, historyRecordId: r.replacementId, equipmentId: r.equipmentId, eventType: 'Component Replacement', eventTitle: `${r.componentName} replaced`, eventDate: r.replacementDate,
+          description: [r.reason, r.oldDetails ? 'Old: ' + r.oldDetails : '', r.newDetails ? 'New: ' + r.newDetails : ''].filter(Boolean).join(' '), sourceModule: 'COMPONENT_REPLACEMENT', sourceRecordId: r.replacementId,
+          executedBy: r.replacedBy, checkedBy: r.verifiedBy, remarks: r.remarks, observations: r.failureObservation ? [r.failureObservation] : [], createdAt: r.createdAt, updatedAt: r.updatedAt, createdBy: r.createdBy,
+          status: voided ? 'Voided' : 'Recorded', valid: !voided, addedAt: r.createdAt, activityLog: r.activityLog, kind: 'component', refId: r.id, documentIds: r.documentIds,
+          correctiveActionIds: []
+        }));
+      });
+      /* 6. Technical changes */
+      HistChangeStore.load().forEach((c) => push(hEvent({
+        id: 'chg:' + c.id, historyRecordId: c.changeId, equipmentId: c.equipmentId, eventType: 'Equipment Modification', eventTitle: `Technical change: ${c.category}`, eventDate: c.changeDate,
+        description: [c.reason, c.previousConfig ? 'Previous: ' + c.previousConfig : '', c.newConfig ? 'New: ' + c.newConfig : ''].filter(Boolean).join(' '), sourceModule: 'TECHNICAL_CHANGE', sourceRecordId: c.changeId,
+        executedBy: c.executedBy, approvedBy: c.approvedBy, remarks: c.remarks, createdAt: c.createdAt, updatedAt: c.updatedAt, createdBy: c.createdBy, status: c.masterUpdate && c.masterUpdate.applied ? 'Applied to Equipment Master' : 'Recorded',
+        valid: c.status !== 'Voided', addedAt: c.createdAt, activityLog: c.activityLog, kind: 'change', refId: c.id, documentIds: c.documentIds
+      })));
+      /* documents attach to events by record reference */
+      const dmap = new Map(); docs.forEach((d) => { if (d.recordRef) { if (!dmap.has(d.recordRef)) dmap.set(d.recordRef, []); dmap.get(d.recordRef).push(d.documentId); } });
+      map.forEach((list) => list.forEach((e) => { if (dmap.has(e.id)) e.documentIds = Array.from(new Set([].concat(e.documentIds || [], dmap.get(e.id)))); }));
+      map.forEach((list) => list.sort((a, b) => hCompare(a, b, 'desc')));
+      this.cache = map; return map;
+    },
+    eventsFor(equipmentId) { return (this.build().get(equipmentId) || []).slice(); },
+    allEvents() { const out = []; this.build().forEach((l) => out.push(...l)); return out; },
+    sorted(list, dir) { return list.slice().sort((a, b) => hCompare(a, b, dir === 'asc' ? 'asc' : 'desc')); },
+    /* maintenance records = everything except the automatic Equipment Master lifecycle lines */
+    records(equipmentId) { return this.eventsFor(equipmentId).filter((e) => e.sourceModule !== 'EQUIPMENT_MASTER' && e.valid); },
+    lastMaintenance(equipmentId) {
+      const today = SchedDate.today();
+      const d = this.eventsFor(equipmentId).filter((e) => e.valid && HIST.MAINT_TYPES.includes(e.eventType) && e.eventDate <= today).map((e) => e.eventDate).sort();
+      return d.length ? d[d.length - 1] : '';
+    },
+    lastOf(equipmentId, type) { const d = this.eventsFor(equipmentId).filter((e) => e.valid && e.eventType === type && e.eventDate <= SchedDate.today()).map((e) => e.eventDate).sort(); return d.length ? d[d.length - 1] : ''; },
+    nextPm(equipmentId) {
+      let best = '';
+      SchedService.getPMSchedules().filter((s) => s.equipmentId === equipmentId && s.status === 'Active').forEach((s) => SchedService.openOccurrences(s).forEach((o) => { const d = SchedEngine.effectiveDate(o); if (d && (!best || d < best)) best = d; }));
+      return best;
+    },
+    openActions(equipmentId) { return ExecService.getCorrectiveActions().filter((a) => (!equipmentId || a.equipmentId === equipmentId) && !EXEC.CA_DONE.includes(a.status)).length; },
+
+    /* ---- filtering (timeline and list) ---- */
+    filterEvents(list, f) {
+      f = f || {}; const q = hStr(f.q).toLowerCase();
+      return list.filter((e) => {
+        if (f.from && e.eventDate < f.from) return false;
+        if (f.to && e.eventDate > f.to) return false;
+        if (f.group && e.group !== f.group) return false;
+        if (f.type && e.eventType !== f.type) return false;
+        if (f.engineer && e.executedBy !== f.engineer && e.checkedBy !== f.engineer && e.approvedBy !== f.engineer) return false;
+        if (f.technician && e.technician !== f.technician) return false;
+        if (f.status && e.status !== f.status) return false;
+        if (q && !this.eventText(e).includes(q)) return false;
+        return true;
+      });
+    },
+    eventText(e) {
+      if (e._t) return e._t;
+      e._t = [e.historyRecordId, e.sourceRecordId, e.eventTitle, e.eventType, e.description, e.result, e.readingsSummary, e.observations.join(' '), e.correctiveActionIds.join(' '), e.executedBy, e.technician, e.checkedBy, e.approvedBy, e.remarks, e.status, e.equipmentId, e.documentIds.join(' ')].join(' ').toLowerCase();
+      return e._t;
+    },
+    people() {
+      const p = SchedService.people(); const eng = new Set(p.engineers), tech = new Set(p.technicians);
+      this.allEvents().forEach((e) => { if (e.executedBy && e.sourceModule !== 'EQUIPMENT_MASTER') eng.add(e.executedBy); if (e.checkedBy) eng.add(e.checkedBy); if (e.approvedBy) eng.add(e.approvedBy); if (e.technician) tech.add(e.technician); });
+      EquipmentService.getEquipment({ includeArchived: true }).forEach((r) => { const m = r.maintenanceConfiguration || {}; if (m.responsibleEngineer) eng.add(m.responsibleEngineer); if (m.responsibleTechnician) tech.add(m.responsibleTechnician); });
+      eng.delete(HIST.USER); eng.delete('');
+      return { engineers: Array.from(eng).sort(), technicians: Array.from(tech).sort() };
+    },
+
+    /* ---- list rows ---- */
+    rows(f) {
+      f = f || {}; const q = hStr(f.q).toLowerCase(); const evFilter = !!(f.from || f.to || f.group || f.engineer || f.technician);
+      const out = [];
+      EquipmentService.getEquipment().forEach((rec) => {
+        if (f.category && rec.category !== f.category) return;
+        if (f.department && rec.department !== f.department) return;
+        if (f.location && rec.location !== f.location) return;
+        if (f.status && rec.status !== f.status) return;
+        const all = this.eventsFor(rec.equipmentId).filter((e) => e.sourceModule !== 'EQUIPMENT_MASTER' && e.valid);
+        const hits = this.filterEvents(all, { from: f.from, to: f.to, group: f.group, engineer: f.engineer, technician: f.technician });
+        if (evFilter && !hits.length) return;
+        let recordHits = 0;
+        if (q) {
+          const eqText = [rec.equipmentId, rec.equipmentName, rec.category, rec.location, rec.department, (rec.manufacturerDetails || {}).manufacturer].join(' ').toLowerCase();
+          recordHits = hits.filter((e) => this.eventText(e).includes(q)).length;
+          if (!eqText.includes(q) && !recordHits) return;
+        }
+        const inst = (rec.installationDetails || {}).installationDate;
+        out.push({ rec, count: hits.length, total: all.length, recordHits, lastMaintenance: this.lastMaintenance(rec.equipmentId), nextPm: this.nextPm(rec.equipmentId), openActions: this.openActions(rec.equipmentId), installation: hValidDate(inst) ? inst : '' });
+      });
+      return out;
+    },
+    stats() {
+      const eq = EquipmentService.getEquipment(); const ids = new Set(eq.map((r) => r.equipmentId));
+      const recs = this.allEvents().filter((e) => ids.has(e.equipmentId) && e.sourceModule !== 'EQUIPMENT_MASTER' && e.valid);
+      const month = SchedDate.today().slice(0, 7);
+      return {
+        totalEquipment: eq.length, withHistory: new Set(recs.map((e) => e.equipmentId)).size, records: recs.length, pm: recs.filter((e) => e.eventType === 'Preventive Maintenance').length,
+        breakdowns: recs.filter((e) => e.eventType === 'Breakdown').length, tests: recs.filter((e) => e.eventType === 'Electrical Testing').length,
+        openActions: ExecService.getCorrectiveActions().filter((a) => ids.has(a.equipmentId) && !EXEC.CA_DONE.includes(a.status)).length,
+        addedMonth: recs.filter((e) => hLocalDate(e.addedAt).slice(0, 7) === month).length
+      };
+    },
+    /* breakdown analytics: only valid records; downtime only where both times were recorded */
+    breakdownStats(equipmentId) {
+      const bds = hAllOf('breakdown').filter((r) => r.equipmentId === equipmentId && r.status !== 'Voided' && !HIST.BD_INVALID.includes(r.status));
+      const withDt = bds.filter((r) => r.downtimeHours !== null);
+      const total = withDt.reduce((s, r) => s + r.downtimeHours, 0);
+      const today = SchedDate.today(); const y = Number(today.slice(0, 4)) - 1; const lim = `${y}${today.slice(4)}`;
+      const dates = bds.map((r) => r.breakdownDate).sort();
+      return { count: bds.length, downtimeCount: withDt.length, totalDowntime: Math.round(total * 100) / 100, avgDowntime: withDt.length ? Math.round((total / withDt.length) * 100) / 100 : null,
+        lastDate: dates.length ? dates[dates.length - 1] : '', last12: bds.filter((r) => r.breakdownDate > lim && r.breakdownDate <= today).length };
+    },
+    countFor(equipmentId) {
+      try { return hAllOf('manual').filter((r) => r.equipmentId === equipmentId).length + HistRecStore.load().filter((r) => r.equipmentId === equipmentId).length + HistChangeStore.load().filter((r) => r.equipmentId === equipmentId).length; } catch (e) { return 0; }
+    }
+  };
+  function histCountFor(equipmentId) { return HistService.countFor(equipmentId); }
+  /* ---- 15b (cont). Record validation, create / edit / void, technical changes, documents, CSV ---- */
+  const hReqDate = (errs, key, label, v) => { if (!hStr(v)) errs[key] = `${label} is mandatory.`; else if (!hValidDate(v)) errs[key] = `${label} is not a valid date.`; };
+  const hOptDate = (errs, key, label, v) => { if (hStr(v) && !hValidDate(v)) errs[key] = `${label} is not a valid date.`; };
+  const hPick = (tmpl, d, skip) => { const o = {}; Object.keys(tmpl).forEach((k) => { if ((skip || []).includes(k)) return; if (typeof tmpl[k] === 'string' && d[k] !== undefined) o[k] = hStr(d[k]); }); return o; };
+
+  Object.assign(HistService, {
+    getRecord(kind, id) { return hAllOf(kind).find((r) => r.id === id || r[HIST_KINDS[kind].idField] === id) || null; },
+    nextId(kind) { const c = HIST_KINDS[kind]; return c.prefix + execPad(execSeqOf(hAllOf(kind), c.idField, c.prefix) + 1, c.w); },
+    nextDocId() { return 'DOC-' + execPad(execSeqOf(HistMetaStore.load(), 'documentId', 'DOC-') + 1, 4); },
+
+    /* returns { errors, warnings, equipment } */
+    validate(kind, d, opts) {
+      const errors = {}, warnings = []; const today = SchedDate.today();
+      const eq = EquipmentService.findByEquipmentId(d.equipmentId);
+      if (!hStr(d.equipmentId)) errors.equipmentId = 'Equipment ID is mandatory.'; else if (!eq) errors.equipmentId = 'This Equipment ID was not found in Equipment Master.';
+      const future = (v, label) => { if (hValidDate(v) && v > today) warnings.push(`${label} (${Dt.format(v)}) is in the future.`); };
+      const time = (key, v) => { if (hStr(v) && !hValidTime(hStr(v))) errors[key] = 'Use a valid 24-hour time (HH:MM).'; };
+      if (kind === 'manual') {
+        if (!HIST.MANUAL_TYPES.some((t) => t[0] === d.recordType)) errors.recordType = 'Record type is mandatory.';
+        if (!hStr(d.eventTitle)) errors.eventTitle = 'Record title is mandatory.';
+        hReqDate(errors, 'eventDate', 'Event date', d.eventDate); time('eventTime', d.eventTime); future(d.eventDate, 'Event date');
+        if (!['Observation', 'Other'].includes(d.recordType) && !hStr(d.executedBy) && !hStr(d.technician)) errors.executedBy = 'Enter the engineer or the technician who did this work.';
+      } else if (kind === 'test') {
+        if (!hStr(d.testName)) errors.testName = 'Test name is mandatory.';
+        if (!HIST.TEST_CATEGORIES[d.testCategory]) errors.testCategory = 'Test category is mandatory.';
+        hReqDate(errors, 'testDate', 'Test date', d.testDate); time('testTime', d.testTime); hOptDate(errors, 'calibrationDue', 'Calibration due date', d.calibrationDue); future(d.testDate, 'Test date');
+        if (!HIST.TEST_RESULTS.includes(d.result)) errors.result = 'Select Pass, Fail, Conditional or Not Applicable.';
+        if (!hStr(d.performedBy)) errors.performedBy = 'Enter who performed the test.';
+        if (hValidDate(d.calibrationDue) && hValidDate(d.testDate) && d.calibrationDue < d.testDate) warnings.push('The instrument calibration was already overdue on the test date.');
+      } else if (kind === 'breakdown') {
+        if (!hStr(d.problem)) errors.problem = 'Problem description is mandatory.';
+        hReqDate(errors, 'breakdownDate', 'Breakdown date', d.breakdownDate); time('breakdownTime', d.breakdownTime); future(d.breakdownDate, 'Breakdown date');
+        if (!HIST.BD_STATUSES.includes(d.status)) errors.status = 'Select a breakdown status.';
+        const sm = hStr(d.startTime), em = hStr(d.endTime);
+        if (sm && !Number.isFinite(hMs(sm))) errors.startTime = 'Start time is not valid.';
+        if (em && !Number.isFinite(hMs(em))) errors.endTime = 'End time is not valid.';
+        if (!errors.startTime && !errors.endTime && sm && em && hMs(em) < hMs(sm)) errors.endTime = 'End time cannot be before the start time.';
+        if (d.status === 'Closed' && !em) warnings.push('The breakdown is Closed but no end time is recorded, so its downtime cannot be calculated.');
+      } else if (kind === 'component') {
+        if (!hStr(d.componentName)) errors.componentName = 'Component name is mandatory.';
+        hReqDate(errors, 'replacementDate', 'Replacement date', d.replacementDate); future(d.replacementDate, 'Replacement date');
+        const q = Number(d.quantity); if (!(Number.isFinite(q) && q > 0)) errors.quantity = 'Quantity must be greater than zero.';
+        if (!hStr(d.replacedBy)) errors.replacedBy = 'Enter who replaced the component.';
+        if (hStr(d.cost) && !(Number.isFinite(Number(d.cost)) && Number(d.cost) >= 0)) errors.cost = 'Cost must be a number (zero or more).';
+        if (hStr(d.relatedExecutionId)) { const ex = ExecService.getPMExecutionById(hStr(d.relatedExecutionId)); if (!ex) errors.relatedExecutionId = 'This PM Execution ID does not exist.'; else if (eq && ex.equipmentId !== eq.equipmentId) errors.relatedExecutionId = 'That PM execution belongs to a different equipment.'; }
+        if (hStr(d.relatedBreakdownId)) { const b = hAllOf('breakdown').find((x) => x.breakdownId === hStr(d.relatedBreakdownId)); if (!b) errors.relatedBreakdownId = 'This Breakdown ID does not exist.'; else if (eq && b.equipmentId !== eq.equipmentId) errors.relatedBreakdownId = 'That breakdown belongs to a different equipment.'; }
+      } else if (kind === 'change') {
+        hReqDate(errors, 'changeDate', 'Change date', d.changeDate); future(d.changeDate, 'Change date');
+        if (!hStr(d.category)) errors.category = 'Change category is mandatory.';
+        if (!hStr(d.reason)) errors.reason = 'Reason for change is mandatory.';
+        if (!hStr(d.executedBy)) errors.executedBy = 'Enter who executed the change.';
+        if (!d.master && !hStr(d.newConfig)) errors.newConfig = 'Describe the new configuration.';
+        if (d.master && !hStr(d.approvedBy)) errors.approvedBy = 'Approval is required before the Equipment Master is updated.';
+      }
+      return { errors, warnings, equipment: eq };
+    },
+
+    /* create (no opts.id) or edit (opts.id). Future dates and other warnings need opts.confirm. */
+    save(kind, d, opts) {
+      opts = opts || {}; const cfg = HIST_KINDS[kind]; if (!cfg) return { ok: false, error: 'Unknown record kind.' };
+      d = Object.assign({}, d);
+      const existing = opts.id ? this.getRecord(kind, opts.id) : null;
+      if (opts.id && !existing) return { ok: false, error: `${cfg.label} was not found.` };
+      if (existing) d.equipmentId = existing.equipmentId;
+      if (existing && existing.status === 'Voided') return { ok: false, error: 'A voided record cannot be edited.' };
+      const v = this.validate(kind, d, opts);
+      if (Object.keys(v.errors).length) return { ok: false, errors: v.errors };
+      if (v.warnings.length && !opts.confirm) return { ok: false, needsConfirm: true, warnings: v.warnings };
+      const eq = v.equipment; const now = hNow();
+      const tmpl = { manual: normManual({}), test: normRec({ kind: 'test' }), breakdown: normRec({ kind: 'breakdown' }), component: normRec({ kind: 'component' }), change: normChange({}) }[kind];
+      const skip = ['id', 'kind', 'equipmentId', 'createdAt', 'updatedAt', 'createdBy', 'status', 'voidReason', cfg.idField, 'eventType'];
+      let rec = Object.assign({}, existing || tmpl, hPick(tmpl, d, skip));
+      rec.equipmentId = eq.equipmentId;
+      if (kind === 'manual') rec.eventType = HIST.MANUAL_TYPES.find((t) => t[0] === rec.recordType)[1];
+      if (kind === 'test') rec.readings = hParseReadings(rec.readingsText);
+      if (kind === 'breakdown') { rec.status = d.status; rec.downtimeHours = hDowntime(rec.startTime, rec.endTime); }
+      if (kind === 'component') rec.quantity = Number(d.quantity);
+      if (kind === 'test') rec.result = d.result;
+      if (existing) {
+        const changed = Object.keys(rec).filter((k) => !['updatedAt', 'activityLog'].includes(k) && JSON.stringify(rec[k]) !== JSON.stringify(existing[k]));
+        if (!changed.length) return { ok: true, unchanged: true, record: existing };
+        rec.updatedAt = now; rec.activityLog = [hLog('edited', `${cfg.label} edited (${changed.slice(0, 6).join(', ')}).`)].concat(existing.activityLog || []).slice(0, 100);
+      } else {
+        rec.id = Utils.uid('hr'); rec.kind = kind; rec[cfg.idField] = this.nextId(kind); rec.createdAt = now; rec.updatedAt = now; rec.createdBy = HIST.USER;
+        rec.activityLog = [hLog('created', kind === 'manual' ? 'Manually Entered Historical Record created.' : `${cfg.label} created.`)];
+        if (kind === 'manual') rec.isManualEntry = true;
+      }
+      return this.commit(kind, rec, !existing);
+    },
+    commit(kind, rec, isNew) {
+      const st = hStoreOf(kind); const base = st.load();
+      const res = st.commit(isNew ? base.concat([rec]) : base.map((r) => (r.id === rec.id ? rec : r)));
+      if (!res.ok) return { ok: false, error: res.error };
+      this.invalidate(); hEmit(isNew ? 'added' : 'updated', rec); return { ok: true, record: rec };
+    },
+    /* records are never deleted: a void keeps the record, the reason and the audit trail, and drops it from counts */
+    voidRecord(kind, id, reason) {
+      const rec = this.getRecord(kind, id); if (!rec) return { ok: false, error: 'Record was not found.' };
+      if (!hStr(reason)) return { ok: false, error: 'A reason is required to void a record.' };
+      if (rec.status === 'Voided') return { ok: false, error: 'This record is already voided.' };
+      const next = Object.assign({}, rec, { statusBeforeVoid: rec.status, status: 'Voided', voidReason: hStr(reason), updatedAt: hNow(), activityLog: [hLog('voided', `Voided: ${hStr(reason)}`)].concat(rec.activityLog || []).slice(0, 100) });
+      return this.commit(kind, next, false);
+    },
+
+    /* ---- technical change workflow (Equipment Master is only changed through its own update function) ---- */
+    masterFields(rec) {
+      const out = []; const sp = rec.technicalSpecifications || {}; const m = rec.manufacturerDetails || {};
+      [['location', 'Location'], ['department', 'Department'], ['area', 'Area']].forEach(([k, l]) => out.push({ path: k, label: l, type: 'text', current: rec[k] || '', currentText: rec[k] || '' }));
+      out.push({ path: 'criticality', label: 'Criticality', type: 'select', options: EQ.CRITICALITIES, current: rec.criticality, currentText: rec.criticality });
+      [['manufacturer', 'Manufacturer'], ['modelNumber', 'Model Number'], ['serialNumber', 'Serial Number']].forEach(([k, l]) => out.push({ path: 'mfr.' + k, label: l, type: 'text', current: m[k] || '', currentText: m[k] || '' }));
+      CategoryService.template(rec.category).fields.forEach((key) => {
+        const def = FIELDS[key]; if (!def) return;
+        out.push({ path: 'tech.' + key, label: def.label, type: def.type === 'number' ? 'number' : def.type === 'select' ? 'select' : 'text', options: def.options, units: def.units, unit: sp[key + 'Unit'] || def.unit, current: sp[key] === undefined ? '' : sp[key], currentText: specDisplay(sp, key) });
+      });
+      return out;
+    },
+    /* what the Equipment Master change would be; nothing is written */
+    planMaster(rec, m) {
+      const def = this.masterFields(rec).find((f) => f.path === m.path); if (!def) return { ok: false, error: 'Select an Equipment Master field to change.' };
+      const val = hStr(m.value); if (!val) return { ok: false, error: 'Enter the new value.' };
+      const unit = def.units ? (hStr(m.unit) || def.unit) : '';
+      const next = def.type === 'number' ? Number(val) : val;
+      if (def.type === 'number' && !Number.isFinite(next)) return { ok: false, error: `${def.label} must be a number.` };
+      const newText = def.type === 'number' ? `${next}${unit ? ' ' + unit : (def.unit ? ' ' + def.unit : '')}` : val;
+      if (String(def.current) === String(next) && (!def.units || (def.unit === unit))) return { ok: false, error: 'The new value is the same as the current Equipment Master value. Nothing to update.' };
+      return { ok: true, def, path: m.path, value: next, unit, from: def.currentText || '\u2014', to: newText };
+    },
+    applyMaster(rec, plan) {
+      const data = { equipmentId: rec.equipmentId, equipmentName: rec.equipmentName, category: rec.category, subcategory: rec.subcategory, location: rec.location, department: rec.department, area: rec.area, description: rec.description, status: rec.status, criticality: rec.criticality,
+        technicalSpecifications: Object.assign({}, rec.technicalSpecifications), manufacturerDetails: Object.assign({}, rec.manufacturerDetails), installationDetails: Object.assign({}, rec.installationDetails), maintenanceConfiguration: Object.assign({}, rec.maintenanceConfiguration), documents: rec.documents };
+      const [grp, key] = plan.path.includes('.') ? plan.path.split('.') : ['', plan.path];
+      if (grp === 'tech') { data.technicalSpecifications[key] = plan.value; if (plan.def.units) data.technicalSpecifications[key + 'Unit'] = plan.unit; } else if (grp === 'mfr') data.manufacturerDetails[key] = plan.value; else data[key] = plan.value;
+      return EquipmentService.updateEquipment(rec.id, data);
+    },
+    saveChange(d, opts) {
+      opts = opts || {}; d = Object.assign({}, d);
+      const v = this.validate('change', d, opts);
+      if (Object.keys(v.errors).length) return { ok: false, errors: v.errors };
+      if (v.warnings.length && !opts.confirm) return { ok: false, needsConfirm: true, warnings: v.warnings };
+      const eq = v.equipment; let plan = null;
+      if (d.master) {
+        plan = this.planMaster(eq, d.master); if (!plan.ok) return { ok: false, errors: { master: plan.error } };
+        if (!opts.confirmMaster) return { ok: false, needsMasterConfirm: true, plan };
+      }
+      const now = hNow(); const before = EquipmentService.getEquipmentById(eq.id);
+      if (plan) {
+        const ur = this.applyMaster(before, plan);
+        if (!ur.ok) return { ok: false, errors: Object.assign({}, ur.errors || {}, { master: ur.error || Object.values(ur.errors || {})[0] || 'Equipment Master could not be updated.' }) };
+        if (ur.unchanged) return { ok: false, errors: { master: 'Equipment Master already holds this value. Nothing was changed.' } };
+      }
+      const rec = Object.assign(normChange({}), hPick(normChange({}), d, ['id', 'kind', 'equipmentId', 'createdAt', 'updatedAt', 'createdBy', 'status', 'voidReason', 'changeId']));
+      rec.id = Utils.uid('hr'); rec.equipmentId = eq.equipmentId; rec.changeId = this.nextId('change'); rec.createdAt = now; rec.updatedAt = now;
+      if (plan) {
+        rec.previousConfig = rec.previousConfig || `${plan.def.label}: ${plan.from}`; rec.newConfig = rec.newConfig || `${plan.def.label}: ${plan.to}`;
+        rec.masterUpdate = { applied: true, path: plan.path, label: plan.def.label, from: plan.from, to: plan.to, appliedAt: now, appliedBy: HIST.USER };
+      }
+      rec.activityLog = [hLog('created', plan ? `Technical change recorded and Equipment Master updated (${plan.def.label}: ${plan.from} \u2192 ${plan.to}).` : 'Technical change recorded (Equipment Master not changed).')];
+      const res = this.commit('change', rec, true);
+      if (!res.ok && plan) { /* keep Equipment Master and history consistent: undo the master change */ const rev = { path: plan.path, def: plan.def, value: plan.def.type === 'number' ? Number(plan.def.current) : plan.def.current, unit: plan.def.unit }; try { this.applyMaster(EquipmentService.getEquipmentById(eq.id), rev); } catch (e) { /* ignore */ } }
+      return res;
+    },
+
+    /* ---- document metadata (files themselves go to the Phase 2 file store, never into LocalStorage) ---- */
+    getDocuments(equipmentId) { return HistMetaStore.load().filter((d) => !equipmentId || d.equipmentId === equipmentId); },
+    async addDocument(d, file) {
+      const eq = EquipmentService.findByEquipmentId(d.equipmentId); const errors = {};
+      if (!eq) errors.equipmentId = 'Equipment ID was not found in Equipment Master.';
+      const name = hStr(d.fileName) || (file && file.name) || ''; if (!name) errors.fileName = 'Enter a file name or choose a file.';
+      if (file && file.size > HIST.MAX_DOC_BYTES) errors.file = `File is larger than ${Math.round(HIST.MAX_DOC_BYTES / 1048576)} MB.`;
+      if (Object.keys(errors).length) return { ok: false, errors };
+      const doc = normDoc({ id: Utils.uid('hd'), documentId: this.nextDocId(), fileName: name, fileType: (file && file.type) || hStr(d.fileType) || (name.includes('.') ? name.split('.').pop().toLowerCase() : ''), docType: HIST.DOC_TYPES.includes(d.docType) ? d.docType : 'Other',
+        equipmentId: eq.equipmentId, recordRef: hStr(d.recordRef), uploadDate: SchedDate.today(), uploadedBy: HIST.USER, description: hStr(d.description), createdAt: hNow(), size: file ? file.size : 0 });
+      let warning = '';
+      if (file) { const key = Utils.uid('hdoc'); try { await DocStore.put(key, file); doc.storage = 'file-store'; doc.fileKey = key; } catch (e) { warning = 'The file could not be stored in this browser, so only its details were saved.'; } }
+      const res = HistMetaStore.commit(HistMetaStore.load().concat([doc]));
+      if (!res.ok) { if (doc.fileKey) DocStore.del(doc.fileKey).catch(() => {}); return { ok: false, error: res.error }; }
+      this.invalidate(); hEmit('document', doc); return { ok: true, record: doc, warning };
+    },
+    async removeDocument(id) {
+      const doc = HistMetaStore.load().find((x) => x.id === id || x.documentId === id); if (!doc) return { ok: false, error: 'Document was not found.' };
+      const res = HistMetaStore.commit(HistMetaStore.load().filter((x) => x.id !== doc.id)); if (!res.ok) return { ok: false, error: res.error };
+      if (doc.fileKey) { try { await DocStore.del(doc.fileKey); } catch (e) { /* metadata already removed */ } }
+      this.invalidate(); hEmit('document', doc); return { ok: true };
+    },
+
+    /* ---- CSV exports (actual stored data, only for the equipment asked for) ---- */
+    eventRows(list, nameOf) {
+      const head = ['Record ID', 'Equipment ID', 'Equipment Name', 'Event Date', 'Event Time', 'History Type', 'Record Title', 'Description', 'Result / Status', 'Actual Readings Summary', 'Observations', 'Corrective Action Reference', 'Executed By', 'Technician', 'Checked By', 'Approved By', 'Source Module', 'Source Record ID', 'Manual Entry', 'Valid Record', 'Remarks'];
+      return [head].concat(list.map((e) => [e.historyRecordId, e.equipmentId, nameOf(e.equipmentId), e.eventDate, e.eventTime, e.eventType, e.eventTitle, e.description, e.result || e.status, e.readingsSummary, e.observations.join(' | '), e.correctiveActionIds.join(', '), e.executedBy, e.technician, e.checkedBy, e.approvedBy, e.sourceModule, e.sourceRecordId, e.isManualEntry ? 'Manually Entered Historical Record' : 'No', e.valid ? 'Yes' : 'No', e.remarks]));
+    },
+    nameOf(id) { const r = EquipmentService.findByEquipmentId(id); return r ? r.equipmentName : ''; },
+    pmExecutions(equipmentId) { return ExecService.getPMExecutions().filter((e) => e.equipmentId === equipmentId && hExecDone(e)).sort((a, b) => (b.completionDate || '').localeCompare(a.completionDate || '') || b.executionId.localeCompare(a.executionId)); },
+    pmRows(equipmentId) {
+      const head = ['PM Execution ID', 'PM Schedule ID', 'PM Occurrence ID', 'Equipment ID', 'PM Template', 'Template Version', 'Scheduled Date', 'Original Due Date', 'Revised Due Date', 'Execution Start', 'Completion Date', 'Executed By', 'Technician', 'Checked By', 'Approved By', 'Status', 'Total Activities', 'OK', 'Not OK', 'N/A', 'Total Readings', 'Abnormal Findings', 'Corrective Actions'];
+      return [head].concat(this.pmExecutions(equipmentId).map((x) => { const c = ExecEngine.counts(x); const so = x.signoff || {};
+        return [x.executionId, x.scheduleId, x.occurrenceId, x.equipmentId, (x.templateSnapshot && x.templateSnapshot.templateName) || x.templateId, 'V' + x.templateVersion, x.scheduledDate, x.originalDueDate, x.revisedDueDate || '', x.executionStartAt || '', x.completionDate || '', so.executedBy || x.executedBy, x.technician, x.checkedBy || so.checkedBy || '', x.approvedBy || so.approvedBy || '', x.status, c.total, c.ok, c.notOk, c.na, c.readings, c.abnormal, ExecService.actionsOf(x).map((a) => a.actionId).join(', ')]; }));
+    },
+    testRows(equipmentId) {
+      const head = ['Test Record ID', 'Equipment ID', 'Test Name', 'Test Category', 'Test Date', 'Test Time', 'Performed By', 'Checked By', 'Testing Agency', 'Instrument Name', 'Instrument ID', 'Calibration Due Date', 'Test Voltage', 'Reference Standard', 'Actual Readings', 'Result', 'Observations', 'Report Reference', 'Remarks', 'Record Status'];
+      return [head].concat(hAllOf('test').filter((r) => r.equipmentId === equipmentId).sort((a, b) => b.testDate.localeCompare(a.testDate)).map((r) => [r.testId, r.equipmentId, r.testName, r.testCategory, r.testDate, r.testTime, r.performedBy, r.checkedBy, r.agency, r.instrumentName, r.instrumentId, r.calibrationDue, r.testVoltage, r.standard, r.readingsText, r.result, r.observations, r.reportRef, r.remarks, r.status]));
+    },
+    breakdownRows(equipmentId) {
+      const head = ['Breakdown ID', 'Equipment ID', 'Breakdown Date', 'Breakdown Time', 'Problem Description', 'Category', 'Failure Type', 'Root Cause', 'Start Time', 'End Time', 'Downtime (hours)', 'Production Impact', 'Temporary Action', 'Permanent Corrective Action', 'Spare Parts Used', 'Repaired By', 'Verified By', 'Status', 'Closure Remarks'];
+      return [head].concat(hAllOf('breakdown').filter((r) => r.equipmentId === equipmentId).sort((a, b) => b.breakdownDate.localeCompare(a.breakdownDate)).map((r) => [r.breakdownId, r.equipmentId, r.breakdownDate, r.breakdownTime, r.problem, r.category, r.failureType, r.rootCause, r.startTime, r.endTime, r.downtimeHours === null ? '' : r.downtimeHours, r.productionImpact, r.tempAction, r.permAction, r.spareParts, r.repairedBy, r.verifiedBy, r.status === 'Voided' ? 'Voided' : r.status, r.closureRemarks]));
+    },
+    componentRows(equipmentId) {
+      const head = ['Replacement Record ID', 'Equipment ID', 'Equipment Name', 'Component Name', 'Component Type', 'Old Component Details', 'New Component Details', 'Manufacturer', 'Model', 'Serial Number', 'Rating', 'Quantity', 'Replacement Date', 'Reason', 'Failure Observation', 'Replaced By', 'Verified By', 'Related PM Execution ID', 'Related Breakdown ID', 'Cost', 'Warranty', 'Remarks', 'Record Status'];
+      return [head].concat(hAllOf('component').filter((r) => r.equipmentId === equipmentId).sort((a, b) => b.replacementDate.localeCompare(a.replacementDate)).map((r) => [r.replacementId, r.equipmentId, this.nameOf(r.equipmentId), r.componentName, r.componentType, r.oldDetails, r.newDetails, r.manufacturer, r.model, r.serialNumber, r.rating, r.quantity, r.replacementDate, r.reason, r.failureObservation, r.replacedBy, r.verifiedBy, r.relatedExecutionId, r.relatedBreakdownId, r.cost, r.warranty, r.remarks, r.status]));
+    },
+    actionRows(equipmentId) {
+      const head = ['Action ID', 'PM Execution ID', 'Equipment ID', 'Activity', 'Problem', 'Description', 'Root Cause', 'Recommended Action', 'Priority', 'Assigned Engineer', 'Assigned Technician', 'Target Date', 'Status', 'Created', 'Completed', 'Remarks'];
+      return [head].concat(ExecService.getCorrectiveActions().filter((a) => a.equipmentId === equipmentId).map((a) => [a.actionId, a.executionId, a.equipmentId, a.activityName, a.problemTitle, a.problemDescription, a.rootCause, a.recommendedAction, a.priority, a.assignedEngineer, a.assignedTechnician, a.targetDate, a.status, a.createdAt, a.completedAt || '', a.remarks]));
+    },
+    changeRows(equipmentId) {
+      const head = ['Change Record ID', 'Equipment ID', 'Change Date', 'Category', 'Previous Configuration', 'New Configuration', 'Reason', 'Approved By', 'Executed By', 'Related Record', 'Supporting Document', 'Equipment Master Updated', 'Remarks'];
+      return [head].concat(hAllOf('change').filter((r) => r.equipmentId === equipmentId).map((c) => [c.changeId, c.equipmentId, c.changeDate, c.category, c.previousConfig, c.newConfig, c.reason, c.approvedBy, c.executedBy, c.relatedRecordId, c.supportingDocument, c.masterUpdate && c.masterUpdate.applied ? 'Yes' : 'No', c.remarks]));
+    },
+    summaryRows(rows) {
+      const head = ['Equipment ID', 'Equipment Name', 'Category', 'Location', 'Department', 'Criticality', 'Status', 'Installation Date', 'Last Maintenance Date', 'Next PM Date', 'Total History Records', 'PM Completed', 'Breakdowns', 'Electrical Tests', 'Component Replacements', 'Open Corrective Actions'];
+      return [head].concat(rows.map((r) => { const ev = this.eventsFor(r.rec.equipmentId).filter((e) => e.valid && e.sourceModule !== 'EQUIPMENT_MASTER'); const n = (t) => ev.filter((e) => e.eventType === t).length;
+        return [r.rec.equipmentId, r.rec.equipmentName, r.rec.category, r.rec.location, r.rec.department, r.rec.criticality, r.rec.status, r.installation, r.lastMaintenance, r.nextPm, r.total, n('Preventive Maintenance'), n('Breakdown'), n('Electrical Testing'), n('Component Replacement'), r.openActions]; }));
+    }
+  });
+  /* ---- 15c. Views: shared helpers and the equipment list --------------------------------------- */
+  const HistHost = { el: null, current: null };
+  const hFmt = (d) => (d && hValidDate(d) ? Dt.format(d) : '\u2014');
+  const hOrDash = (v) => (hStr(v) === '' ? '\u2014' : v);
+  const hRoute = (sub) => Router.go('history' + (sub ? '/' + sub : ''));
+  const hCardLink = (equipmentId, tab) => `#/history/card/${encodeURIComponent(equipmentId)}${tab ? '/' + tab : ''}`;
+  const hSlice = (s, n) => (s.length > n ? s.slice(0, n - 1) + '\u2026' : s);
+  const hStamp = () => { const d = new Date(); return `${d.getFullYear()}${hPad(d.getMonth() + 1)}${hPad(d.getDate())}_${hPad(d.getHours())}${hPad(d.getMinutes())}`; };
+  const hSlug = (s) => String(s).replace(/[^A-Za-z0-9._-]+/g, '_');
+  const hCsv = (name, rows) => { Csv.download(`${name}_${hStamp()}.csv`, Csv.stringify(rows)); Toast.success(`Exported ${Math.max(0, rows.length - 1)} record(s) to CSV.`); };
+
+  const HistUI = {
+    typeTone: { lifecycle: 'plain', pm: 'success', breakdown: 'danger', testing: 'info', corrective: 'warning', component: 'info', observation: 'plain', change: 'warning', other: 'plain' },
+    typeBadge(e) { return `<span class="badge badge--${this.typeTone[e.group] || 'plain'}">${esc(e.eventType)}</span>`; },
+    statusBadge(s) {
+      const tone = { Completed: 'success', 'Completed With Findings': 'warning', Pass: 'success', Fail: 'danger', Conditional: 'warning', Open: 'danger', Assigned: 'warning', 'In Progress': 'info', Deferred: 'plain', Closed: 'success', Cancelled: 'plain', Duplicate: 'plain', Voided: 'plain', Active: 'info', Recorded: 'plain', 'Applied to Equipment Master': 'success', 'Not Applicable': 'plain' }[s] || 'plain';
+      return s ? `<span class="badge badge--${tone}">${esc(s)}</span>` : '\u2014';
+    },
+    head(crumb, title, sub) {
+      return `<header class="page-head"><div><nav class="crumbs" aria-label="Breadcrumb"><a href="#/dashboard">Home</a>${Utils.icon('chevron-right', 'icon--sm')}${crumb ? `<a href="#/history">Equipment History</a>${Utils.icon('chevron-right', 'icon--sm')}<span aria-current="page">${esc(crumb)}</span>` : '<span aria-current="page">Equipment History</span>'}</nav>
+        <h1 class="page-title" id="title-history">${esc(title || 'EQUIPMENT HISTORY CARD')}</h1><p class="page-sub">${esc(sub || 'One chronological maintenance and testing record for every registered equipment, built from the real PM, corrective action, testing and breakdown records.')}</p></div></header>`;
+    },
+    statCards(st) {
+      const defs = [['Total Equipment', 'cpu', 'navy', st.totalEquipment], ['Equipment With History', 'layers', 'teal', st.withHistory], ['Total Maintenance Records', 'file-text', 'navy', st.records], ['PM Completed Records', 'check-circle', 'green', st.pm],
+        ['Breakdown Records', 'alert', 'red', st.breakdowns], ['Electrical Testing Records', 'activity', 'teal', st.tests], ['Open Corrective Actions', 'wrench', 'amber', st.openActions], ['Records Added This Month', 'plus', 'green', st.addedMonth]];
+      return defs.map(([label, icon, tone, v]) => `<div class="stat kpi--${tone}"><span class="stat__icon">${Utils.icon(icon)}</span><span class="stat__text"><span class="stat__value">${Utils.formatNumber(v)}</span><span class="stat__label">${label}</span></span></div>`).join('');
+    },
+    note(v) { return `<span class="muted">${esc(v)}</span>`; },
+    kv(rows) { const r = rows.filter(([, v]) => v !== '' && v !== undefined && v !== null); return r.length ? `<dl class="ex-kv">${r.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''; },
+    empty(icon, title, text) { return `<div class="empty-state"><span class="empty-state__icon">${Utils.icon(icon, 'icon--lg')}</span><h3>${esc(title)}</h3><p>${esc(text)}</p></div>`; }
+  };
+
+  const HistList = {
+    f: { q: '', category: '', department: '', location: '', from: '', to: '', group: '', engineer: '', technician: '', status: '' },
+    sortKey: 'equipmentId', sortDir: 'asc', page: 1, pageSize: 25, filtersOpen: true, rowsCache: null,
+    mount() {
+      HistService.invalidate();
+      HistHost.el.innerHTML = `${HistUI.head('')}
+        <section class="eq-stats sd-stats ex-stats" id="hsStats" aria-label="Equipment history summary"></section>
+        <section class="card eq-toolbar" aria-label="Actions, search and filters"><div class="eq-toolbar__row ex-actions">
+          <button class="btn btn--primary" type="button" data-act="add-record">${Utils.icon('plus', 'icon--sm')} Add History Record</button>
+          <button class="btn btn--ghost" type="button" data-act="refresh">${Utils.icon('refresh', 'icon--sm')} Refresh</button>
+          <div class="dropdown" data-dropdown><button class="btn btn--ghost" type="button" data-dropdown-toggle aria-haspopup="true" aria-expanded="false">${Utils.icon('download', 'icon--sm')} Export ${Utils.icon('chevron-down', 'icon--sm')}</button>
+            <div class="dropdown__panel dropdown__panel--sm" hidden><div class="menu"><button type="button" class="menu__item" data-act="export" data-what="summary">Equipment summary (CSV)</button><button type="button" class="menu__item" data-act="export" data-what="history">History of listed equipment (CSV)</button></div></div></div>
+          </div>
+          <div class="eq-toolbar__row">
+            <div class="eq-search">${Utils.icon('search', 'eq-search__icon')}<input class="input eq-search__input" id="hsSearch" type="search" autocomplete="off" spellcheck="false" placeholder="Search equipment, record ID, PM execution, test, breakdown, component, observation, engineer" aria-label="Search equipment history" value="${esc(this.f.q)}"></div>
+            <button class="btn btn--ghost" type="button" data-act="toggle-filters" aria-expanded="${this.filtersOpen}">${Utils.icon('filter', 'icon--sm')} Filters <span class="count-pill" id="hsFilterCount" hidden>0</span></button>
+            <button class="btn btn--ghost" type="button" data-act="reset" id="hsResetBtn">${Utils.icon('x', 'icon--sm')} Clear All Filters</button>
+          </div>
+          <div class="eq-filters" id="hsFilters" ${this.filtersOpen ? '' : 'hidden'}><div class="eq-filters__grid" id="hsFilterFields"></div></div></section>
+        <section class="card eq-results" aria-label="Equipment"><div class="eq-results__bar"><p class="eq-count" id="hsCount" role="status" aria-live="polite"></p></div><div id="hsBody"></div><div class="pager" id="hsPager"></div></section>`;
+      this.renderFilters(); this.update();
+    },
+    destroy() { /* nothing to release */ },
+    renderFilters() {
+      const eq = EquipmentService.getEquipment(); const uniq = (k) => Array.from(new Set(eq.map((r) => r[k]).filter(Boolean))).sort();
+      const people = HistService.people(); const f = this.f;
+      const fld = (label, id, control) => `<div class="field"><label class="field__label" for="${id}">${label}</label>${control}</div>`;
+      const sel = (id, key, list, blank) => `<select class="select" id="${id}" data-key="${key}">${ExecUI.opts(list, f[key], blank)}</select>`;
+      $('#hsFilterFields').innerHTML = [
+        fld('Equipment category', 'hf_category', sel('hf_category', 'category', uniq('category'), 'All categories')), fld('Plant / Department', 'hf_department', sel('hf_department', 'department', uniq('department'), 'All departments')),
+        fld('Location', 'hf_location', sel('hf_location', 'location', uniq('location'), 'All locations')), fld('Record date from', 'hf_from', `<input class="input" type="date" id="hf_from" data-key="from" value="${esc(f.from)}">`),
+        fld('Record date to', 'hf_to', `<input class="input" type="date" id="hf_to" data-key="to" value="${esc(f.to)}">`), fld('History type', 'hf_group', sel('hf_group', 'group', HIST.GROUPS, 'All history types')),
+        fld('Engineer', 'hf_engineer', sel('hf_engineer', 'engineer', people.engineers, 'All engineers')), fld('Technician', 'hf_technician', sel('hf_technician', 'technician', people.technicians, 'All technicians')),
+        fld('Equipment status', 'hf_status', sel('hf_status', 'status', EQ.STATUSES, 'All statuses'))].join('');
+    },
+    sortVal: { equipmentId: (r) => r.rec.equipmentId, name: (r) => r.rec.equipmentName, category: (r) => r.rec.category, location: (r) => r.rec.location, criticality: (r) => ({ High: 1, Medium: 2, Low: 3 }[r.rec.criticality] || 4),
+      installation: (r) => r.installation, last: (r) => r.lastMaintenance, next: (r) => r.nextPm, count: (r) => r.count, open: (r) => r.openActions },
+    update() {
+      const rows = HistService.rows(this.f); this.rowsCache = rows;
+      $('#hsStats').innerHTML = HistUI.statCards(HistService.stats());
+      const k = this.sortKey, dir = this.sortDir === 'asc' ? 1 : -1; const num = ['criticality', 'count', 'open'].includes(k);
+      rows.sort((a, b) => { const x = this.sortVal[k](a), y = this.sortVal[k](b); const c = num ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true }); return (c * dir) || a.rec.equipmentId.localeCompare(b.rec.equipmentId, undefined, { numeric: true }); });
+      const af = Object.entries(this.f).filter(([key, v]) => key !== 'q' && v).length; const pill = $('#hsFilterCount'); pill.textContent = af; pill.hidden = !af; $('#hsResetBtn').disabled = !(af || this.f.q);
+      const n = rows.length, pages = Math.max(1, Math.ceil(n / this.pageSize)); if (this.page > pages) this.page = pages;
+      const start = (this.page - 1) * this.pageSize, slice = rows.slice(start, start + this.pageSize);
+      $('#hsCount').textContent = n ? `Showing ${start + 1}\u2013${start + slice.length} of ${n} equipment` : '0 equipment';
+      const body = $('#hsBody'); const total = EquipmentService.getEquipment().length;
+      if (!total) body.innerHTML = HistUI.empty('cpu', 'No equipment registered yet', 'Add equipment in Equipment Master. Every registered equipment gets its own history card.') + '<p class="ex-pad"><a class="btn btn--primary" href="#/equipment">Open Equipment Master</a></p>';
+      else if (!n) body.innerHTML = HistUI.empty('search', 'No equipment matches', 'Change the search or clear the filters.');
+      else body.innerHTML = this.tableHtml(slice);
+      const cur = this.page;
+      $('#hsPager').innerHTML = pages > 1 ? `<nav class="pager__nav" aria-label="Pagination"><button type="button" class="pager__btn" data-act="page" data-page="${cur - 1}" ${cur === 1 ? 'disabled' : ''} aria-label="Previous page">${Utils.icon('chevron-left', 'icon--sm')}</button><span class="pager__info">Page ${cur} of ${pages}</span><button type="button" class="pager__btn" data-act="page" data-page="${cur + 1}" ${cur === pages ? 'disabled' : ''} aria-label="Next page">${Utils.icon('chevron-right', 'icon--sm')}</button></nav>` : '';
+    },
+    th(key, label) { const a = this.sortKey === key; return `<th scope="col" aria-sort="${a ? (this.sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}"><button type="button" class="th-sort${a ? ' is-active' : ''}" data-act="sort" data-key="${key}">${label}</button></th>`; },
+    tableHtml(rows) {
+      const crit = (c) => `<span class="badge badge--${{ High: 'danger', Medium: 'warning', Low: 'success' }[c] || 'plain'}">${esc(c)}</span>`;
+      return `<div class="table-wrap"><table class="table table--eq ex-table"><thead><tr>${this.th('equipmentId', 'Equipment ID')}${this.th('name', 'Equipment Name')}${this.th('category', 'Category')}${this.th('location', 'Location')}${this.th('criticality', 'Criticality')}${this.th('installation', 'Installation Date')}${this.th('last', 'Last Maintenance Date')}${this.th('next', 'Next PM Date')}${this.th('count', 'Total History Records')}${this.th('open', 'Open Corrective Actions')}<th scope="col">Action</th></tr></thead><tbody>${rows.map((r) => `<tr class="ex-row" data-id="${esc(r.rec.equipmentId)}">
+        <td><a href="${esc(hCardLink(r.rec.equipmentId))}"><strong>${esc(r.rec.equipmentId)}</strong></a></td><td>${esc(r.rec.equipmentName)}${this.f.q && r.recordHits ? `<br><small>${r.recordHits} matching record(s)</small>` : ''}</td><td>${esc(r.rec.category)}</td><td>${esc(hOrDash(r.rec.location))}</td><td>${crit(r.rec.criticality)}</td>
+        <td>${esc(hFmt(r.installation))}</td><td>${esc(hFmt(r.lastMaintenance))}</td><td>${esc(hFmt(r.nextPm))}</td><td>${r.count}${r.count !== r.total ? ` <small>of ${r.total}</small>` : ''}</td><td>${r.openActions ? `<span class="badge badge--warning">${r.openActions}</span>` : '0'}</td>
+        <td><a class="btn btn--primary btn--sm" href="${esc(hCardLink(r.rec.equipmentId))}">Open Card</a></td></tr>`).join('')}</tbody></table></div>`;
+    },
+    onClick(el) {
+      const a = el.dataset.act;
+      if (a === 'add-record') HistForms.manual({ onSaved: () => this.update() });
+      else if (a === 'refresh') { HistService.reloadAll(); ExecService.invalidate(); this.update(); Toast.info('Refreshed from the latest records.'); }
+      else if (a === 'toggle-filters') { this.filtersOpen = !this.filtersOpen; $('#hsFilters').hidden = !this.filtersOpen; el.setAttribute('aria-expanded', String(this.filtersOpen)); }
+      else if (a === 'reset') { Object.keys(this.f).forEach((k) => { this.f[k] = ''; }); this.page = 1; $('#hsSearch').value = ''; this.renderFilters(); this.update(); }
+      else if (a === 'sort') { const k = el.dataset.key; this.sortDir = this.sortKey === k && this.sortDir === 'asc' ? 'desc' : 'asc'; this.sortKey = k; this.update(); }
+      else if (a === 'page') { this.page = Number(el.dataset.page) || 1; this.update(); }
+      else if (a === 'export') {
+        const rows = this.rowsCache || [];
+        if (!rows.length) { Toast.warning('There is no equipment in the list to export.'); return; }
+        if (el.dataset.what === 'summary') hCsv('equipment_history_summary', HistService.summaryRows(rows));
+        else { const ids = new Set(rows.map((r) => r.rec.equipmentId)); const evs = HistService.filterEvents(HistService.allEvents().filter((e) => ids.has(e.equipmentId)), { from: this.f.from, to: this.f.to, group: this.f.group, engineer: this.f.engineer, technician: this.f.technician }); hCsv('equipment_history_all', HistService.eventRows(HistService.sorted(evs, 'desc'), HistService.nameOf)); }
+        $$('[data-dropdown] .dropdown__panel', HistHost.el).forEach((p) => { p.hidden = true; });
+      }
+    },
+    onInput(t) { if (t.id === 'hsSearch') { this.f.q = t.value; this.page = 1; clearTimeout(this.tm); this.tm = setTimeout(() => this.update(), 180); } },
+    onChange(t) { if (t.dataset && t.dataset.key && t.closest('#hsFilters')) { this.f[t.dataset.key] = t.value; this.page = 1; this.update(); } }
+  };
+  /* ---- 15c (cont). Individual Equipment History Card ---------------------------------------- */
+  const HistCard = {
+    equipmentId: '', rec: null, tab: 'overview', charts: [], shown: 100,
+    tf: { q: '', from: '', to: '', group: '', engineer: '', technician: '', status: '', dir: 'desc' },
+    mount(args) {
+      const id = decodeURIComponent(args.id || ''); this.equipmentId = id;
+      HistService.invalidate();
+      const rec = EquipmentService.findByEquipmentId(id); this.rec = rec;
+      if (!rec) { HistHost.el.innerHTML = `${HistUI.head('Not found')}${HistUI.empty('cpu', 'Equipment not found', 'This Equipment ID is not registered in Equipment Master.')}<p class="ex-pad"><a class="btn btn--primary" href="#/history">Back to Equipment History</a></p>`; return; }
+      this.equipmentId = rec.equipmentId;
+      if (HIST.TABS.some((t) => t[0] === args.tab)) this.tab = args.tab; else if (args.fresh) this.tab = 'overview';
+      this.shown = 100;
+      HistHost.el.innerHTML = `${HistUI.head(rec.equipmentId, 'EQUIPMENT HISTORY CARD')}<div id="hcHead"></div>
+        <nav class="sd-tabs ex-tabs hs-tabs" id="hcTabs" aria-label="Equipment history sections"></nav><div id="hcBody"></div>`;
+      this.renderHead(); this.renderTabs(); this.renderBody();
+    },
+    destroy() { this.killCharts(); },
+    killCharts() { this.charts.forEach((c) => { try { c.destroy(); } catch (e) { /* ignore */ } }); this.charts = []; },
+    update() { if (!this.rec) return; this.rec = EquipmentService.findByEquipmentId(this.equipmentId) || this.rec; HistService.invalidate(); this.renderHead(); this.renderTabs(); this.renderBody(); },
+    events() { return HistService.eventsFor(this.equipmentId); },
+    renderHead() {
+      const r = this.rec; const m = r.manufacturerDetails || {}, i = r.installationDetails || {}, sp = r.technicalSpecifications || {};
+      let plant = ''; try { const st = Store.get('settings', null) || {}; plant = st.plantName || st.plant || ''; } catch (e) { plant = ''; }
+      const volt = voltageInfo(r).label, rate = ratingInfo(r).label, cur = specDisplay(sp, 'currentRating');
+      $('#hcHead').innerHTML = `<section class="card ex-pad hs-head"><div class="ex-bar"><div><h2 class="panel-title">${esc(r.equipmentId)} \u00b7 ${esc(r.equipmentName)}</h2>
+        <p class="muted">Equipment details are read live from Equipment Master and cannot be edited here. ${r.archived ? '<strong>This equipment is archived.</strong>' : ''}</p></div>
+        <div class="ex-bar__tools"><a class="btn btn--ghost" href="#/equipment/view/${esc(r.id)}">${Utils.icon('cpu', 'icon--sm')} Equipment Master</a><a class="btn btn--ghost" href="#/history/report/${encodeURIComponent(r.equipmentId)}">${Utils.icon('file-text', 'icon--sm')} Print Card</a><a class="btn btn--ghost" href="#/history">${Utils.icon('arrow-left', 'icon--sm')} All equipment</a></div></div>
+        ${HistUI.kv([['Equipment ID', r.equipmentId], ['Equipment Name', r.equipmentName], ['Category', r.category], ['Subcategory', r.subcategory], ['Plant', plant || 'Not configured'], ['Department', r.department], ['Area', r.area], ['Location', r.location],
+          ['Manufacturer', m.manufacturer], ['Model', m.modelNumber], ['Serial Number', m.serialNumber], ['Voltage Rating', volt], ['Current Rating', cur], ['Capacity / Rating', rate], ['Installation Date', i.installationDate ? hFmt(i.installationDate) : ''],
+          ['Commissioning Date', i.commissioningDate ? hFmt(i.commissioningDate) : ''], ['Criticality', r.criticality], ['Current Status', r.status]].map(([k, v]) => [k, v === '' || v === undefined ? '\u2014' : v]))}</section>`;
+    },
+    renderTabs() {
+      const cnt = { history: HistService.records(this.equipmentId).length, pm: HistService.pmExecutions(this.equipmentId).length, breakdown: hAllOf('breakdown').filter((r) => r.equipmentId === this.equipmentId).length, testing: hAllOf('test').filter((r) => r.equipmentId === this.equipmentId).length,
+        actions: ExecService.getCorrectiveActions().filter((a) => a.equipmentId === this.equipmentId).length, components: hAllOf('component').filter((r) => r.equipmentId === this.equipmentId).length, documents: HistService.getDocuments(this.equipmentId).length, changes: hAllOf('change').filter((r) => r.equipmentId === this.equipmentId).length };
+      $('#hcTabs').innerHTML = HIST.TABS.map(([id, label]) => `<button type="button" class="sd-tab${this.tab === id ? ' is-active' : ''}" data-act="tab" data-tab="${id}"${this.tab === id ? ' aria-current="true"' : ''}>${label}${cnt[id] !== undefined ? ` <span class="count-pill">${cnt[id]}</span>` : ''}</button>`).join('');
+    },
+    renderBody() {
+      this.killCharts(); const b = $('#hcBody');
+      const fn = { overview: 'overviewHtml', history: 'historyHtml', pm: 'pmHtml', breakdown: 'breakdownHtml', testing: 'testingHtml', actions: 'actionsHtml', components: 'componentsHtml', documents: 'documentsHtml', changes: 'changesHtml', log: 'logHtml' }[this.tab];
+      b.innerHTML = this[fn]();
+      if (this.tab === 'overview') this.drawCharts();
+      if (this.tab === 'history') this.renderTimeline();
+    },
+    sec(title, html, tools) { return `<section class="card ex-pad"><div class="ex-bar"><h2 class="panel-title">${title}</h2><div class="ex-bar__tools">${tools || ''}</div></div>${html}</section>`; },
+    tbl(heads, rows, empty) { return rows.length ? `<div class="table-wrap"><table class="table table--eq ex-table"><thead><tr>${heads.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : empty; },
+    btn(act, label, icon, kind, extra) { return `<button class="btn btn--${kind || 'ghost'}" type="button" data-act="${act}" ${extra || ''}>${icon ? Utils.icon(icon, 'icon--sm') + ' ' : ''}${label}</button>`; },
+    rowBtns(kind, id, rec) {
+      const v = rec && rec.status === 'Voided';
+      return `<button class="btn btn--ghost btn--sm" type="button" data-act="rec-view" data-kind="${kind}" data-id="${esc(id)}">View</button>${v || !rec ? '' : ` <button class="btn btn--ghost btn--sm" type="button" data-act="rec-edit" data-kind="${kind}" data-id="${esc(id)}">Edit</button> <button class="btn btn--ghost btn--sm" type="button" data-act="rec-void" data-kind="${kind}" data-id="${esc(id)}">Void</button>`}`;
+    },
+
+    /* ---- Overview ---- */
+    overviewHtml() {
+      const id = this.equipmentId; const recs = HistService.records(id); const n = (t) => recs.filter((e) => e.eventType === t).length; const inst = this.rec.installationDetails || {};
+      const card = (label, v, tone, icon) => `<div class="stat kpi--${tone}"><span class="stat__icon">${Utils.icon(icon)}</span><span class="stat__text"><span class="stat__value">${typeof v === 'number' ? Utils.formatNumber(v) : v}</span><span class="stat__label">${label}</span></span></div>`;
+      const dt = (d) => (d ? Dt.format(d) : 'None recorded');
+      const summary = [card('Total Maintenance Records', recs.length, 'navy', 'file-text'), card('PM Completed', n('Preventive Maintenance'), 'green', 'check-circle'), card('Breakdowns', n('Breakdown'), 'red', 'alert'),
+        card('Electrical Tests', n('Electrical Testing'), 'teal', 'activity'), card('Component Replacements', n('Component Replacement'), 'navy', 'wrench'), card('Open Corrective Actions', HistService.openActions(id), 'amber', 'alert')].join('');
+      const dates = [card('Installation Date', hValidDate(inst.installationDate) ? Dt.format(inst.installationDate) : 'None recorded', 'navy', 'calendar'), card('Commissioning Date', hValidDate(inst.commissioningDate) ? Dt.format(inst.commissioningDate) : 'None recorded', 'navy', 'calendar'),
+        card('Last PM Date', dt(HistService.lastOf(id, 'Preventive Maintenance')), 'green', 'check-circle'), card('Last Breakdown Date', dt(HistService.lastOf(id, 'Breakdown')), 'red', 'alert'),
+        card('Last Electrical Test Date', dt(HistService.lastOf(id, 'Electrical Testing')), 'teal', 'activity'), card('Next Scheduled PM Date', dt(HistService.nextPm(id)), 'amber', 'clock')].join('');
+      const ch = (cid, title, note) => `<div class="card ex-pad hs-chartcard"><h3 class="panel-title">${title}</h3><div class="hs-chart" id="box_${cid}"><canvas id="${cid}" aria-label="${esc(title)}" role="img"></canvas></div><p class="muted hs-note" id="note_${cid}">${note || ''}</p></div>`;
+      return `<section class="card ex-pad"><h2 class="panel-title">Maintenance summary</h2><div class="eq-stats sd-stats ex-stats">${summary}</div><h2 class="panel-title">Date summary</h2><div class="eq-stats sd-stats ex-stats">${dates}</div>
+        <p class="muted">All figures come from the actual records of this equipment. A date shows "None recorded" when no matching record exists.</p></section>
+        <div class="hs-charts">${ch('hcYear', 'Maintenance records by year')}${ch('hcPm', 'PM completed per month (last 12 months)')}${ch('hcBd', 'Breakdowns per month (last 12 months)')}${ch('hcDt', 'Downtime hours per month (last 12 months)')}${ch('hcTest', 'Electrical test results')}${ch('hcCa', 'Corrective action status')}</div>`;
+    },
+    chartSets() {
+      const id = this.equipmentId; const recs = HistService.records(id); const today = SchedDate.today();
+      const months = []; let y = Number(today.slice(0, 4)), m = Number(today.slice(5, 7)); for (let i = 0; i < 12; i += 1) { months.unshift(`${y}-${hPad(m)}`); m -= 1; if (m === 0) { m = 12; y -= 1; } }
+      const per = (list) => months.map((k) => list.filter((e) => e.eventDate.slice(0, 7) === k).length);
+      const years = Array.from(new Set(recs.map((e) => e.eventDate.slice(0, 4)))).sort();
+      const bd = hAllOf('breakdown').filter((r) => r.equipmentId === id && r.status !== 'Voided' && !HIST.BD_INVALID.includes(r.status));
+      const tests = hAllOf('test').filter((r) => r.equipmentId === id && r.status !== 'Voided');
+      const cas = ExecService.getCorrectiveActions().filter((a) => a.equipmentId === id);
+      const cnt = (list, key, keys) => keys.map((k) => list.filter((x) => x[key] === k).length);
+      return {
+        year: { labels: years, data: years.map((yy) => recs.filter((e) => e.eventDate.slice(0, 4) === yy).length), total: recs.length },
+        pm: { labels: months, data: per(recs.filter((e) => e.eventType === 'Preventive Maintenance')), total: recs.filter((e) => e.eventType === 'Preventive Maintenance').length },
+        bd: { labels: months, data: per(bd.map((r) => ({ eventDate: r.breakdownDate }))), total: bd.length },
+        dt: { labels: months, data: months.map((k) => Math.round(bd.filter((r) => r.downtimeHours !== null && r.breakdownDate.slice(0, 7) === k).reduce((s, r) => s + r.downtimeHours, 0) * 100) / 100), total: bd.filter((r) => r.downtimeHours !== null).length },
+        test: { labels: HIST.TEST_RESULTS, data: cnt(tests, 'result', HIST.TEST_RESULTS), total: tests.length },
+        ca: { labels: EXEC.CA_STATUSES, data: cnt(cas, 'status', EXEC.CA_STATUSES), total: cas.length }
+      };
+    },
+    drawCharts() {
+      const sets = this.chartSets(); const have = Charts.available(); const c = have ? Charts.colors() : null;
+      const defs = [['hcYear', 'year', 'bar', 'Records', 'primary'], ['hcPm', 'pm', 'bar', 'PM completed', 'success'], ['hcBd', 'bd', 'bar', 'Breakdowns', 'danger'], ['hcDt', 'dt', 'line', 'Downtime (h)', 'warning'], ['hcTest', 'test', 'doughnut', '', ''], ['hcCa', 'ca', 'doughnut', '', '']];
+      defs.forEach(([cid, key, type, label, color]) => {
+        const s = sets[key]; const box = $('#box_' + cid); const note = $('#note_' + cid);
+        if (!s.total) { box.innerHTML = `<div class="chart-fallback">No data yet. This chart is drawn from real records only.</div>`; note.textContent = ''; return; }
+        if (!have) { box.innerHTML = '<div class="chart-fallback">Charts could not be loaded. Check your internet connection and refresh.</div>'; return; }
+        if (s.total < 3) note.textContent = `Based on only ${s.total} record${s.total === 1 ? '' : 's'}; no trend can be concluded yet.`;
+        if (key === 'dt') note.textContent = `${s.total} breakdown(s) with both start and end time recorded. Others have no calculable downtime.`;
+        const pal = [c.success, c.danger, c.warning, c.primary, c.accent, c.primarySoft];
+        const cfg = type === 'doughnut'
+          ? { type, data: { labels: s.labels, datasets: [{ data: s.data, backgroundColor: key === 'test' ? [c.success, c.danger, c.warning, '#8896a6'] : pal.concat(['#8896a6']), borderColor: c.surface, borderWidth: 2 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: c.text, boxWidth: 10 } } } } }
+          : { type, data: { labels: s.labels, datasets: [{ label, data: s.data, backgroundColor: c[color], borderColor: c[color], borderRadius: 4, tension: .25 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: c.tick, maxRotation: 60 } }, y: { beginAtZero: true, grid: { color: c.grid }, ticks: { color: c.tick, precision: key === 'dt' ? 1 : 0 } } } } };
+        try { this.charts.push(new Chart($('#' + cid), cfg)); } catch (e) { box.innerHTML = '<div class="chart-fallback">This chart could not be drawn.</div>'; }
+      });
+    },
+
+    /* ---- Complete History (timeline) ---- */
+    historyHtml() {
+      const f = this.tf; const ppl = HistService.people(); const all = this.events(); const sts = Array.from(new Set(all.map((e) => e.status).filter(Boolean))).sort();
+      const fld = (l, control) => `<div class="field"><label class="field__label">${l}</label>${control}</div>`;
+      const sel = (key, list, blank) => `<select class="select" data-tf="${key}" aria-label="${blank}">${ExecUI.opts(list, f[key], blank)}</select>`;
+      return this.sec('Complete chronological history', `<div class="eq-filters__grid hs-tf">${fld('Search', `<input class="input" type="search" data-tf="q" value="${esc(f.q)}" placeholder="Record ID, title, observation, engineer" aria-label="Search this history">`)}
+        ${fld('Date from', `<input class="input" type="date" data-tf="from" value="${esc(f.from)}" aria-label="Date from">`)}${fld('Date to', `<input class="input" type="date" data-tf="to" value="${esc(f.to)}" aria-label="Date to">`)}
+        ${fld('Record type', sel('group', HIST.GROUPS, 'All record types'))}${fld('Engineer', sel('engineer', ppl.engineers, 'All engineers'))}${fld('Technician', sel('technician', ppl.technicians, 'All technicians'))}
+        ${fld('Record status', sel('status', sts, 'All statuses'))}${fld('Sort', `<select class="select" data-tf="dir" aria-label="Sort order"><option value="desc"${f.dir === 'desc' ? ' selected' : ''}>Newest First</option><option value="asc"${f.dir === 'asc' ? ' selected' : ''}>Oldest First</option></select>`)}</div>
+        <p class="ex-actions"><button class="btn btn--ghost" type="button" data-act="tl-clear">${Utils.icon('x', 'icon--sm')} Clear Filters</button><span class="muted" id="hcTlCount" role="status" aria-live="polite"></span></p><ol class="hs-tl" id="hcTl"></ol><div id="hcMore"></div>`,
+      `${this.btn('add-record', 'Add History Record', 'plus', 'primary')}${this.btn('export-filtered', 'Export Filtered', 'download')}${this.btn('export-all', 'Export Complete', 'download')}`);
+    },
+    filtered() { return HistService.sorted(HistService.filterEvents(this.events(), this.tf), this.tf.dir); },
+    renderTimeline() {
+      const list = this.filtered(); const total = this.events().length; const shown = list.slice(0, this.shown);
+      $('#hcTlCount').textContent = `${list.length} of ${total} record(s)`;
+      $('#hcTl').innerHTML = shown.length ? shown.map((e) => this.tlItem(e)).join('') : `<li class="hs-empty">${HistUI.empty('clock', total ? 'No records match' : 'No history yet', total ? 'Change or clear the filters.' : 'No records exist for this equipment yet.')}</li>`;
+      $('#hcMore').innerHTML = list.length > shown.length ? `<p class="ex-actions"><button class="btn btn--ghost" type="button" data-act="more">Show more (${list.length - shown.length} remaining)</button></p>` : '';
+    },
+    tlItem(e) {
+      const meta = [`Record ${e.historyRecordId}`, `Equipment ${e.equipmentId}`, e.executedBy ? `Executed by ${e.executedBy}` : '', e.technician ? `Technician ${e.technician}` : '', e.checkedBy ? `Checked by ${e.checkedBy}` : '', `Source ${e.sourceModule}${e.sourceRecordId ? ' / ' + e.sourceRecordId : ''}`].filter(Boolean);
+      return `<li class="hs-ev hs-ev--${e.group}${e.valid ? '' : ' is-void'}"><div class="hs-ev__when"><strong>${esc(hFmt(e.eventDate))}</strong><span>${esc(e.eventTime || '\u2014')}</span></div><div class="hs-ev__main">
+        <div class="hs-ev__head">${HistUI.typeBadge(e)}${e.isManualEntry ? '<span class="badge badge--info">Manually Entered Historical Record</span>' : ''}${HistUI.statusBadge(e.result || e.status)}${!e.valid && e.status !== (e.result || '') ? HistUI.statusBadge(e.status) : ''}</div>
+        <h3 class="hs-ev__title">${esc(e.eventTitle)}</h3>${e.description ? `<p class="hs-ev__desc">${esc(hSlice(e.description, 260))}</p>` : ''}
+        ${e.readingsSummary ? `<p class="hs-ev__line"><strong>Readings:</strong> ${esc(hSlice(e.readingsSummary, 200))}</p>` : ''}${e.observations.length ? `<p class="hs-ev__line"><strong>Observations:</strong> ${esc(hSlice(e.observations.join(' | '), 220))}</p>` : ''}
+        ${e.correctiveActionIds.length ? `<p class="hs-ev__line"><strong>Corrective action:</strong> ${esc(e.correctiveActionIds.join(', '))}</p>` : ''}<p class="hs-ev__meta">${esc(meta.join(' \u00b7 '))}</p>
+        <button class="btn btn--ghost btn--sm" type="button" data-act="detail" data-id="${esc(e.id)}">View details</button></div></li>`;
+    },
+
+    /* ---- PM History ---- */
+    pmHtml() {
+      const done = HistService.pmExecutions(this.equipmentId);
+      const rows = done.map((x) => { const c = ExecEngine.counts(x); const so = x.signoff || {}; const tn = (x.templateSnapshot && x.templateSnapshot.templateName) || x.templateId;
+        return `<tr><td><a href="#/pm-execution/view/${esc(x.id)}">${esc(x.executionId)}</a></td><td>${esc(x.scheduleId)}</td><td>${esc(x.occurrenceId)}</td><td>${esc(tn)} <span class="badge badge--plain">V${esc(x.templateVersion)}</span></td><td>${esc(hFmt(x.scheduledDate))}</td><td>${esc(hFmt(x.originalDueDate))}</td><td>${esc(hFmt(x.revisedDueDate))}</td>
+          <td>${esc(x.executionStartAt ? execFmtTime(x.executionStartAt) : '\u2014')}</td><td>${esc(hFmt(x.completionDate))}</td><td>${esc(hOrDash(so.executedBy || x.executedBy))}</td><td>${esc(hOrDash(x.technician))}</td><td>${esc(hOrDash(x.checkedBy || so.checkedBy))}</td><td>${esc(hOrDash(x.approvedBy || so.approvedBy))}</td>
+          <td>${HistUI.statusBadge(x.status)}</td><td>${c.total}</td><td>${c.ok}</td><td>${c.notOk}</td><td>${c.na}</td><td>${c.readings}</td><td>${c.abnormal}</td><td>${esc(ExecService.actionsOf(x).map((a) => a.actionId).join(', ') || '\u2014')}</td>
+          <td><button class="btn btn--ghost btn--sm" type="button" data-act="pm-view" data-id="${esc(x.id)}">Details</button></td></tr>`; });
+      const open = ExecService.getPMExecutions().filter((e) => e.equipmentId === this.equipmentId && !hExecDone(e));
+      const orows = open.map((x) => `<tr><td><a href="#/pm-execution/${EXEC.ACTIVE.includes(x.status) ? 'run' : 'view'}/${esc(x.id)}">${esc(x.executionId)}</a></td><td>${HistUI.statusBadge(x.status)}</td><td>${esc(hFmt(x.scheduledDate))}</td><td>${esc(hOrDash(x.executedBy))}</td><td>${esc(x.updatedAt ? execFmtTime(x.updatedAt) : '\u2014')}</td></tr>`);
+      return this.sec('PM history (completed executions)', this.tbl(['PM Execution ID', 'PM Schedule ID', 'PM Occurrence ID', 'PM Template', 'Scheduled', 'Original Due', 'Revised Due', 'Execution Start', 'Completion', 'Executed By', 'Technician', 'Checked By', 'Approved By', 'Status', 'Activities', 'OK', 'Not OK', 'N/A', 'Readings', 'Abnormal', 'Corrective Actions', ''], rows,
+        HistUI.empty('clipboard-check', 'No completed PM yet', 'Completed PM executions from PM Execution appear here automatically.')), this.btn('export-pm', 'Export PM History', 'download'))
+        + this.sec('Execution activity (not counted as maintenance history)', this.tbl(['PM Execution ID', 'Status', 'Scheduled', 'Executed By', 'Last Updated'], orows, '<p class="muted">No draft, in-progress, on-hold or cancelled executions for this equipment.</p>'));
+    },
+
+    /* ---- Breakdown ---- */
+    breakdownHtml() {
+      const id = this.equipmentId; const s = HistService.breakdownStats(id); const list = hAllOf('breakdown').filter((r) => r.equipmentId === id).sort((a, b) => b.breakdownDate.localeCompare(a.breakdownDate) || b.breakdownId.localeCompare(a.breakdownId));
+      const card = (l, v, t, ic) => `<div class="stat kpi--${t}"><span class="stat__icon">${Utils.icon(ic)}</span><span class="stat__text"><span class="stat__value">${v}</span><span class="stat__label">${l}</span></span></div>`;
+      const h = (v) => (v === null ? '\u2014' : `${v} h`);
+      const stats = `<div class="eq-stats sd-stats ex-stats">${card('Total Breakdown Count', s.count, 'red', 'alert')}${card('Total Downtime', s.downtimeCount ? h(s.totalDowntime) : '\u2014', 'amber', 'clock')}${card('Average Downtime', h(s.avgDowntime), 'amber', 'clock')}${card('Last Breakdown Date', s.lastDate ? hFmt(s.lastDate) : '\u2014', 'navy', 'calendar')}${card('Breakdowns in last 12 months', s.last12, 'red', 'activity')}</div>
+        <p class="muted">Only valid records are counted: Cancelled, Duplicate and voided records are excluded. Downtime is calculated only for breakdowns that have both a start and an end time (${s.downtimeCount} of ${s.count}). MTBF and MTTR are not shown because operating hours and complete failure timestamps are not recorded.</p>`;
+      const rows = list.map((r) => `<tr class="${r.status === 'Voided' ? 'is-void' : ''}"><td>${esc(r.breakdownId)}</td><td>${esc(hFmt(r.breakdownDate))}<br><small>${esc(r.breakdownTime)}</small></td><td>${esc(hSlice(r.problem, 90))}</td><td>${esc(hOrDash(r.category))}</td><td>${esc(hOrDash(r.failureType))}</td><td>${esc(hOrDash(r.rootCause))}</td><td>${r.downtimeHours === null ? '\u2014' : r.downtimeHours + ' h'}</td><td>${esc(hOrDash(r.repairedBy))}</td><td>${HistUI.statusBadge(r.status)}</td><td>${this.rowBtns('breakdown', r.id, r)}</td></tr>`);
+      return this.sec('Breakdown and corrective maintenance history', stats + this.tbl(['Breakdown ID', 'Date / Time', 'Problem', 'Category', 'Failure Type', 'Root Cause', 'Downtime', 'Repaired By', 'Status', ''], rows,
+        HistUI.empty('alert', 'No breakdown records', 'The Breakdown Management module is not available yet. Breakdowns recorded here are kept in a structure ready for that module.')), `${this.btn('add-bd', 'Add Breakdown Record', 'plus', 'primary')}${this.btn('export-bd', 'Export Breakdown History', 'download')}`);
+    },
+
+    /* ---- Electrical Testing ---- */
+    testingHtml() {
+      const list = hAllOf('test').filter((r) => r.equipmentId === this.equipmentId).sort((a, b) => b.testDate.localeCompare(a.testDate) || b.testId.localeCompare(a.testId));
+      const rows = list.map((r) => `<tr class="${r.status === 'Voided' ? 'is-void' : ''}"><td>${esc(r.testId)}</td><td>${esc(hFmt(r.testDate))}<br><small>${esc(r.testTime)}</small></td><td>${esc(r.testName)}</td><td>${esc(r.testCategory)}</td><td>${esc(hOrDash(hSlice(hReadSummary(r.readings, 3), 80)))}</td><td>${HistUI.statusBadge(r.status === 'Voided' ? 'Voided' : r.result)}</td><td>${esc(hOrDash(r.performedBy))}</td><td>${esc(hOrDash(r.instrumentName))}</td><td>${esc(hFmt(r.calibrationDue))}</td><td>${this.rowBtns('test', r.id, r)}</td></tr>`);
+      return this.sec('Electrical testing history', `<p class="muted">Results are shown exactly as recorded. No acceptance values are assumed: reference values come from the OEM instructions, specifications and site procedures. The Electrical Testing module is not available yet, so tests are recorded here.</p>`
+        + this.tbl(['Test ID', 'Date / Time', 'Test', 'Category', 'Actual Readings', 'Result', 'Performed By', 'Instrument', 'Calibration Due', ''], rows, HistUI.empty('activity', 'No electrical tests recorded', 'Add an electrical test record to build the testing history of this equipment.')),
+      `${this.btn('add-test', 'Add Test Record', 'plus', 'primary')}${this.btn('export-test', 'Export Electrical Testing', 'download')}`);
+    },
+
+    /* ---- Corrective actions (the real PM Execution records) ---- */
+    actionsHtml() {
+      const list = ExecService.getCorrectiveActions().filter((a) => a.equipmentId === this.equipmentId);
+      const rows = list.map((a) => `<tr><td>${esc(a.actionId)}</td><td><a href="#/pm-execution/view/${esc(a.executionRef)}">${esc(a.executionId)}</a></td><td>${esc(a.problemTitle)}</td><td>${ExecUI.prioBadge(a.priority)}</td><td>${esc(hOrDash(a.assignedEngineer))}</td><td>${esc(hFmt(a.targetDate))}</td><td>${HistUI.statusBadge(a.status)}</td><td><button class="btn btn--ghost btn--sm" type="button" data-act="ca-view" data-id="${esc(a.id)}">Details</button></td></tr>`);
+      return this.sec('Corrective actions', `<p class="muted">These are the actual corrective action records of PM Execution. Update them in PM Execution; this view reads them live.</p>` + this.tbl(['Action ID', 'PM Execution', 'Problem', 'Priority', 'Engineer', 'Target', 'Status', ''], rows, HistUI.empty('wrench', 'No corrective actions', 'Corrective actions raised during PM execution appear here.')), this.btn('export-ca', 'Export Corrective Actions', 'download'));
+    },
+
+    /* ---- Component replacement ---- */
+    componentsHtml() {
+      const list = hAllOf('component').filter((r) => r.equipmentId === this.equipmentId).sort((a, b) => b.replacementDate.localeCompare(a.replacementDate) || b.replacementId.localeCompare(a.replacementId));
+      const rows = list.map((r) => `<tr class="${r.status === 'Voided' ? 'is-void' : ''}"><td>${esc(r.replacementId)}</td><td>${esc(hFmt(r.replacementDate))}</td><td>${esc(r.componentName)}<br><small>${esc(r.componentType)}</small></td><td>${esc(hOrDash(r.oldDetails))}</td><td>${esc(hOrDash(r.newDetails))}</td><td>${esc(r.quantity)}</td><td>${esc(hOrDash(r.reason))}</td><td>${esc(hOrDash(r.replacedBy))}</td><td>${esc(hOrDash(r.relatedExecutionId))}<br><small>${esc(r.relatedBreakdownId)}</small></td><td>${this.rowBtns('component', r.id, r)}</td></tr>`);
+      return this.sec('Component replacement history', this.tbl(['Record ID', 'Date', 'Component', 'Old', 'New', 'Qty', 'Reason', 'Replaced By', 'Related PM / Breakdown', ''], rows, HistUI.empty('wrench', 'No component replacements', 'Record parts replaced during maintenance, for example a VCB trip coil or a motor bearing.')),
+        `${this.btn('add-cmp', 'Add Replacement', 'plus', 'primary')}${this.btn('export-cmp', 'Export Component Replacement', 'download')}`);
+    },
+
+    /* ---- Documents ---- */
+    documentsHtml() {
+      const list = HistService.getDocuments(this.equipmentId).sort((a, b) => b.uploadDate.localeCompare(a.uploadDate) || b.documentId.localeCompare(a.documentId));
+      const rows = list.map((d) => `<tr><td>${esc(d.documentId)}</td><td>${esc(d.fileName)}</td><td>${esc(d.docType)}</td><td>${esc(hOrDash(d.fileType))}</td><td>${esc(hOrDash(d.recordRef ? this.recLabel(d.recordRef) : 'Equipment level'))}</td><td>${esc(hFmt(d.uploadDate))}</td><td>${esc(d.uploadedBy)}</td><td>${esc(hOrDash(d.description))}</td>
+        <td>${d.fileKey ? `<button class="btn btn--ghost btn--sm" type="button" data-act="doc-open" data-id="${esc(d.id)}">Open</button> ` : '<span class="badge badge--plain">Details only</span> '}<button class="btn btn--ghost btn--sm" type="button" data-act="doc-remove" data-id="${esc(d.id)}">Remove</button></td></tr>`);
+      return this.sec('Documents and attachments', `<p class="muted">Only document details are kept in the history. Files are stored in the browser file store (not in LocalStorage), up to ${Math.round(HIST.MAX_DOC_BYTES / 1048576)} MB each. Future cloud storage (for example Firebase Storage) will plug in at this point.</p>` + this.tbl(['Document ID', 'File', 'Type', 'Format', 'Linked record', 'Uploaded', 'Uploaded By', 'Description', ''], rows, HistUI.empty('paperclip', 'No documents', 'Add test reports, thermography reports, photos or invoices to this equipment history.')), this.btn('add-doc', 'Add Document', 'plus', 'primary'));
+    },
+    recLabel(ref) { const e = this.events().find((x) => x.id === ref); return e ? `${e.historyRecordId} \u2013 ${hSlice(e.eventTitle, 40)}` : 'Linked record'; },
+
+    /* ---- Technical changes ---- */
+    changesHtml() {
+      const list = hAllOf('change').filter((r) => r.equipmentId === this.equipmentId).sort((a, b) => b.changeDate.localeCompare(a.changeDate) || b.changeId.localeCompare(a.changeId));
+      const rows = list.map((c) => `<tr><td>${esc(c.changeId)}</td><td>${esc(hFmt(c.changeDate))}</td><td>${esc(c.category)}</td><td>${esc(hOrDash(c.previousConfig))}</td><td>${esc(hOrDash(c.newConfig))}</td><td>${esc(hOrDash(c.reason))}</td><td>${esc(hOrDash(c.approvedBy))}</td><td>${esc(hOrDash(c.executedBy))}</td><td>${c.masterUpdate && c.masterUpdate.applied ? '<span class="badge badge--success">Equipment Master updated</span>' : '<span class="badge badge--plain">Recorded only</span>'}</td><td><button class="btn btn--ghost btn--sm" type="button" data-act="rec-view" data-kind="change" data-id="${esc(c.id)}">View</button></td></tr>`);
+      return this.sec('Technical change history', `<p class="muted">A change record never edits Equipment Master by itself. Updating a master value is an optional, confirmed step that goes through the Equipment Master update function and stores the previous and new values here.</p>` + this.tbl(['Change ID', 'Date', 'Category', 'Previous', 'New', 'Reason', 'Approved By', 'Executed By', 'Equipment Master', ''], rows, HistUI.empty('sliders', 'No technical changes', 'Record motor or VFD replacements, rating changes, relay setting changes and similar modifications.')),
+        `${this.btn('add-chg', 'Record Technical Change', 'plus', 'primary')}${this.btn('export-chg', 'Export Technical Changes', 'download')}`);
+    },
+
+    /* ---- Activity log ---- */
+    logHtml() {
+      const out = [];
+      const add = (at, src, ref, msg, by) => { if (at) out.push({ at, src, ref, msg, by }); };
+      ['manual', 'test', 'breakdown', 'component', 'change'].forEach((k) => hAllOf(k).filter((r) => r.equipmentId === this.equipmentId).forEach((r) => r.activityLog.forEach((l) => add(l.at, 'Equipment History', r[HIST_KINDS[k].idField], l.message, l.by))));
+      HistService.getDocuments(this.equipmentId).forEach((d) => add(d.createdAt, 'Equipment History', d.documentId, `Document added: ${d.fileName} (${d.docType}).`, d.uploadedBy));
+      hList(this.rec.activityLog).forEach((l) => add(l.at, 'Equipment Master', l.type, l.message, l.user));
+      this.events().filter((e) => e.kind === 'pm').forEach((e) => add(e.addedAt, 'PM Execution', e.sourceRecordId, `PM completed as ${e.status}.`, e.executedBy));
+      out.sort((a, b) => b.at.localeCompare(a.at));
+      return this.sec('Activity log', out.length ? `<ol class="hs-log">${out.slice(0, 300).map((l) => `<li><strong>${esc(execFmtTime(l.at))}</strong> \u00b7 <span class="badge badge--plain">${esc(l.src)}</span> ${esc(l.msg)} <small>${esc(l.ref ? '(' + l.ref + ')' : '')} ${esc(l.by || '')}</small></li>`).join('')}</ol>` : HistUI.empty('clock', 'No activity yet', 'Changes to this equipment history are listed here.'));
+    },
+
+    onClick(el) {
+      const a = el.dataset.act; const id = this.equipmentId; const done = () => this.update();
+      if (a === 'tab') { this.tab = el.dataset.tab; this.shown = 100; this.renderTabs(); this.renderBody(); }
+      else if (a === 'more') { this.shown += 100; this.renderTimeline(); }
+      else if (a === 'tl-clear') { this.tf = { q: '', from: '', to: '', group: '', engineer: '', technician: '', status: '', dir: this.tf.dir }; this.renderBody(); }
+      else if (a === 'detail') HistForms.detail(el.dataset.id, this.equipmentId, done);
+      else if (a === 'pm-view') HistForms.pmDetail(el.dataset.id);
+      else if (a === 'ca-view') HistForms.caDetail(el.dataset.id, done);
+      else if (a === 'add-record') HistForms.manual({ equipmentId: id, onSaved: done });
+      else if (a === 'add-bd') HistForms.breakdown({ equipmentId: id, onSaved: done });
+      else if (a === 'add-test') HistForms.test({ equipmentId: id, onSaved: done });
+      else if (a === 'add-cmp') HistForms.component({ equipmentId: id, onSaved: done });
+      else if (a === 'add-chg') HistForms.change({ equipmentId: id, onSaved: done });
+      else if (a === 'add-doc') HistForms.document({ equipmentId: id, onSaved: done });
+      else if (a === 'rec-view') HistForms.recordDetail(el.dataset.kind, el.dataset.id, done);
+      else if (a === 'rec-edit') HistForms[{ manual: 'manual', test: 'test', breakdown: 'breakdown', component: 'component' }[el.dataset.kind]]({ equipmentId: id, id: el.dataset.id, onSaved: done });
+      else if (a === 'rec-void') HistForms.voidRecord(el.dataset.kind, el.dataset.id, done);
+      else if (a === 'doc-open') HistForms.openDocument(el.dataset.id);
+      else if (a === 'doc-remove') HistForms.removeDocument(el.dataset.id, done);
+      else if (a === 'export-filtered') hCsv(`history_${hSlug(id)}_filtered`, HistService.eventRows(this.filtered(), HistService.nameOf));
+      else if (a === 'export-all') hCsv(`history_${hSlug(id)}_complete`, HistService.eventRows(HistService.sorted(this.events(), 'desc'), HistService.nameOf));
+      else if (a === 'export-pm') hCsv(`pm_history_${hSlug(id)}`, HistService.pmRows(id));
+      else if (a === 'export-test') hCsv(`electrical_testing_${hSlug(id)}`, HistService.testRows(id));
+      else if (a === 'export-bd') hCsv(`breakdown_history_${hSlug(id)}`, HistService.breakdownRows(id));
+      else if (a === 'export-cmp') hCsv(`component_replacement_${hSlug(id)}`, HistService.componentRows(id));
+      else if (a === 'export-ca') hCsv(`corrective_actions_${hSlug(id)}`, HistService.actionRows(id));
+      else if (a === 'export-chg') hCsv(`technical_changes_${hSlug(id)}`, HistService.changeRows(id));
+    },
+    onInput(t) { if (t.dataset.tf === 'q') { this.tf.q = t.value; clearTimeout(this.tm); this.tm = setTimeout(() => { this.shown = 100; this.renderTimeline(); }, 180); } },
+    onChange(t) { const k = t.dataset && t.dataset.tf; if (k && k !== 'q') { this.tf[k] = t.value; this.shown = 100; this.renderTimeline(); } }
+  };
+  /* ---- 15d. Forms and detail dialogs ------------------------------------------------------------ */
+  const HistForms = {
+    fieldHtml(f, v) {
+      const id = 'hf_' + f.key; const val = v[f.key] === undefined || v[f.key] === null ? '' : v[f.key]; const req = f.req ? ' <span class="req">*</span>' : '';
+      let control;
+      if (f.type === 'select') control = `<select class="select" id="${id}"${f.disabled ? ' disabled' : ''}>${ExecUI.opts(f.options, String(val), f.blank)}</select>`;
+      else if (f.type === 'area') control = `<textarea class="textarea" id="${id}" rows="${f.rows || 3}" maxlength="3000" placeholder="${esc(f.placeholder || '')}">${esc(val)}</textarea>`;
+      else control = `<input class="input" id="${id}" type="${f.type || 'text'}" value="${esc(val)}"${f.list ? ` list="hdl_${f.list}"` : ''}${f.type === 'number' ? ' step="any" min="0"' : ''}${f.readonly ? ' readonly' : ''} maxlength="300" placeholder="${esc(f.placeholder || '')}" autocomplete="off">`;
+      return `<div class="field${f.wide ? ' field--wide' : ''}"><label class="field__label" for="${id}">${f.label}${req}</label>${control}${f.hint ? `<p class="field__hint">${f.hint}</p>` : ''}<p class="field__error" data-err="${f.key}" role="alert" hidden></p></div>`;
+    },
+    datalists() {
+      const p = HistService.people();
+      return `<datalist id="hdl_eng">${p.engineers.map((x) => `<option value="${esc(x)}">`).join('')}</datalist><datalist id="hdl_tech">${p.technicians.map((x) => `<option value="${esc(x)}">`).join('')}</datalist><datalist id="hdl_comp">${HIST.COMPONENT_EXAMPLES.map((x) => `<option value="${esc(x)}">`).join('')}</datalist><datalist id="hdl_tests"></datalist>`;
+    },
+    eqField(equipmentId) {
+      if (equipmentId) { const r = EquipmentService.findByEquipmentId(equipmentId); return { key: 'equipmentId', label: 'Equipment ID', type: 'text', readonly: true, req: true, hint: r ? esc(r.equipmentName) : '' }; }
+      return { key: 'equipmentId', label: 'Equipment ID', type: 'select', req: true, blank: 'Select equipment', options: EquipmentService.getEquipment().map((r) => [r.equipmentId, `${r.equipmentId} \u2013 ${r.equipmentName}`]) };
+    },
+    values(m, fields) { const o = {}; fields.forEach((f) => { const el = $('#hf_' + f.key, m.el); if (el) o[f.key] = el.value; }); return o; },
+    showErrors(m, errors) {
+      $$('.field__error', m.el).forEach((e) => { e.hidden = true; e.textContent = ''; });
+      let first = null; const unknown = [];
+      Object.keys(errors).forEach((k) => { const e = $(`.field__error[data-err="${k}"]`, m.el); if (e) { e.textContent = errors[k]; e.hidden = false; first = first || e; } else unknown.push(errors[k]); });
+      const g = $('#hfGlobal', m.el); if (g) { g.textContent = unknown.join(' '); g.hidden = !unknown.length; }
+      if (first) { const inp = first.parentElement.querySelector('input,select,textarea'); if (inp) inp.focus(); }
+    },
+    /* generic create / edit dialog; cfg.submit(values, confirm) returns the HistService result */
+    form(cfg) {
+      return new Promise((resolve) => {
+        const v = cfg.values || {};
+        const m = Modal.open({
+          title: cfg.title, size: 'lg', dismissible: false,
+          body: `${cfg.intro || ''}<div class="field-grid">${cfg.fields.map((f) => this.fieldHtml(f, v)).join('')}</div>${cfg.extra || ''}<p class="field__error" id="hfGlobal" role="alert" hidden></p>${this.datalists()}`,
+          actions: [{ id: 'cancel', label: 'Cancel', kind: 'ghost', value: false }, { id: 'save', label: cfg.saveLabel || 'Save', kind: 'primary', closes: false, onClick: async () => {
+            const btn = m.button ? m.button('save') : null; if (btn) btn.disabled = true;
+            try {
+              let vals = this.values(m, cfg.fields); if (cfg.collect) vals = cfg.collect(vals, m);
+              let res = await cfg.submit(vals, {});
+              if (res.needsConfirm) { const ok = await ExecDlg.confirm('Please confirm', `<p>Check before saving:</p><ul>${res.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>`, 'Save anyway'); if (!ok) return false; res = await cfg.submit(vals, { confirm: true }); }
+              if (res.needsMasterConfirm) {
+                const p = res.plan; const ok = await ExecDlg.confirm('Update Equipment Master?', `<p>This will change the Equipment Master record. Review the proposed change:</p><table class="rp-kv"><tbody><tr><th>Field</th><td>${esc(p.def.label)}</td></tr><tr><th>Current value</th><td>${esc(p.from)}</td></tr><tr><th>New value</th><td><strong>${esc(p.to)}</strong></td></tr></tbody></table><p class="muted">The previous and new values, the user and the time are saved in the technical change history and in the equipment activity log.</p>`, 'Update Equipment Master');
+                if (!ok) return false; res = await cfg.submit(vals, { confirm: true, confirmMaster: true });
+              }
+              if (res.errors) { this.showErrors(m, res.errors); return false; }
+              if (!res.ok) { this.showErrors(m, { _x: res.error || 'The record could not be saved.' }); return false; }
+              Toast.success(res.unchanged ? 'No changes to save.' : cfg.okMsg || 'Saved.'); m.close(true); return true;
+            } finally { if (btn) btn.disabled = false; }
+          } }],
+          onOpen: (ctrl) => { if (cfg.onOpen) cfg.onOpen(ctrl); const first = $('input:not([readonly]),select,textarea', ctrl.el); if (first) first.focus(); }
+        });
+        m.closed.then((r) => { resolve(r === true); });
+      }).then((saved) => { if (saved && cfg.onSaved) cfg.onSaved(); return saved; });
+    },
+
+    manual(o) {
+      o = o || {}; const ex = o.id ? HistService.getRecord('manual', o.id) : null; const v = ex || {};
+      const fields = [this.eqField(o.equipmentId || (ex && ex.equipmentId)), { key: 'recordType', label: 'Record type', type: 'select', req: true, options: HIST.MANUAL_TYPES.map((t) => t[0]), blank: 'Select type' },
+        { key: 'eventTitle', label: 'Record title', req: true, wide: true }, { key: 'eventDate', label: 'Actual event date', type: 'date', req: true, hint: 'The real date of the work. It is never replaced by today\u2019s date.' }, { key: 'eventTime', label: 'Actual event time', type: 'time' },
+        { key: 'description', label: 'Description', type: 'area', wide: true }, { key: 'workPerformed', label: 'Work performed', type: 'area', wide: true }, { key: 'readings', label: 'Actual readings', type: 'area', wide: true, hint: 'One reading per line, for example: IR R-E: 5000 M\u03a9' },
+        { key: 'observations', label: 'Observations', type: 'area', wide: true }, { key: 'result', label: 'Result' }, { key: 'executedBy', label: 'Engineer', list: 'eng' }, { key: 'technician', label: 'Technician', list: 'tech' }, { key: 'checkedBy', label: 'Verified by', list: 'eng' },
+        { key: 'referenceDocument', label: 'Reference document' }, { key: 'remarks', label: 'Remarks', type: 'area', wide: true }];
+      const eqid = o.equipmentId || (ex && ex.equipmentId) || '';
+      return this.form({ title: ex ? `Edit ${ex.historyRecordId}` : 'Add History Record', intro: '<div class="banner banner--info"><strong>Manually Entered Historical Record.</strong> It is labelled as manual everywhere and is never shown as a system-generated PM or breakdown record.</div>',
+        fields, values: Object.assign({ equipmentId: eqid }, v), okMsg: ex ? 'History record updated.' : 'History record added.', onSaved: o.onSaved,
+        collect: (vals) => { if (eqid) vals.equipmentId = eqid; return vals; }, submit: (vals, opt) => HistService.save('manual', vals, Object.assign({ id: o.id }, opt)) });
+    },
+    test(o) {
+      o = o || {}; const ex = o.id ? HistService.getRecord('test', o.id) : null; const eqid = o.equipmentId || (ex && ex.equipmentId) || '';
+      const fields = [this.eqField(eqid), { key: 'testCategory', label: 'Test category', type: 'select', req: true, blank: 'Select category', options: Object.keys(HIST.TEST_CATEGORIES) }, { key: 'testName', label: 'Test name', req: true, list: 'tests' },
+        { key: 'testDate', label: 'Test date', type: 'date', req: true }, { key: 'testTime', label: 'Test time', type: 'time' }, { key: 'performedBy', label: 'Test performed by', req: true, list: 'eng' }, { key: 'checkedBy', label: 'Checked by', list: 'eng' },
+        { key: 'agency', label: 'Testing agency' }, { key: 'instrumentName', label: 'Instrument name' }, { key: 'instrumentId', label: 'Instrument ID' }, { key: 'calibrationDue', label: 'Calibration due date', type: 'date' }, { key: 'testVoltage', label: 'Test voltage', placeholder: 'e.g. 5 kV' },
+        { key: 'standard', label: 'Reference standard / OEM instruction', wide: true }, { key: 'readingsText', label: 'Actual readings and units', type: 'area', wide: true, hint: 'One reading per line, for example: R-E: 5000 M\u03a9' },
+        { key: 'result', label: 'Result', type: 'select', req: true, options: HIST.TEST_RESULTS, blank: 'Select result' }, { key: 'reportRef', label: 'Report reference' }, { key: 'observations', label: 'Observations', type: 'area', wide: true }, { key: 'remarks', label: 'Remarks', type: 'area', wide: true }];
+      return this.form({ title: ex ? `Edit ${ex.testId}` : 'Add Electrical Test Record', intro: '<div class="banner banner--info">No acceptance values are assumed. Enter the result according to the OEM instructions, specification and site procedure.</div>',
+        fields, values: Object.assign({ equipmentId: eqid }, ex || {}), okMsg: ex ? 'Test record updated.' : 'Test record added.', onSaved: o.onSaved,
+        onOpen: (m) => { const cat = $('#hf_testCategory', m.el); const fill = () => { $('#hdl_tests', m.el).innerHTML = (HIST.TEST_CATEGORIES[cat.value] || []).map((x) => `<option value="${esc(x)}">`).join(''); }; cat.addEventListener('change', fill); fill(); },
+        collect: (vals) => { if (eqid) vals.equipmentId = eqid; return vals; }, submit: (vals, opt) => HistService.save('test', vals, Object.assign({ id: o.id }, opt)) });
+    },
+    breakdown(o) {
+      o = o || {}; const ex = o.id ? HistService.getRecord('breakdown', o.id) : null; const eqid = o.equipmentId || (ex && ex.equipmentId) || '';
+      const fields = [this.eqField(eqid), { key: 'breakdownDate', label: 'Breakdown date', type: 'date', req: true }, { key: 'breakdownTime', label: 'Breakdown time', type: 'time' }, { key: 'problem', label: 'Problem description', type: 'area', req: true, wide: true },
+        { key: 'category', label: 'Breakdown category', type: 'select', options: HIST.BD_CATEGORIES, blank: 'Select' }, { key: 'failureType', label: 'Failure type' }, { key: 'rootCause', label: 'Root cause', type: 'area', wide: true },
+        { key: 'startTime', label: 'Breakdown start', type: 'datetime-local' }, { key: 'endTime', label: 'Breakdown end', type: 'datetime-local', hint: 'Downtime is calculated only when both start and end are entered.' },
+        { key: 'productionImpact', label: 'Production impact' }, { key: 'tempAction', label: 'Temporary action', type: 'area', wide: true }, { key: 'permAction', label: 'Permanent corrective action', type: 'area', wide: true }, { key: 'spareParts', label: 'Spare parts used' },
+        { key: 'repairedBy', label: 'Repaired by', list: 'eng' }, { key: 'verifiedBy', label: 'Verified by', list: 'eng' }, { key: 'status', label: 'Breakdown status', type: 'select', req: true, options: HIST.BD_STATUSES }, { key: 'closureRemarks', label: 'Closure remarks', type: 'area', wide: true }];
+      return this.form({ title: ex ? `Edit ${ex.breakdownId}` : 'Add Breakdown Record', fields, values: Object.assign({ equipmentId: eqid, status: 'Open' }, ex || {}), okMsg: ex ? 'Breakdown record updated.' : 'Breakdown record added.', onSaved: o.onSaved,
+        collect: (vals) => { if (eqid) vals.equipmentId = eqid; return vals; }, submit: (vals, opt) => HistService.save('breakdown', vals, Object.assign({ id: o.id }, opt)) });
+    },
+    component(o) {
+      o = o || {}; const ex = o.id ? HistService.getRecord('component', o.id) : null; const eqid = o.equipmentId || (ex && ex.equipmentId) || '';
+      const exes = ExecService.getPMExecutions().filter((e) => e.equipmentId === eqid && hExecDone(e)).map((e) => [e.executionId, `${e.executionId} (${hFmt(e.completionDate)})`]);
+      const bds = hAllOf('breakdown').filter((r) => r.equipmentId === eqid && r.status !== 'Voided').map((r) => [r.breakdownId, `${r.breakdownId} (${hFmt(r.breakdownDate)})`]);
+      const fields = [this.eqField(eqid), { key: 'componentName', label: 'Component name', req: true, list: 'comp' }, { key: 'componentType', label: 'Component type' }, { key: 'oldDetails', label: 'Old component details', type: 'area', wide: true }, { key: 'newDetails', label: 'New component details', type: 'area', wide: true },
+        { key: 'manufacturer', label: 'Manufacturer' }, { key: 'model', label: 'Model' }, { key: 'serialNumber', label: 'Serial number' }, { key: 'rating', label: 'Rating' }, { key: 'quantity', label: 'Quantity', type: 'number', req: true }, { key: 'replacementDate', label: 'Replacement date', type: 'date', req: true },
+        { key: 'reason', label: 'Reason for replacement', type: 'area', wide: true }, { key: 'failureObservation', label: 'Failure observation', type: 'area', wide: true }, { key: 'replacedBy', label: 'Replaced by', req: true, list: 'eng' }, { key: 'verifiedBy', label: 'Verified by', list: 'eng' },
+        { key: 'relatedExecutionId', label: 'Related PM Execution', type: 'select', options: exes, blank: 'None', hint: 'Links the existing PM record instead of copying it.' }, { key: 'relatedBreakdownId', label: 'Related Breakdown', type: 'select', options: bds, blank: 'None' },
+        { key: 'cost', label: 'Cost (if recorded)', type: 'number' }, { key: 'warranty', label: 'Warranty information' }, { key: 'remarks', label: 'Remarks', type: 'area', wide: true }];
+      return this.form({ title: ex ? `Edit ${ex.replacementId}` : 'Add Component Replacement', fields, values: Object.assign({ equipmentId: eqid, quantity: 1 }, ex || {}), okMsg: ex ? 'Replacement record updated.' : 'Replacement record added.', onSaved: o.onSaved,
+        collect: (vals) => { if (eqid) vals.equipmentId = eqid; return vals; }, submit: (vals, opt) => HistService.save('component', vals, Object.assign({ id: o.id }, opt)) });
+    },
+    change(o) {
+      o = o || {}; const eqid = o.equipmentId || ''; const rec = EquipmentService.findByEquipmentId(eqid); if (!rec) { Toast.error('Open this from an equipment history card.'); return Promise.resolve(false); }
+      const mf = HistService.masterFields(rec);
+      const fields = [this.eqField(eqid), { key: 'changeDate', label: 'Change date', type: 'date', req: true }, { key: 'category', label: 'Change category', type: 'select', req: true, options: HIST.CHANGE_CATEGORIES, blank: 'Select category' },
+        { key: 'previousConfig', label: 'Previous configuration', type: 'area', wide: true }, { key: 'newConfig', label: 'New configuration', type: 'area', wide: true }, { key: 'reason', label: 'Reason for change', type: 'area', req: true, wide: true },
+        { key: 'approvedBy', label: 'Approved by', list: 'eng' }, { key: 'executedBy', label: 'Executed by', req: true, list: 'eng' }, { key: 'relatedRecordId', label: 'Related work order / record ID' }, { key: 'supportingDocument', label: 'Supporting document' }, { key: 'remarks', label: 'Remarks', type: 'area', wide: true }];
+      const extra = `<fieldset class="hs-master"><legend><label><input type="checkbox" id="hf_applyMaster"> Also update the Equipment Master value</label></legend>
+        <p class="muted">Optional. The Equipment Master is changed only through its own update function, after your confirmation. Approval is then mandatory.</p>
+        <div class="field-grid" id="hsMasterBox" hidden><div class="field"><label class="field__label" for="hf_mpath">Master field</label><select class="select" id="hf_mpath">${ExecUI.opts(mf.map((f) => [f.path, f.label]), '', 'Select field')}</select></div>
+        <div class="field"><label class="field__label">Current value</label><input class="input" id="hf_mcur" readonly></div><div class="field" id="hsMval"></div><p class="field__error" data-err="master" role="alert" hidden></p></div></fieldset>`;
+      return this.form({ title: 'Record Technical Change', fields, extra, values: { equipmentId: eqid }, okMsg: 'Technical change recorded.', onSaved: o.onSaved, saveLabel: 'Save change',
+        onOpen: (m) => {
+          const chk = $('#hf_applyMaster', m.el), box = $('#hsMasterBox', m.el), pathSel = $('#hf_mpath', m.el);
+          chk.addEventListener('change', () => { box.hidden = !chk.checked; });
+          pathSel.addEventListener('change', () => {
+            const d = mf.find((f) => f.path === pathSel.value); $('#hf_mcur', m.el).value = d ? (d.currentText || '\u2014') : '';
+            $('#hsMval', m.el).innerHTML = !d ? '' : `<label class="field__label" for="hf_mval">New value</label>${d.type === 'select' ? `<select class="select" id="hf_mval">${ExecUI.opts(d.options, String(d.current), '')}</select>` : `<input class="input" id="hf_mval" type="${d.type === 'number' ? 'number' : 'text'}" step="any">`}${d.units ? `<select class="select" id="hf_munit" aria-label="Unit">${ExecUI.opts(d.units, d.unit)}</select>` : ''}`;
+          });
+        },
+        collect: (vals, m) => { vals.equipmentId = eqid; if ($('#hf_applyMaster', m.el).checked) { const u = $('#hf_munit', m.el); vals.master = { path: $('#hf_mpath', m.el).value, value: ($('#hf_mval', m.el) || {}).value || '', unit: u ? u.value : '' }; } return vals; },
+        submit: (vals, opt) => { const r = HistService.saveChange(vals, opt); return r; } });
+    },
+    document(o) {
+      o = o || {}; const eqid = o.equipmentId || '';
+      const evs = HistService.eventsFor(eqid).filter((e) => e.sourceModule !== 'EQUIPMENT_MASTER').map((e) => [e.id, `${e.historyRecordId} \u2013 ${hSlice(e.eventTitle, 50)}`]);
+      const fields = [this.eqField(eqid), { key: 'docType', label: 'Document type', type: 'select', options: HIST.DOC_TYPES }, { key: 'recordRef', label: 'Link to history record', type: 'select', options: evs, blank: 'Equipment level (no specific record)', selected: o.recordRef },
+        { key: 'fileName', label: 'File name', hint: 'Filled from the chosen file if left empty.' }, { key: 'description', label: 'Description', type: 'area', wide: true }];
+      const extra = `<div class="field"><label class="field__label" for="hf_file">File (optional, up to ${Math.round(HIST.MAX_DOC_BYTES / 1048576)} MB)</label><input class="input" type="file" id="hf_file"><p class="field__error" data-err="file" role="alert" hidden></p></div>`;
+      return this.form({ title: 'Add Document', fields, extra, values: { equipmentId: eqid, docType: 'Other', recordRef: o.recordRef || '' }, okMsg: 'Document added.', onSaved: o.onSaved,
+        collect: (vals, m) => { vals.equipmentId = eqid; vals.file = ($('#hf_file', m.el).files || [])[0] || null; return vals; },
+        submit: async (vals) => { const res = await HistService.addDocument(vals, vals.file); if (res.ok && res.warning) Toast.warning(res.warning); return res; } });
+    },
+
+    /* ---- voiding, documents ---- */
+    async voidRecord(kind, id, done) {
+      const rec = HistService.getRecord(kind, id); if (!rec) return;
+      const reason = await ExecDlg.prompt({ title: `Void ${rec[HIST_KINDS[kind].idField]}?`, label: 'Reason for voiding', okLabel: 'Void record', note: 'The record is kept for audit, marked Voided, and left out of counts and analytics.' });
+      if (!reason) return;
+      const res = HistService.voidRecord(kind, id, reason); if (!res.ok) { Toast.error(res.error); return; }
+      Toast.success('Record voided.'); if (done) done();
+    },
+    async removeDocument(id, done) {
+      const d = HistService.getDocuments().find((x) => x.id === id); if (!d) return;
+      const ok = await ExecDlg.confirm('Remove document?', `<p>Remove <strong>${esc(d.fileName)}</strong> (${esc(d.documentId)}) from this equipment history?${d.fileKey ? ' The stored file is deleted as well.' : ''}</p>`, 'Remove', 'danger'); if (!ok) return;
+      const res = await HistService.removeDocument(id); if (!res.ok) { Toast.error(res.error); return; } Toast.success('Document removed.'); if (done) done();
+    },
+    async openDocument(id) {
+      const d = HistService.getDocuments().find((x) => x.id === id); if (!d || !d.fileKey) return;
+      const url = await DocStore.objectUrl(d.fileKey); if (!url) { Toast.error('The stored file could not be opened.'); return; }
+      const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.download = d.fileName; document.body.appendChild(a); a.click(); a.remove();
+    },
+
+    /* ---- details ---- */
+    detail(eventId, equipmentId, done) {
+      const e = HistService.eventsFor(equipmentId).find((x) => x.id === eventId); if (!e) { Toast.error('Record was not found.'); return; }
+      if (e.kind === 'pm') this.pmDetail(e.refId); else if (e.kind === 'ca') this.caDetail(e.refId, done);
+      else if (['manual', 'test', 'breakdown', 'component', 'change'].includes(e.kind)) this.recordDetail(e.kind, e.refId, done);
+      else Modal.open({ title: e.eventTitle, size: 'md', body: `${HistUI.kv([['Record date', hFmt(e.eventDate)], ['Record time', e.eventTime], ['History type', e.eventType], ['Equipment ID', e.equipmentId], ['Description', e.description], ['Source module', e.sourceModule], ['Source record ID', e.sourceRecordId]])}${e.sourceReference ? `<p><a href="${esc(e.sourceReference)}" data-modal-close>Open in Equipment Master</a></p>` : ''}`, actions: [{ label: 'Close', kind: 'primary', value: true }] });
+    },
+    kindRows(kind, r) {
+      const D = hFmt;
+      return {
+        manual: [['History Record ID', r.historyRecordId], ['Record type', r.recordType], ['Title', r.eventTitle], ['Event date', D(r.eventDate)], ['Event time', r.eventTime], ['Description', r.description], ['Work performed', r.workPerformed], ['Actual readings', r.readings], ['Observations', r.observations], ['Result', r.result], ['Engineer', r.executedBy], ['Technician', r.technician], ['Verified by', r.checkedBy], ['Reference document', r.referenceDocument], ['Remarks', r.remarks], ['Entered by', r.createdBy], ['Entered on', execFmtTime(r.createdAt)]],
+        test: [['Test Record ID', r.testId], ['Test', r.testName], ['Category', r.testCategory], ['Test date', D(r.testDate)], ['Test time', r.testTime], ['Performed by', r.performedBy], ['Checked by', r.checkedBy], ['Testing agency', r.agency], ['Instrument', r.instrumentName], ['Instrument ID', r.instrumentId], ['Calibration due', D(r.calibrationDue)], ['Test voltage', r.testVoltage], ['Reference standard', r.standard], ['Actual readings', r.readingsText], ['Result', r.result], ['Observations', r.observations], ['Report reference', r.reportRef], ['Remarks', r.remarks]],
+        breakdown: [['Breakdown ID', r.breakdownId], ['Date', D(r.breakdownDate)], ['Time', r.breakdownTime], ['Problem', r.problem], ['Category', r.category], ['Failure type', r.failureType], ['Root cause', r.rootCause], ['Start', r.startTime], ['End', r.endTime], ['Total downtime', r.downtimeHours === null ? '' : r.downtimeHours + ' h'], ['Production impact', r.productionImpact], ['Temporary action', r.tempAction], ['Permanent corrective action', r.permAction], ['Spare parts used', r.spareParts], ['Repaired by', r.repairedBy], ['Verified by', r.verifiedBy], ['Status', r.status], ['Closure remarks', r.closureRemarks]],
+        component: [['Replacement Record ID', r.replacementId], ['Equipment', r.equipmentId + ' \u2013 ' + HistService.nameOf(r.equipmentId)], ['Component', r.componentName], ['Type', r.componentType], ['Old details', r.oldDetails], ['New details', r.newDetails], ['Manufacturer', r.manufacturer], ['Model', r.model], ['Serial number', r.serialNumber], ['Rating', r.rating], ['Quantity', r.quantity], ['Replacement date', D(r.replacementDate)], ['Reason', r.reason], ['Failure observation', r.failureObservation], ['Replaced by', r.replacedBy], ['Verified by', r.verifiedBy], ['Related PM Execution', r.relatedExecutionId], ['Related Breakdown', r.relatedBreakdownId], ['Cost', r.cost], ['Warranty', r.warranty], ['Remarks', r.remarks]],
+        change: [['Change Record ID', r.changeId], ['Change date', D(r.changeDate)], ['Category', r.category], ['Previous configuration', r.previousConfig], ['New configuration', r.newConfig], ['Reason', r.reason], ['Approved by', r.approvedBy], ['Executed by', r.executedBy], ['Related record', r.relatedRecordId], ['Supporting document', r.supportingDocument], ['Equipment Master updated', r.masterUpdate && r.masterUpdate.applied ? `Yes \u2013 ${r.masterUpdate.label}: ${r.masterUpdate.from} \u2192 ${r.masterUpdate.to} (${execFmtTime(r.masterUpdate.appliedAt)}, ${r.masterUpdate.appliedBy})` : 'No'], ['Remarks', r.remarks]]
+      }[kind];
+    },
+    recordDetail(kind, id, done) {
+      const r = HistService.getRecord(kind, id); if (!r) { Toast.error('Record was not found.'); return; }
+      const prefix = { manual: 'man', test: 'tst', breakdown: 'bd', component: 'cmp', change: 'chg' }[kind]; const refId = `${prefix}:${r.id}`;
+      const docs = HistService.getDocuments(r.equipmentId).filter((d) => d.recordRef === refId);
+      const canEdit = kind !== 'change' && r.status !== 'Voided';
+      const body = `${r.isManualEntry ? '<div class="banner banner--info"><strong>Manually Entered Historical Record</strong></div>' : ''}${r.status === 'Voided' ? `<div class="banner banner--warning"><strong>Voided:</strong> ${esc(r.voidReason)}</div>` : ''}${HistUI.kv(this.kindRows(kind, r))}
+        <h3 class="panel-title">Documents</h3>${docs.length ? `<ul>${docs.map((d) => `<li>${esc(d.documentId)} \u2013 ${esc(d.fileName)} (${esc(d.docType)})</li>`).join('')}</ul>` : '<p class="muted">No documents linked to this record.</p>'}
+        <h3 class="panel-title">Record activity</h3><ol class="hs-log">${r.activityLog.map((l) => `<li><strong>${esc(execFmtTime(l.at))}</strong> ${esc(l.message)} <small>${esc(l.by)}</small></li>`).join('')}</ol>`;
+      const actions = [{ id: 'close', label: 'Close', kind: 'ghost', value: true }, { id: 'doc', label: 'Add document', kind: 'ghost', value: 'doc' }];
+      if (canEdit) actions.push({ id: 'edit', label: 'Edit', kind: 'primary', value: 'edit' }, { id: 'void', label: 'Void', kind: 'danger', value: 'void' });
+      const m = Modal.open({ title: `${HIST_KINDS[kind].label} ${r[HIST_KINDS[kind].idField]}`, size: 'lg', body, actions });
+      m.closed.then((v) => { if (v === 'edit') this[kind]({ equipmentId: r.equipmentId, id: r.id, onSaved: done }); else if (v === 'void') this.voidRecord(kind, r.id, done); else if (v === 'doc') this.document({ equipmentId: r.equipmentId, recordRef: refId, onSaved: done }); });
+    },
+    caDetail(id, done) {
+      const a = ExecService.getCorrectiveActionById(id); if (!a) { Toast.error('Corrective action was not found.'); return; }
+      const m = Modal.open({ title: `Corrective action ${a.actionId}`, size: 'lg', body: `${HistUI.kv([['Action ID', a.actionId], ['PM Execution', a.executionId], ['Equipment', a.equipmentId + ' \u2013 ' + a.equipmentName], ['Activity', a.activityName], ['Problem', a.problemTitle], ['Description', a.problemDescription], ['Root cause', a.rootCause], ['Recommended action', a.recommendedAction], ['Priority', a.priority], ['Assigned engineer', a.assignedEngineer], ['Assigned technician', a.assignedTechnician], ['Target date', hFmt(a.targetDate)], ['Status', a.status], ['Remarks', a.remarks], ['Raised', execFmtTime(a.createdAt)], ['Completed', a.completedAt ? execFmtTime(a.completedAt) : '']])}<p class="muted">This is the original PM Execution record, read live. Updates are made in PM Execution.</p>`,
+        actions: [{ id: 'close', label: 'Close', kind: 'ghost', value: true }, { id: 'open', label: 'Open in PM Execution', kind: 'ghost', value: 'open' }, { id: 'upd', label: 'Update action', kind: 'primary', value: 'upd' }] });
+      m.closed.then(async (v) => { if (v === 'open') Router.go('pm-execution/actions'); else if (v === 'upd') { const saved = await ExecActionUI.dialog({ id: a.id }); if (saved && done) done(); } });
+    },
+    pmDetail(exId) {
+      const x = ExecService.getPMExecutionById(exId); if (!x) { Toast.error('PM execution was not found.'); return; }
+      const c = ExecEngine.counts(x); const s = x.equipmentSnapshot || {}; const t = x.templateSnapshot || {}; const so = x.signoff || {}; const acts = ExecService.actionsOf(x);
+      const tb = (heads, rows) => rows.length ? `<div class="table-wrap"><table class="table table--eq rp-t"><thead><tr>${heads.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : '<p class="muted">None recorded.</p>';
+      const reads = [].concat(...x.activities.map((a) => a.actualReadings.map((r) => ({ a, r }))));
+      const body = `<p class="muted">Shown live from the original PM Execution record ${esc(x.executionId)}. Nothing here is a copy.</p>
+        <h3 class="panel-title">1. Equipment</h3>${HistUI.kv([['Equipment ID', x.equipmentId], ['Name', s.equipmentName], ['Category', s.category], ['Location', s.location], ['Criticality', s.criticality], ['Status when started', s.status]])}
+        <h3 class="panel-title">2. PM schedule</h3>${HistUI.kv([['PM Execution ID', x.executionId], ['PM Schedule ID', x.scheduleId], ['PM Occurrence ID', x.occurrenceId], ['Scheduled date', hFmt(x.scheduledDate)], ['Original due date', hFmt(x.originalDueDate)], ['Revised due date', x.revisedDueDate ? hFmt(x.revisedDueDate) : ''], ['Execution start', x.executionStartAt ? execFmtTime(x.executionStartAt) : ''], ['Completion date', hFmt(x.completionDate)], ['Status', x.status]])}
+        <h3 class="panel-title">3. Template version</h3>${HistUI.kv([['Template', t.templateName || x.templateId], ['Template ID', x.templateId], ['Executed template version', 'V' + x.templateVersion]])}
+        <h3 class="panel-title">4. Safety checklist</h3>${tb(['Item', 'Response', 'Remarks'], x.safetyChecklist.map((i) => `<tr><td>${esc(i.label)}</td><td>${esc(hOrDash(i.response))}</td><td>${esc(hOrDash(i.remarks))}</td></tr>`))}
+        <h3 class="panel-title">5. Activity-wise inspection results (${c.ok} OK \u00b7 ${c.notOk} Not OK \u00b7 ${c.na} N/A)</h3>${tb(['#', 'Activity', 'Result', 'Observation'], x.activities.map((a, i) => `<tr><td>${i + 1}</td><td>${esc(a.activityName)}</td><td>${ExecUI.resultBadge(a.result)}</td><td>${esc(hOrDash(a.observation || a.abnormalFinding || a.naReason))}</td></tr>`))}
+        <h3 class="panel-title">6. Actual electrical readings (${c.readings})</h3>${tb(['Activity', 'Parameter', 'Phase', 'Actual', 'Unit', 'Limits', 'State'], reads.map(({ a, r }) => `<tr><td>${esc(a.activityName)}</td><td>${esc(r.parameterName)}</td><td>${esc(hOrDash(r.phase))}</td><td>${esc(hOrDash(r.actualValue))}</td><td>${esc(hOrDash(r.unit))}</td><td>${esc([r.minimumLimit, r.maximumLimit].some((v) => v !== '' && v !== null && v !== undefined) ? `${r.minimumLimit === '' ? '\u2014' : r.minimumLimit} to ${r.maximumLimit === '' ? '\u2014' : r.maximumLimit}` : hOrDash(r.referenceValue))}</td><td>${esc(ExecEngine.readingState(r).state)}</td></tr>`))}
+        <h3 class="panel-title">7. Observations</h3>${tb(['Type', 'Observation', 'Severity'], x.observations.map((o) => `<tr><td>${esc(o.type)}</td><td>${esc(o.observation)}${o.abnormalFinding ? '<br><small>' + esc(o.abnormalFinding) + '</small>' : ''}</td><td>${esc(hOrDash(o.severity))}</td></tr>`))}
+        <h3 class="panel-title">8. Failed activities</h3>${tb(['Activity', 'Finding'], x.activities.filter((a) => a.result === 'Not OK').map((a) => `<tr><td>${esc(a.activityName)}</td><td>${esc(hOrDash(a.abnormalFinding || a.observation))}</td></tr>`))}
+        <h3 class="panel-title">9. Corrective actions</h3>${tb(['Action', 'Problem', 'Priority', 'Status'], acts.map((a) => `<tr><td>${esc(a.actionId)}</td><td>${esc(a.problemTitle)}</td><td>${esc(a.priority)}</td><td>${esc(a.status)}</td></tr>`))}
+        <h3 class="panel-title">10. Completion remarks</h3><p>${esc(hOrDash(x.completionRemarks))}</p>
+        <h3 class="panel-title">11. Sign-off</h3>${HistUI.kv([['Executed by', so.executedBy || x.executedBy], ['Technician', x.technician], ['Checked by', x.checkedBy || so.checkedBy], ['Approved by', x.approvedBy || so.approvedBy], ['Completion date', hFmt(so.completionDate || x.completionDate)]])}`;
+      const m = Modal.open({ title: `${x.executionId} \u00b7 ${x.equipmentId}`, size: 'lg', body, actions: [{ id: 'close', label: 'Close', kind: 'ghost', value: true }, { id: 'open', label: 'Open PM Execution record', kind: 'primary', value: 'open' }] });
+      m.closed.then((v) => { if (v === 'open') Router.go('pm-execution/view/' + x.id); });
+    }
+  };
+  /* ---- 15e. Print / PDF report, module wiring and public API ------------------------------------ */
+  const HistReport = {
+    o: { from: '', to: '', groups: null, orient: 'portrait', order: 'asc' }, rec: null,
+    mount(args) {
+      const id = decodeURIComponent(args.id || ''); const rec = EquipmentService.findByEquipmentId(id); this.rec = rec; HistService.invalidate();
+      if (!rec) { HistHost.el.innerHTML = `${HistUI.head('Report')}${HistUI.empty('cpu', 'Equipment not found', 'This Equipment ID is not registered in Equipment Master.')}`; return; }
+      if (!this.o.groups) this.o.groups = HIST.GROUPS.map((g) => g[0]);
+      HistHost.el.innerHTML = `<div class="exec-noprint">${HistUI.head(rec.equipmentId, 'Equipment History Card report', 'Choose the period and record types, then print or save as PDF from the browser print dialog.')}
+        <section class="card ex-pad"><div class="eq-filters__grid">
+          <div class="field"><label class="field__label" for="hrFrom">Date from</label><input class="input" type="date" id="hrFrom" value="${esc(this.o.from)}"></div>
+          <div class="field"><label class="field__label" for="hrTo">Date to</label><input class="input" type="date" id="hrTo" value="${esc(this.o.to)}"></div>
+          <div class="field"><label class="field__label" for="hrOrient">Page layout</label><select class="select" id="hrOrient"><option value="portrait"${this.o.orient === 'portrait' ? ' selected' : ''}>A4 portrait</option><option value="landscape"${this.o.orient === 'landscape' ? ' selected' : ''}>A4 landscape (wide tables)</option></select></div>
+          <div class="field"><label class="field__label" for="hrOrder">History order</label><select class="select" id="hrOrder"><option value="asc"${this.o.order === 'asc' ? ' selected' : ''}>Oldest first (chronological)</option><option value="desc"${this.o.order === 'desc' ? ' selected' : ''}>Newest first</option></select></div></div>
+          <fieldset class="hs-groups"><legend>Record types to include</legend>${HIST.GROUPS.map(([g, l]) => `<label class="hs-check"><input type="checkbox" data-grp="${g}" ${this.o.groups.includes(g) ? 'checked' : ''}> ${esc(l)}</label>`).join('')}</fieldset>
+          <p class="ex-actions"><button class="btn btn--primary" type="button" data-act="print">${Utils.icon('file-text', 'icon--sm')} Print / Save as PDF</button><a class="btn btn--ghost" href="${esc(hCardLink(rec.equipmentId))}">${Utils.icon('arrow-left', 'icon--sm')} Back to history card</a></p></section></div>
+        <article class="exec-report hs-report" id="hrReport"></article>`;
+      this.draw();
+    },
+    destroy() { const s = document.getElementById('histPageStyle'); if (s) s.remove(); },
+    page() { let s = document.getElementById('histPageStyle'); if (!s) { s = document.createElement('style'); s.id = 'histPageStyle'; document.head.appendChild(s); } s.textContent = `@page{size:A4 ${this.o.orient};margin:12mm}`; },
+    inRange(d) { return d && (!this.o.from || d >= this.o.from) && (!this.o.to || d <= this.o.to); },
+    t(heads, rows) { return rows.length ? `<div class="hs-scroll"><table class="rp-t"><thead><tr>${heads.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : '<p class="muted">No records in the selected period.</p>'; },
+    draw() {
+      const r = this.rec; const o = this.o; const id = r.equipmentId; const G = (g) => o.groups.includes(g); const sp = r.technicalSpecifications || {}, m = r.manufacturerDetails || {}, i = r.installationDetails || {};
+      const kv = (rows) => `<table class="rp-kv"><tbody>${rows.filter(([, v]) => v !== '' && v !== undefined && v !== null).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>`;
+      const specs = CategoryService.template(r.category).fields.map((k) => FIELDS[k] ? [FIELDS[k].label, specDisplay(sp, k)] : null).filter((x) => x && x[1] && x[1] !== '\u2014');
+      const evs = HistService.sorted(HistService.eventsFor(id).filter((e) => this.inRange(e.eventDate) && o.groups.includes(e.group)), o.order);
+      const pm = HistService.pmExecutions(id).filter((x) => this.inRange(x.completionDate));
+      const tests = hAllOf('test').filter((x) => x.equipmentId === id && x.status !== 'Voided' && this.inRange(x.testDate));
+      const bds = hAllOf('breakdown').filter((x) => x.equipmentId === id && x.status !== 'Voided' && this.inRange(x.breakdownDate));
+      const cas = ExecService.getCorrectiveActions().filter((a) => a.equipmentId === id && this.inRange(hLocalDate(a.createdAt)));
+      const cmps = hAllOf('component').filter((x) => x.equipmentId === id && x.status !== 'Voided' && this.inRange(x.replacementDate));
+      const chs = hAllOf('change').filter((x) => x.equipmentId === id && this.inRange(x.changeDate));
+      const bs = HistService.breakdownStats(id); const sec = (n, t, html) => `<section class="rp-sec"><h2>${n}. ${t}</h2>${html}</section>`;
+      const period = o.from || o.to ? `${o.from ? Dt.format(o.from) : 'Beginning'} to ${o.to ? Dt.format(o.to) : 'Today'}` : 'Complete history';
+      const sections = [
+        sec(1, 'Equipment Master information', kv([['Equipment ID', r.equipmentId], ['Equipment name', r.equipmentName], ['Category', r.category], ['Subcategory', r.subcategory], ['Department', r.department], ['Area', r.area], ['Location', r.location], ['Manufacturer', m.manufacturer], ['Model', m.modelNumber], ['Serial number', m.serialNumber], ['Criticality', r.criticality], ['Status', r.status]])),
+        sec(2, 'Equipment technical specifications', specs.length ? kv(specs) : '<p class="muted">No technical specifications recorded.</p>'),
+        sec(3, 'Installation and commissioning information', kv([['Installation date', i.installationDate ? Dt.format(i.installationDate) : 'None recorded'], ['Commissioning date', i.commissioningDate ? Dt.format(i.commissioningDate) : 'None recorded'], ['Installed by', i.installedBy], ['Warranty', i.warrantyPeriod || i.warrantyExpiry]])),
+        sec(4, 'Complete chronological maintenance history', this.t(['Date', 'Time', 'Type', 'Record', 'Result / status', 'Executed by', 'Source'], evs.map((e) => `<tr><td>${esc(hFmt(e.eventDate))}</td><td>${esc(e.eventTime || '\u2014')}</td><td>${esc(e.eventType)}</td><td>${esc(e.historyRecordId)} \u2013 ${esc(hSlice(e.eventTitle, 90))}${e.isManualEntry ? ' <em>(Manually Entered Historical Record)</em>' : ''}${e.valid ? '' : ' <em>(voided / invalid)</em>'}</td><td>${esc(hOrDash(e.result || e.status))}</td><td>${esc(hOrDash(e.executedBy))}</td><td>${esc(e.sourceModule)}</td></tr>`))),
+        G('pm') ? sec(5, 'PM history summary', this.t(['PM Execution', 'Template', 'Completed', 'Status', 'OK / Not OK / N/A', 'Readings', 'Corrective actions', 'Executed by'], pm.map((x) => { const c = ExecEngine.counts(x); return `<tr><td>${esc(x.executionId)}</td><td>${esc(x.templateId)} V${esc(x.templateVersion)}</td><td>${esc(hFmt(x.completionDate))}</td><td>${esc(x.status)}</td><td>${c.ok} / ${c.notOk} / ${c.na}</td><td>${c.readings}</td><td>${esc(ExecService.actionsOf(x).map((a) => a.actionId).join(', ') || '\u2014')}</td><td>${esc(hOrDash((x.signoff || {}).executedBy || x.executedBy))}</td></tr>`; }))) : '',
+        G('testing') ? sec(6, 'Electrical testing history', this.t(['Test ID', 'Date', 'Test', 'Actual readings', 'Result', 'Performed by', 'Instrument'], tests.map((x) => `<tr><td>${esc(x.testId)}</td><td>${esc(hFmt(x.testDate))}</td><td>${esc(x.testName)} (${esc(x.testCategory)})</td><td>${esc(hOrDash(hReadSummary(x.readings, 6)))}</td><td>${esc(x.result)}</td><td>${esc(hOrDash(x.performedBy))}</td><td>${esc(hOrDash(x.instrumentName))}</td></tr>`))) : '',
+        G('breakdown') ? sec(7, 'Breakdown and downtime history', `<p>Valid breakdowns: <strong>${bs.count}</strong> \u00b7 Total downtime: <strong>${bs.downtimeCount ? bs.totalDowntime + ' h' : 'not calculable'}</strong> \u00b7 Average downtime: <strong>${bs.avgDowntime === null ? 'not calculable' : bs.avgDowntime + ' h'}</strong> (from ${bs.downtimeCount} breakdown(s) with start and end time)</p>` + this.t(['Breakdown ID', 'Date', 'Problem', 'Root cause', 'Downtime', 'Status'], bds.map((x) => `<tr><td>${esc(x.breakdownId)}</td><td>${esc(hFmt(x.breakdownDate))}</td><td>${esc(hSlice(x.problem, 100))}</td><td>${esc(hOrDash(x.rootCause))}</td><td>${x.downtimeHours === null ? '\u2014' : x.downtimeHours + ' h'}</td><td>${esc(x.status)}</td></tr>`))) : '',
+        G('corrective') ? sec(8, 'Corrective actions', this.t(['Action', 'PM Execution', 'Problem', 'Priority', 'Target', 'Status'], cas.map((a) => `<tr><td>${esc(a.actionId)}</td><td>${esc(a.executionId)}</td><td>${esc(a.problemTitle)}</td><td>${esc(a.priority)}</td><td>${esc(hFmt(a.targetDate))}</td><td>${esc(a.status)}</td></tr>`))) : '',
+        G('component') ? sec(9, 'Component replacement history', this.t(['Record', 'Date', 'Component', 'Qty', 'Reason', 'Replaced by', 'Related'], cmps.map((x) => `<tr><td>${esc(x.replacementId)}</td><td>${esc(hFmt(x.replacementDate))}</td><td>${esc(x.componentName)}</td><td>${esc(x.quantity)}</td><td>${esc(hOrDash(x.reason))}</td><td>${esc(hOrDash(x.replacedBy))}</td><td>${esc(hOrDash([x.relatedExecutionId, x.relatedBreakdownId].filter(Boolean).join(', ')))}</td></tr>`))) : '',
+        G('change') ? sec(10, 'Technical changes', this.t(['Change', 'Date', 'Category', 'Previous', 'New', 'Approved by', 'Master updated'], chs.map((x) => `<tr><td>${esc(x.changeId)}</td><td>${esc(hFmt(x.changeDate))}</td><td>${esc(x.category)}</td><td>${esc(hOrDash(x.previousConfig))}</td><td>${esc(hOrDash(x.newConfig))}</td><td>${esc(hOrDash(x.approvedBy))}</td><td>${x.masterUpdate && x.masterUpdate.applied ? 'Yes' : 'No'}</td></tr>`))) : '',
+        sec(11, 'Current maintenance status', kv([['Equipment status', r.status], ['Last PM date', HistService.lastOf(id, 'Preventive Maintenance') ? Dt.format(HistService.lastOf(id, 'Preventive Maintenance')) : 'None recorded'], ['Next scheduled PM', HistService.nextPm(id) ? Dt.format(HistService.nextPm(id)) : 'None scheduled'], ['Last breakdown', HistService.lastOf(id, 'Breakdown') ? Dt.format(HistService.lastOf(id, 'Breakdown')) : 'None recorded'], ['Open corrective actions', String(HistService.openActions(id))], ['PM executions in progress', String(ExecService.getPMExecutions().filter((e) => e.equipmentId === id && EXEC.ACTIVE.includes(e.status)).length)]]))
+      ].filter(Boolean);
+      $('#hrReport').innerHTML = `<header class="rp-head"><div><p class="rp-brand">ELECTRICAL MAINTENANCE PRO</p><h1>EQUIPMENT HISTORY CARD</h1><p>${esc(r.equipmentId)} \u00b7 ${esc(r.equipmentName)}</p></div><div class="rp-meta"><p>Period: ${esc(period)}</p><p>Printed: ${esc(new Date().toLocaleString())}</p><p>Printed by: ${esc(HIST.USER)}</p></div></header>${sections.join('')}`;
+      this.page();
+    },
+    onClick(el) { if (el.dataset.act === 'print') { this.page(); window.print(); } },
+    onInput() {},
+    onChange(t) {
+      if (t.id === 'hrFrom') this.o.from = t.value; else if (t.id === 'hrTo') this.o.to = t.value; else if (t.id === 'hrOrient') this.o.orient = t.value; else if (t.id === 'hrOrder') this.o.order = t.value;
+      else if (t.dataset.grp) { this.o.groups = $$('[data-grp]', HistHost.el).filter((c) => c.checked).map((c) => c.dataset.grp); }
+      this.draw();
+    }
+  };
+
+  const HistModule = {
+    init() {
+      const section = document.createElement('section');
+      section.className = 'view'; section.id = 'view-history'; section.dataset.view = 'history'; section.hidden = true; section.setAttribute('aria-labelledby', 'title-history');
+      $('#views').appendChild(section); HistHost.el = section;
+      section.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-act]');
+        if (el && section.contains(el) && !el.closest('.modal')) { if (HistHost.current && HistHost.current.onClick) HistHost.current.onClick(el, e); return; }
+        const row = e.target.closest('tr.ex-row[data-id]');
+        if (row && HistHost.current === HistList && !e.target.closest('a,button,input,select')) Router.go('history/card/' + encodeURIComponent(row.dataset.id));
+      });
+      section.addEventListener('input', (e) => { if (HistHost.current && HistHost.current.onInput) HistHost.current.onInput(e.target); });
+      section.addEventListener('change', (e) => { if (HistHost.current && HistHost.current.onChange) HistHost.current.onChange(e.target); });
+      section.addEventListener('submit', (e) => e.preventDefault());
+      document.addEventListener('emp:routechange', (e) => { if (e.detail.id === 'history') this.route(e.detail.parts || ['history']); else this.unmount(); });
+      const refresh = () => {
+        HistService.invalidate();
+        if (!HistHost.current || section.hidden) return;
+        if (HistHost.current === HistList) HistList.update(); else if (HistHost.current === HistCard) HistCard.update();
+      };
+      ['emp:histchange', 'emp:execchange', 'emp:schedchange', 'emp:equipmentchange'].forEach((t) => document.addEventListener(t, refresh));
+      window.addEventListener('storage', (e) => { if ([HIST.KEY, HIST.MANUAL_KEY, HIST.CHANGES_KEY, HIST.META_KEY].includes(e.key)) { HistService.reloadAll(); refresh(); } });
+    },
+    route(parts) {
+      const sub = parts[1] || '';
+      if (sub === 'card' && parts[2]) this.mount(HistCard, { id: parts[2], tab: parts[3] });
+      else if (sub === 'report' && parts[2]) this.mount(HistReport, { id: parts[2] });
+      else this.mount(HistList, {});
+    },
+    mount(ctrl, args) { if (HistHost.current && HistHost.current.destroy) HistHost.current.destroy(); HistHost.current = ctrl; ctrl.mount(args); },
+    unmount() { if (HistHost.current && HistHost.current.destroy) HistHost.current.destroy(); HistHost.current = null; }
+  };
+
+  const HistAPI = Object.freeze({
+    getHistory: (equipmentId) => HistService.sorted(HistService.eventsFor(equipmentId), 'desc'), getRecords: (kind) => hAllOf(kind), stats: () => HistService.stats(),
+    addManualRecord: (d, o) => HistService.save('manual', d, o), addTestRecord: (d, o) => HistService.save('test', d, o), addBreakdownRecord: (d, o) => HistService.save('breakdown', d, o), addComponentReplacement: (d, o) => HistService.save('component', d, o),
+    recordTechnicalChange: (d, o) => HistService.saveChange(d, o), updateRecord: (kind, id, d, o) => HistService.save(kind, d, Object.assign({ id }, o)), voidRecord: (kind, id, r) => HistService.voidRecord(kind, id, r),
+    breakdownStats: (id) => HistService.breakdownStats(id), getDocuments: (id) => HistService.getDocuments(id), addDocument: (d, f) => HistService.addDocument(d, f), removeDocument: (id) => HistService.removeDocument(id),
+    exportCsv: { history: (id) => Csv.stringify(HistService.eventRows(HistService.sorted(HistService.eventsFor(id), 'desc'), HistService.nameOf)), pm: (id) => Csv.stringify(HistService.pmRows(id)), testing: (id) => Csv.stringify(HistService.testRows(id)),
+      breakdown: (id) => Csv.stringify(HistService.breakdownRows(id)), components: (id) => Csv.stringify(HistService.componentRows(id)), actions: (id) => Csv.stringify(HistService.actionRows(id)), changes: (id) => Csv.stringify(HistService.changeRows(id)) }
+  });
+
 
   /* ======================================================================
      10. APP BOOTSTRAP
@@ -11869,6 +13119,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
       PMModule.init();
       SchedModule.init();
       ExecModule.init();
+      HistModule.init();
       Router.init();
       this.footer();
 
@@ -11879,7 +13130,7 @@ tr.is-flash { animation: flash 2.4s var(--ease); }
       });
 
       // Public namespace for upcoming phases (Equipment Master, PM engine, etc.)
-      window.EMP = Object.freeze({ APP, Utils, Store, DataService, Registry, Router, Theme, Sidebar, PMScheduler: SchedAPI, PMExecution: ExecAPI });
+      window.EMP = Object.freeze({ APP, Utils, Store, DataService, Registry, Router, Theme, Sidebar, PMScheduler: SchedAPI, PMExecution: ExecAPI, EquipmentHistory: HistAPI });
     },
     footer() {
       const year = new Date().getFullYear();
