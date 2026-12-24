@@ -12026,14 +12026,16 @@ tr.is-void{opacity:.55;text-decoration:line-through}
 
   const HistService = {
     cache: null,
-    invalidate() { this.cache = null; },
-    reloadAll() { [HistManualStore, HistRecStore, HistChangeStore, HistMetaStore].forEach((s) => s.invalidate()); this.cache = null; },
+    invalidate() { this.cache = null; this.nextMap = null; this.openMap = null; },
+    reloadAll() { [HistManualStore, HistRecStore, HistChangeStore, HistMetaStore].forEach((s) => s.invalidate()); this.cache = null; this.nextMap = null; this.openMap = null; },
 
     /* every event of every equipment, built live from the source records (nothing is copied) */
     build() {
       if (this.cache) return this.cache;
       const map = new Map();
-      const push = (ev) => { if (!ev.equipmentId || !ev.eventDate) return; if (!map.has(ev.equipmentId)) map.set(ev.equipmentId, []); map.get(ev.equipmentId).push(ev); };
+      const seen = new Set();
+      /* deterministic source key: equipmentId + sourceModule + sourceRecordId (+ event type for the several lifecycle lines of one master record) */
+      const push = (ev) => { if (!ev.equipmentId || !ev.eventDate) return; const key = [ev.equipmentId, ev.sourceModule, ev.sourceRecordId || ev.id, ev.eventType].join('|'); if (seen.has(key)) return; seen.add(key); if (!map.has(ev.equipmentId)) map.set(ev.equipmentId, []); map.get(ev.equipmentId).push(ev); };
       const docs = HistMetaStore.load();
       /* 1. Equipment Master lifecycle */
       EquipmentService.getEquipment({ includeArchived: true }).forEach((rec) => {
@@ -12129,11 +12131,18 @@ tr.is-void{opacity:.55;text-decoration:line-through}
     },
     lastOf(equipmentId, type) { const d = this.eventsFor(equipmentId).filter((e) => e.valid && e.eventType === type && e.eventDate <= SchedDate.today()).map((e) => e.eventDate).sort(); return d.length ? d[d.length - 1] : ''; },
     nextPm(equipmentId) {
-      let best = '';
-      SchedService.getPMSchedules().filter((s) => s.equipmentId === equipmentId && s.status === 'Active').forEach((s) => SchedService.openOccurrences(s).forEach((o) => { const d = SchedEngine.effectiveDate(o); if (d && (!best || d < best)) best = d; }));
-      return best;
+      if (!this.nextMap) {
+        const m = new Map();
+        SchedService.getPMSchedules().filter((s) => s.status === 'Active').forEach((s) => SchedService.openOccurrences(s).forEach((o) => { const d = SchedEngine.effectiveDate(o); if (d && (!m.has(s.equipmentId) || d < m.get(s.equipmentId))) m.set(s.equipmentId, d); }));
+        this.nextMap = m;
+      }
+      return this.nextMap.get(equipmentId) || '';
     },
-    openActions(equipmentId) { return ExecService.getCorrectiveActions().filter((a) => (!equipmentId || a.equipmentId === equipmentId) && !EXEC.CA_DONE.includes(a.status)).length; },
+    openActions(equipmentId) {
+      if (!this.openMap) { const m = new Map(); ExecService.getCorrectiveActions().filter((a) => !EXEC.CA_DONE.includes(a.status)).forEach((a) => m.set(a.equipmentId, (m.get(a.equipmentId) || 0) + 1)); this.openMap = m; }
+      if (!equipmentId) { let n = 0; this.openMap.forEach((v) => { n += v; }); return n; }
+      return this.openMap.get(equipmentId) || 0;
+    },
 
     /* ---- filtering (timeline and list) ---- */
     filterEvents(list, f) {
@@ -12167,7 +12176,8 @@ tr.is-void{opacity:.55;text-decoration:line-through}
     rows(f) {
       f = f || {}; const q = hStr(f.q).toLowerCase(); const evFilter = !!(f.from || f.to || f.group || f.engineer || f.technician);
       const out = [];
-      EquipmentService.getEquipment().forEach((rec) => {
+      EquipmentService.getEquipment({ includeArchived: f.archived === 'include' || f.archived === 'only' }).forEach((rec) => {
+        if (f.archived === 'only' && !rec.archived) return;
         if (f.category && rec.category !== f.category) return;
         if (f.department && rec.department !== f.department) return;
         if (f.location && rec.location !== f.location) return;
@@ -12276,7 +12286,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
       const existing = opts.id ? this.getRecord(kind, opts.id) : null;
       if (opts.id && !existing) return { ok: false, error: `${cfg.label} was not found.` };
       if (existing) d.equipmentId = existing.equipmentId;
-      if (existing && existing.status === 'Voided') return { ok: false, error: 'A voided record cannot be edited.' };
+      if (existing && existing.status === 'Voided') return { ok: false, error: 'An archived record cannot be edited.' };
       const v = this.validate(kind, d, opts);
       if (Object.keys(v.errors).length) return { ok: false, errors: v.errors };
       if (v.warnings.length && !opts.confirm) return { ok: false, needsConfirm: true, warnings: v.warnings };
@@ -12310,8 +12320,8 @@ tr.is-void{opacity:.55;text-decoration:line-through}
     /* records are never deleted: a void keeps the record, the reason and the audit trail, and drops it from counts */
     voidRecord(kind, id, reason) {
       const rec = this.getRecord(kind, id); if (!rec) return { ok: false, error: 'Record was not found.' };
-      if (!hStr(reason)) return { ok: false, error: 'A reason is required to void a record.' };
-      if (rec.status === 'Voided') return { ok: false, error: 'This record is already voided.' };
+      if (!hStr(reason)) return { ok: false, error: 'A reason is required to archive a record.' };
+      if (rec.status === 'Voided') return { ok: false, error: 'This record is already archived.' };
       const next = Object.assign({}, rec, { statusBeforeVoid: rec.status, status: 'Voided', voidReason: hStr(reason), updatedAt: hNow(), activityLog: [hLog('voided', `Voided: ${hStr(reason)}`)].concat(rec.activityLog || []).slice(0, 100) });
       return this.commit(kind, next, false);
     },
@@ -12451,7 +12461,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
     typeBadge(e) { return `<span class="badge badge--${this.typeTone[e.group] || 'plain'}">${esc(e.eventType)}</span>`; },
     statusBadge(s) {
       const tone = { Completed: 'success', 'Completed With Findings': 'warning', Pass: 'success', Fail: 'danger', Conditional: 'warning', Open: 'danger', Assigned: 'warning', 'In Progress': 'info', Deferred: 'plain', Closed: 'success', Cancelled: 'plain', Duplicate: 'plain', Voided: 'plain', Active: 'info', Recorded: 'plain', 'Applied to Equipment Master': 'success', 'Not Applicable': 'plain' }[s] || 'plain';
-      return s ? `<span class="badge badge--${tone}">${esc(s)}</span>` : '\u2014';
+      return s ? `<span class="badge badge--${tone}">${esc(s === 'Voided' ? 'Archived' : s)}</span>` : '\u2014';
     },
     head(crumb, title, sub) {
       return `<header class="page-head"><div><nav class="crumbs" aria-label="Breadcrumb"><a href="#/dashboard">Home</a>${Utils.icon('chevron-right', 'icon--sm')}${crumb ? `<a href="#/history">Equipment History</a>${Utils.icon('chevron-right', 'icon--sm')}<span aria-current="page">${esc(crumb)}</span>` : '<span aria-current="page">Equipment History</span>'}</nav>
@@ -12500,7 +12510,8 @@ tr.is-void{opacity:.55;text-decoration:line-through}
         fld('Location', 'hf_location', sel('hf_location', 'location', uniq('location'), 'All locations')), fld('Record date from', 'hf_from', `<input class="input" type="date" id="hf_from" data-key="from" value="${esc(f.from)}">`),
         fld('Record date to', 'hf_to', `<input class="input" type="date" id="hf_to" data-key="to" value="${esc(f.to)}">`), fld('History type', 'hf_group', sel('hf_group', 'group', HIST.GROUPS, 'All history types')),
         fld('Engineer', 'hf_engineer', sel('hf_engineer', 'engineer', people.engineers, 'All engineers')), fld('Technician', 'hf_technician', sel('hf_technician', 'technician', people.technicians, 'All technicians')),
-        fld('Equipment status', 'hf_status', sel('hf_status', 'status', EQ.STATUSES, 'All statuses'))].join('');
+        fld('Equipment status', 'hf_status', sel('hf_status', 'status', EQ.STATUSES, 'All statuses')),
+        fld('Archived equipment', 'hf_archived', `<select class="select" id="hf_archived" data-key="archived"><option value=""${f.archived ? '' : ' selected'}>Hide archived</option><option value="include"${f.archived === 'include' ? ' selected' : ''}>Include archived</option><option value="only"${f.archived === 'only' ? ' selected' : ''}>Only archived</option></select>`)].join('');
     },
     sortVal: { equipmentId: (r) => r.rec.equipmentId, name: (r) => r.rec.equipmentName, category: (r) => r.rec.category, location: (r) => r.rec.location, criticality: (r) => ({ High: 1, Medium: 2, Low: 3 }[r.rec.criticality] || 4),
       installation: (r) => r.installation, last: (r) => r.lastMaintenance, next: (r) => r.nextPm, count: (r) => r.count, open: (r) => r.openActions },
@@ -12524,7 +12535,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
     tableHtml(rows) {
       const crit = (c) => `<span class="badge badge--${{ High: 'danger', Medium: 'warning', Low: 'success' }[c] || 'plain'}">${esc(c)}</span>`;
       return `<div class="table-wrap"><table class="table table--eq ex-table"><thead><tr>${this.th('equipmentId', 'Equipment ID')}${this.th('name', 'Equipment Name')}${this.th('category', 'Category')}${this.th('location', 'Location')}${this.th('criticality', 'Criticality')}${this.th('installation', 'Installation Date')}${this.th('last', 'Last Maintenance Date')}${this.th('next', 'Next PM Date')}${this.th('count', 'Total History Records')}${this.th('open', 'Open Corrective Actions')}<th scope="col">Action</th></tr></thead><tbody>${rows.map((r) => `<tr class="ex-row" data-id="${esc(r.rec.equipmentId)}">
-        <td><a href="${esc(hCardLink(r.rec.equipmentId))}"><strong>${esc(r.rec.equipmentId)}</strong></a></td><td>${esc(r.rec.equipmentName)}${this.f.q && r.recordHits ? `<br><small>${r.recordHits} matching record(s)</small>` : ''}</td><td>${esc(r.rec.category)}</td><td>${esc(hOrDash(r.rec.location))}</td><td>${crit(r.rec.criticality)}</td>
+        <td><a href="${esc(hCardLink(r.rec.equipmentId))}"><strong>${esc(r.rec.equipmentId)}</strong></a></td><td>${esc(r.rec.equipmentName)}${r.rec.archived ? ' <span class="badge badge--plain">Archived</span>' : ''}${this.f.q && r.recordHits ? `<br><small>${r.recordHits} matching record(s)</small>` : ''}</td><td>${esc(r.rec.category)}</td><td>${esc(hOrDash(r.rec.location))}</td><td>${crit(r.rec.criticality)}</td>
         <td>${esc(hFmt(r.installation))}</td><td>${esc(hFmt(r.lastMaintenance))}</td><td>${esc(hFmt(r.nextPm))}</td><td>${r.count}${r.count !== r.total ? ` <small>of ${r.total}</small>` : ''}</td><td>${r.openActions ? `<span class="badge badge--warning">${r.openActions}</span>` : '0'}</td>
         <td><a class="btn btn--primary btn--sm" href="${esc(hCardLink(r.rec.equipmentId))}">Open Card</a></td></tr>`).join('')}</tbody></table></div>`;
     },
@@ -12572,7 +12583,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
       let plant = ''; try { const st = Store.get('settings', null) || {}; plant = st.plantName || st.plant || ''; } catch (e) { plant = ''; }
       const volt = voltageInfo(r).label, rate = ratingInfo(r).label, cur = specDisplay(sp, 'currentRating');
       $('#hcHead').innerHTML = `<section class="card ex-pad hs-head"><div class="ex-bar"><div><h2 class="panel-title">${esc(r.equipmentId)} \u00b7 ${esc(r.equipmentName)}</h2>
-        <p class="muted">Equipment details are read live from Equipment Master and cannot be edited here. ${r.archived ? '<strong>This equipment is archived.</strong>' : ''}</p></div>
+        <p class="muted">Equipment details are read live from Equipment Master and cannot be edited here. </p>${r.archived ? `<div class="banner banner--warning"><strong>Archived equipment.</strong> History is preserved${r.archivedAt ? ' (archived ' + esc(hFmt(hLocalDate(r.archivedAt))) + ')' : ''}${r.archiveReason ? ': ' + esc(r.archiveReason) : ''}.</div>` : ''}</div>
         <div class="ex-bar__tools"><a class="btn btn--ghost" href="#/equipment/view/${esc(r.id)}">${Utils.icon('cpu', 'icon--sm')} Equipment Master</a><a class="btn btn--ghost" href="#/history/report/${encodeURIComponent(r.equipmentId)}">${Utils.icon('file-text', 'icon--sm')} Print Card</a><a class="btn btn--ghost" href="#/history">${Utils.icon('arrow-left', 'icon--sm')} All equipment</a></div></div>
         ${HistUI.kv([['Equipment ID', r.equipmentId], ['Equipment Name', r.equipmentName], ['Category', r.category], ['Subcategory', r.subcategory], ['Plant', plant || 'Not configured'], ['Department', r.department], ['Area', r.area], ['Location', r.location],
           ['Manufacturer', m.manufacturer], ['Model', m.modelNumber], ['Serial Number', m.serialNumber], ['Voltage Rating', volt], ['Current Rating', cur], ['Capacity / Rating', rate], ['Installation Date', i.installationDate ? hFmt(i.installationDate) : ''],
@@ -12698,7 +12709,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
       const card = (l, v, t, ic) => `<div class="stat kpi--${t}"><span class="stat__icon">${Utils.icon(ic)}</span><span class="stat__text"><span class="stat__value">${v}</span><span class="stat__label">${l}</span></span></div>`;
       const h = (v) => (v === null ? '\u2014' : `${v} h`);
       const stats = `<div class="eq-stats sd-stats ex-stats">${card('Total Breakdown Count', s.count, 'red', 'alert')}${card('Total Downtime', s.downtimeCount ? h(s.totalDowntime) : '\u2014', 'amber', 'clock')}${card('Average Downtime', h(s.avgDowntime), 'amber', 'clock')}${card('Last Breakdown Date', s.lastDate ? hFmt(s.lastDate) : '\u2014', 'navy', 'calendar')}${card('Breakdowns in last 12 months', s.last12, 'red', 'activity')}</div>
-        <p class="muted">Only valid records are counted: Cancelled, Duplicate and voided records are excluded. Downtime is calculated only for breakdowns that have both a start and an end time (${s.downtimeCount} of ${s.count}). MTBF and MTTR are not shown because operating hours and complete failure timestamps are not recorded.</p>`;
+        <p class="muted">Only valid records are counted: Cancelled, Duplicate and archived records are excluded. Downtime is calculated only for breakdowns that have both a start and an end time (${s.downtimeCount} of ${s.count}). MTBF and MTTR are not shown because operating hours and complete failure timestamps are not recorded.</p>`;
       const rows = list.map((r) => `<tr class="${r.status === 'Voided' ? 'is-void' : ''}"><td>${esc(r.breakdownId)}</td><td>${esc(hFmt(r.breakdownDate))}<br><small>${esc(r.breakdownTime)}</small></td><td>${esc(hSlice(r.problem, 90))}</td><td>${esc(hOrDash(r.category))}</td><td>${esc(hOrDash(r.failureType))}</td><td>${esc(hOrDash(r.rootCause))}</td><td>${r.downtimeHours === null ? '\u2014' : r.downtimeHours + ' h'}</td><td>${esc(hOrDash(r.repairedBy))}</td><td>${HistUI.statusBadge(r.status)}</td><td>${this.rowBtns('breakdown', r.id, r)}</td></tr>`);
       return this.sec('Breakdown and corrective maintenance history', stats + this.tbl(['Breakdown ID', 'Date / Time', 'Problem', 'Category', 'Failure Type', 'Root Cause', 'Downtime', 'Repaired By', 'Status', ''], rows,
         HistUI.empty('alert', 'No breakdown records', 'The Breakdown Management module is not available yet. Breakdowns recorded here are kept in a structure ready for that module.')), `${this.btn('add-bd', 'Add Breakdown Record', 'plus', 'primary')}${this.btn('export-bd', 'Export Breakdown History', 'download')}`);
@@ -12924,10 +12935,10 @@ tr.is-void{opacity:.55;text-decoration:line-through}
     /* ---- voiding, documents ---- */
     async voidRecord(kind, id, done) {
       const rec = HistService.getRecord(kind, id); if (!rec) return;
-      const reason = await ExecDlg.prompt({ title: `Void ${rec[HIST_KINDS[kind].idField]}?`, label: 'Reason for voiding', okLabel: 'Void record', note: 'The record is kept for audit, marked Voided, and left out of counts and analytics.' });
+      const reason = await ExecDlg.prompt({ title: `Archive ${rec[HIST_KINDS[kind].idField]}?`, label: 'Reason for archiving', okLabel: 'Archive record', note: 'The record is kept for audit, marked Archived, and left out of counts and analytics.' });
       if (!reason) return;
       const res = HistService.voidRecord(kind, id, reason); if (!res.ok) { Toast.error(res.error); return; }
-      Toast.success('Record voided.'); if (done) done();
+      Toast.success('Record archived.'); if (done) done();
     },
     async removeDocument(id, done) {
       const d = HistService.getDocuments().find((x) => x.id === id); if (!d) return;
@@ -12962,11 +12973,11 @@ tr.is-void{opacity:.55;text-decoration:line-through}
       const prefix = { manual: 'man', test: 'tst', breakdown: 'bd', component: 'cmp', change: 'chg' }[kind]; const refId = `${prefix}:${r.id}`;
       const docs = HistService.getDocuments(r.equipmentId).filter((d) => d.recordRef === refId);
       const canEdit = kind !== 'change' && r.status !== 'Voided';
-      const body = `${r.isManualEntry ? '<div class="banner banner--info"><strong>Manually Entered Historical Record</strong></div>' : ''}${r.status === 'Voided' ? `<div class="banner banner--warning"><strong>Voided:</strong> ${esc(r.voidReason)}</div>` : ''}${HistUI.kv(this.kindRows(kind, r))}
+      const body = `${r.isManualEntry ? '<div class="banner banner--info"><strong>Manually Entered Historical Record</strong></div>' : ''}${r.status === 'Voided' ? `<div class="banner banner--warning"><strong>Archived:</strong> ${esc(r.voidReason)}</div>` : ''}${HistUI.kv(this.kindRows(kind, r))}
         <h3 class="panel-title">Documents</h3>${docs.length ? `<ul>${docs.map((d) => `<li>${esc(d.documentId)} \u2013 ${esc(d.fileName)} (${esc(d.docType)})</li>`).join('')}</ul>` : '<p class="muted">No documents linked to this record.</p>'}
         <h3 class="panel-title">Record activity</h3><ol class="hs-log">${r.activityLog.map((l) => `<li><strong>${esc(execFmtTime(l.at))}</strong> ${esc(l.message)} <small>${esc(l.by)}</small></li>`).join('')}</ol>`;
       const actions = [{ id: 'close', label: 'Close', kind: 'ghost', value: true }, { id: 'doc', label: 'Add document', kind: 'ghost', value: 'doc' }];
-      if (canEdit) actions.push({ id: 'edit', label: 'Edit', kind: 'primary', value: 'edit' }, { id: 'void', label: 'Void', kind: 'danger', value: 'void' });
+      if (canEdit) actions.push({ id: 'edit', label: 'Edit', kind: 'primary', value: 'edit' }, { id: 'void', label: 'Archive', kind: 'danger', value: 'void' });
       const m = Modal.open({ title: `${HIST_KINDS[kind].label} ${r[HIST_KINDS[kind].idField]}`, size: 'lg', body, actions });
       m.closed.then((v) => { if (v === 'edit') this[kind]({ equipmentId: r.equipmentId, id: r.id, onSaved: done }); else if (v === 'void') this.voidRecord(kind, r.id, done); else if (v === 'doc') this.document({ equipmentId: r.equipmentId, recordRef: refId, onSaved: done }); });
     },
