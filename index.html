@@ -440,8 +440,8 @@ table { border-collapse: collapse; }
   background: linear-gradient(135deg, var(--navy-800), var(--navy-700)); color: #fff;
 }
 .plant-card__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--teal-400); box-shadow: 0 0 0 4px rgba(45, 212, 191, .25); flex: none; }
-.plant-card strong { display: block; font-size: .82rem; line-height: 1.2; }
-.plant-card span { font-size: .7rem; color: rgba(255, 255, 255, .65); }
+.plant-card strong { display: block; font-size: 1.1rem; font-weight: 700; line-height: 1.25; }
+.plant-card span { font-size: .88rem; color: rgba(255, 255, 255, .75); }
 .collapse-btn {
   display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%;
   padding: .5rem; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2);
@@ -683,6 +683,20 @@ table { border-collapse: collapse; }
   .main { margin: 0; padding: 0; }
   .card, .kpi { box-shadow: none; break-inside: avoid; }
 }
+
+/* Help */
+.help { max-width: 860px; margin: 0 auto; }
+.help__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.help__title { margin: 0; font-size: 1.6rem; }
+.help__sub { margin: 2px 0 0; font-size: 1rem; }
+.help__lang { display: flex; gap: 8px; }
+.help__lang .btn { font-size: 1rem; min-height: 44px; }
+.help__sec { padding: 16px 18px; margin-bottom: 14px; }
+.help__h { margin: 0 0 8px; font-size: 1.25rem; }
+.help__item { border-top: 1px solid var(--border); padding: 10px 0; }
+.help__item:first-of-type { border-top: 0; }
+.help__item summary { cursor: pointer; font-weight: 600; font-size: 1.05rem; line-height: 1.4; }
+.help__item p { margin: 8px 0 2px; font-size: 1.02rem; line-height: 1.6; }
 
 
 /* ==========================================================================
@@ -1517,7 +1531,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
       <div class="plant-card">
         <span class="plant-card__dot" aria-hidden="true"></span>
         <span class="plant-card__text">
-          <strong>Main Plant · Unit 1</strong>
+          <strong id="sideVer">Version</strong>
           <span id="sideFoot">Phase 7 · Breakdown Management</span>
         </span>
       </div>
@@ -1704,7 +1718,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
      ====================================================================== */
   const APP = {
     name: 'Electrical Maintenance Pro',
-    version: '7.1.0',
+    version: '7.2.0',
     build: '2026-12-25',
     phase: 'Phase 7 · Breakdown Management',
     storagePrefix: 'emp:',
@@ -1964,6 +1978,12 @@ tr.is-void{opacity:.55;text-decoration:line-through}
         'Export to PDF and Excel',
         'Scheduled report delivery'
       ]
+    },
+    {
+      id: 'help', label: 'Help', icon: 'info', group: 'System',
+      short: 'How to use the app (English / Gujarati)',
+      description: 'Step-by-step help in English and Gujarati.',
+      keywords: ['help', 'guide', 'how to', 'gujarati', 'madad'], features: []
     },
     {
       id: 'settings', label: 'Settings', icon: 'sliders', group: 'System',
@@ -14843,8 +14863,56 @@ tr.is-void{opacity:.55;text-decoration:line-through}
     }
   };
 
+  /* ---- Help (English + Gujarati) ---- */
+  const HELP = [
+    { t: ['Getting started', 'શરૂઆત કેવી રીતે કરવી'], items: [
+      [['What is this app?', 'આ એપ શું છે?'], ['Electrical Maintenance Pro helps you manage equipment, preventive maintenance (PM), breakdowns and equipment history of an industrial plant, all in one place.', 'Electrical Maintenance Pro એ ઔદ્યોગિક પ્લાન્ટના સાધનો, પ્રિવેન્ટિવ મેન્ટેનન્સ (PM), બ્રેકડાઉન અને સાધનનો ઇતિહાસ એક જ જગ્યાએ સંભાળવા માટેની એપ છે.']],
+      [['Recommended order', 'કયા ક્રમમાં વાપરવી'], ['1) Add equipment in Equipment Master. 2) Check or create PM Templates. 3) Make a PM schedule in PM Scheduler. 4) Do the work in PM Execution. 5) Log failures in Breakdown Management. 6) See everything in Equipment History.', '1) Equipment Master માં સાધનો ઉમેરો. 2) PM Templates ચેક કરો અથવા બનાવો. 3) PM Scheduler માં શેડ્યૂલ બનાવો. 4) PM Execution માં કામ કરો. 5) Breakdown Management માં ખામી નોંધો. 6) Equipment History માં બધું જુઓ.']],
+      [['Want to see how it works first?', 'પહેલા એપ કેવી ચાલે તે જોવું છે?'], ['Go to Settings > Sample Data > Load sample data. Every menu will show demo records. Remove them later with "Remove sample data"; your own data comes back.', 'Settings > Sample Data > "Load sample data" દબાવો. બધા મેનૂમાં ડેમો ડેટા દેખાશે. પછી "Remove sample data" થી કાઢી નાખો; તમારો પોતાનો ડેટા પાછો આવી જશે.']]
+    ] },
+    { t: ['Modules', 'મોડ્યુલ'], items: [
+      [['Equipment Master', 'Equipment Master'], ['Add each equipment with ID, name, category, location, status and criticality. You can also import many at once from a CSV file and export the list.', 'દરેક સાધન ID, નામ, કેટેગરી, જગ્યા, સ્ટેટસ અને ક્રિટિકાલિટી સાથે ઉમેરો. CSV ફાઇલથી એકસાથે ઘણા સાધનો import અને લિસ્ટ export પણ થઈ શકે.']],
+      [['PM Templates', 'PM Templates'], ['Ready-made checklists for each equipment category. Open a template to see its activities, or add your own custom activity.', 'દરેક કેટેગરી માટે તૈયાર ચેકલિસ્ટ. ટેમ્પલેટ ખોલીને તેની એક્ટિવિટી જુઓ અથવા તમારી પોતાની એક્ટિવિટી ઉમેરો.']],
+      [['PM Scheduler', 'PM Scheduler'], ['Pick equipment and a template, choose the frequency, and the schedule creates due dates. Overdue and upcoming PMs are highlighted.', 'સાધન અને ટેમ્પલેટ પસંદ કરી ફ્રિક્વન્સી નક્કી કરો, એટલે શેડ્યૂલ due date બનાવશે. મોડા પડેલા અને આવનારા PM અલગ રંગમાં દેખાય.']],
+      [['PM Execution', 'PM Execution'], ['Start a due PM, mark each checklist item OK or Not OK, add readings and remarks, then complete it. A Not OK item can create a Corrective Action.', 'due PM શરૂ કરો, ચેકલિસ્ટની દરેક આઇટમ OK કે Not OK માર્ક કરો, રીડિંગ અને રિમાર્ક ઉમેરો અને પૂરું કરો. Not OK આઇટમ પરથી Corrective Action બની શકે.']],
+      [['Equipment History', 'Equipment History'], ['A full history card per equipment: PM done, breakdowns, corrective actions and a timeline. Use it before taking any maintenance decision.', 'દરેક સાધનનું સંપૂર્ણ હિસ્ટરી કાર્ડ: થયેલા PM, બ્રેકડાઉન, corrective action અને ટાઇમલાઇન. કોઈ પણ મેન્ટેનન્સ નિર્ણય પહેલા અહીં જુઓ.']],
+      [['Breakdown Management', 'Breakdown Management'], ['Report a breakdown, then follow it step by step: Reported, Acknowledged, In Progress, Under Repair, Under Testing, Restored, Closed. Add troubleshooting, repairs, spare parts, RCA and the trial run. Downtime is calculated from the outage intervals.', 'બ્રેકડાઉન નોંધો અને પછી ક્રમશઃ આગળ વધો: Reported, Acknowledged, In Progress, Under Repair, Under Testing, Restored, Closed. Troubleshooting, રિપેર, સ્પેર પાર્ટ, RCA અને trial run ઉમેરો. Downtime આઉટેજ ઇન્ટરવલ પરથી ગણાય છે.']],
+      [['Electrical Testing, Reports & Analytics', 'Electrical Testing, Reports & Analytics'], ['These menus are planned for a later phase and are placeholders for now.', 'આ મેનૂ આગળના ફેઝમાં આવશે; હાલ ફક્ત placeholder છે.']]
+    ] },
+    { t: ['Data, backup and updates', 'ડેટા, બેકઅપ અને અપડેટ'], items: [
+      [['Where is my data saved?', 'મારો ડેટા ક્યાં સેવ થાય છે?'], ['Inside this browser on this phone or computer, for this web address only. A new link, another browser or cleared browser data starts empty.', 'આ ફોન કે કમ્પ્યુટરના આ બ્રાઉઝરમાં, ફક્ત આ વેબ એડ્રેસ માટે. નવી લિંક, બીજું બ્રાઉઝર કે બ્રાઉઝર ડેટા clear કરો તો એપ ખાલી દેખાશે.']],
+      [['How do I keep my data safe?', 'ડેટા સુરક્ષિત કેવી રીતે રાખવો?'], ['Settings > Backup & Restore > Download backup. Do it regularly. To move data to another phone or link, use "Restore from backup" there.', 'Settings > Backup & Restore > Download backup. નિયમિત કરો. બીજા ફોન કે લિંક પર ડેટા લઈ જવા ત્યાં "Restore from backup" વાપરો.']],
+      [['The app shows an old version', 'એપમાં જૂનું વર્ઝન દેખાય છે'], ['Check the version in the sidebar footer or in Settings > About & Updates. If it is older than the files you uploaded, tap "Check for update / refresh app". Your data is not deleted.', 'સાઇડબારની નીચે અથવા Settings > About & Updates માં વર્ઝન જુઓ. જો તમે અપલોડ કરેલી ફાઇલ કરતાં જૂનું હોય તો "Check for update / refresh app" દબાવો. તમારો ડેટા ડિલીટ થતો નથી.']],
+      [['Install on phone', 'ફોનમાં ઇન્સ્ટોલ કરવી'], ['Open the app link in Chrome, tap the three dots menu, then "Install app" or "Add to Home screen".', 'એપની લિંક Chrome માં ખોલો, ત્રણ ટપકાં મેનૂ દબાવો, પછી "Install app" અથવા "Add to Home screen" પસંદ કરો.']]
+    ] },
+    { t: ['Tips', 'ઉપયોગી ટિપ્સ'], items: [
+      [['Dark / light theme', 'ડાર્ક / લાઇટ થીમ'], ['Tap the sun icon at the top of the screen, or choose a theme in Settings > Appearance.', 'સ્ક્રીનની ઉપર સૂર્યના આઇકન પર દબાવો, અથવા Settings > Appearance માં થીમ પસંદ કરો.']],
+      [['Search', 'સર્ચ'], ['Use the search icon at the top to find a module quickly.', 'મોડ્યુલ ઝડપથી શોધવા ઉપરના સર્ચ આઇકનનો ઉપયોગ કરો.']],
+      [['Do not enter test records in your real data', 'સાચા ડેટામાં ટેસ્ટ રેકોર્ડ ન નાખો'], ['Use Sample Data to practise. It is kept separate and can be removed completely.', 'પ્રેક્ટિસ માટે Sample Data વાપરો. તે અલગ રહે છે અને સંપૂર્ણ કાઢી શકાય છે.']]
+    ] }
+  ];
+  const HelpUI = {
+    lang: (() => { try { return localStorage.getItem('emp:helpLang') || 'en'; } catch (e) { return 'en'; } })(),
+    init() {
+      const sec = $('#view-help'); if (!sec) return;
+      const draw = () => {
+        const i = this.lang === 'gu' ? 1 : 0;
+        const T = i ? { title: 'મદદ', sub: 'એપ કેવી રીતે વાપરવી', ver: 'વર્ઝન' } : { title: 'Help', sub: 'How to use this app', ver: 'Version' };
+        sec.innerHTML = `<div class="help">
+          <header class="help__head"><div><h1 id="title-help" class="help__title">${T.title}</h1><p class="muted help__sub">${T.sub} \u00b7 ${T.ver} ${esc(APP.version)}</p></div>
+          <div class="help__lang" role="group" aria-label="Language"><button type="button" class="btn ${i ? 'btn--ghost' : 'btn--primary'}" data-lang="en">English</button><button type="button" class="btn ${i ? 'btn--primary' : 'btn--ghost'}" data-lang="gu">\u0a97\u0ac1\u0a9c\u0ab0\u0abe\u0aa4\u0ac0</button></div></header>
+          ${HELP.map((s) => `<section class="card help__sec"><h2 class="help__h">${esc(s.t[i])}</h2>${s.items.map(([q, a]) => `<details class="help__item"><summary>${esc(q[i])}</summary><p>${esc(a[i])}</p></details>`).join('')}</section>`).join('')}
+        </div>`;
+        $$('[data-lang]', sec).forEach((b) => b.addEventListener('click', () => { this.lang = b.dataset.lang; try { localStorage.setItem('emp:helpLang', this.lang); } catch (e) { /* ignore */ } draw(); }));
+        const f = $$('.help__item', sec)[0]; if (f) f.open = true;
+      };
+      draw();
+    }
+  };
+
   /* ---- Settings: About / updates / sample data ---- */
   const CHANGELOG = [
+    ['7.2.0', '2026-12-25', ['Help section in English and Gujarati', 'Sidebar footer shows only the app version, in larger text']],
     ['7.1.0', '2026-12-25', ['Version number and update check in Settings', 'Sample data can be loaded and removed from Settings', 'Backup & Restore of all saved data', 'Breakdown QA fixes: closure re-check, invalid timestamps excluded']],
     ['7.0.0', '2026-12-24', ['Phase 7: Breakdown Management (reporting, workflow, RCA, repairs, spare parts, restoration, downtime, analytics, reports)']],
     ['6.1.0', '2026-12-23', ['Phase 6: Equipment History Card and its QA fixes']],
@@ -14854,7 +14922,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
   const AboutUI = {
     init() {
       const sec = $('#view-settings'); if (!sec) return; const host = sec.querySelector('.ph') || sec;
-      const label = `${APP.phase} \u00b7 v${APP.version}`; ['#footerRight', '#sideFoot'].forEach((q) => { const el = $(q); if (el) el.textContent = label; });
+      const label = `${APP.phase} \u00b7 v${APP.version}`; const fr = $('#footerRight'); if (fr) fr.textContent = label; const sf = $('#sideFoot'); if (sf) sf.textContent = APP.phase; const sv = $('#sideVer'); if (sv) sv.textContent = 'Version ' + APP.version;
       const about = document.createElement('section'); about.className = 'card'; about.style.cssText = 'margin-top:16px;padding:18px';
       about.innerHTML = `<h2 style="margin-top:0">About &amp; Updates</h2><p><strong>${esc(APP.name)}</strong><br>Version <strong id="abVer">${esc(APP.version)}</strong> \u00b7 build ${esc(APP.build)}<br><span class="muted" id="abSw">App cache: checking\u2026</span></p>
         <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn btn--primary" type="button" id="abUpd">${Utils.icon('refresh', 'icon--sm')} Check for update / refresh app</button></div>
@@ -14885,6 +14953,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
       Placeholders.init();
       Backup.init();
       AboutUI.init();
+      HelpUI.init();
       Dropdowns.init();
       Search.init(data);
       Notifications.init(data.notifications);
