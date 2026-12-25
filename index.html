@@ -1704,7 +1704,8 @@ tr.is-void{opacity:.55;text-decoration:line-through}
      ====================================================================== */
   const APP = {
     name: 'Electrical Maintenance Pro',
-    version: '7.0.0',
+    version: '7.1.0',
+    build: '2026-12-25',
     phase: 'Phase 7 · Breakdown Management',
     storagePrefix: 'emp:',
     dataProvider: 'local',          // 'local' now · switch to 'firebase' once the adapter is implemented
@@ -14748,6 +14749,63 @@ tr.is-void{opacity:.55;text-decoration:line-through}
 
 
 
+  /* ---- Sample (demo) data: fills every module so the screens can be seen with data ---- */
+  const SampleData = {
+    FLAG: 'emp_sample_state', SNAP: 'emp_sample_snapshot',
+    state() { try { return JSON.parse(localStorage.getItem(this.FLAG) || 'null'); } catch (e) { return null; } },
+    keys() { return Object.keys(localStorage).filter((k) => /^(electrical_maintenance_|emp:)/.test(k)); },
+    lt(days, hm) { const d = new Date(); d.setDate(d.getDate() + days); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${hm || '09:00'}`; },
+    shift(base, min) { const [d, t] = base.split('T'); const [y, mo, da] = d.split('-').map(Number); const [h, mi] = t.split(':').map(Number); const x = new Date(y, mo - 1, da, h, mi + min); const p = (n) => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}T${p(x.getHours())}:${p(x.getMinutes())}`; },
+    day(days) { return this.lt(days).slice(0, 10); },
+    load() {
+      const log = []; const snap = {}; this.keys().forEach((k) => { snap[k] = localStorage.getItem(k); });
+      try { localStorage.setItem(this.SNAP, JSON.stringify(snap)); } catch (e) { return { ok: false, error: 'Browser storage is full. Download a backup and free some space first.' }; }
+      try {
+        const eqs = [['DEMO-TR-001', 'Power Transformer 1 (Demo)', 'Power Transformer', 'Main Substation', 'Active', 'High'], ['DEMO-DT-001', 'Distribution Transformer 1 (Demo)', 'Distribution Transformer', 'Plant A', 'Active', 'Medium'], ['DEMO-VCB-001', '11 kV Incomer VCB (Demo)', 'VCB', 'HT Room', 'Active', 'High'], ['DEMO-VCB-002', '11 kV Feeder VCB (Demo)', 'VCB', 'HT Room', 'Active', 'Medium'],
+          ['DEMO-MTR-101', 'Cooling Pump Motor (Demo)', 'Electrical Motor', 'Utility Block', 'Active', 'Medium'], ['DEMO-MTR-102', 'Standby Pump Motor (Demo)', 'Electrical Motor', 'Utility Block', 'Standby', 'Low'], ['DEMO-LTP-001', 'LT Panel 1 (Demo)', 'LT Panel', 'Plant A', 'Active', 'Medium'], ['DEMO-UPS-001', 'Control UPS (Demo)', 'UPS', 'Control Room', 'Under Maintenance', 'High']];
+        const mkd = { 'Power Transformer': 'Demo Electric', 'VCB': 'Demo Switchgear', 'Electrical Motor': 'Demo Motors', 'LT Panel': 'Demo Panels', 'UPS': 'Demo Power', 'Distribution Transformer': 'Demo Electric' };
+        eqs.forEach(([equipmentId, equipmentName, category, location, status, criticality], i) => { const r = EquipmentService.addEquipment({ equipmentId, equipmentName, category, location, status, criticality, department: i < 4 ? 'Electrical' : 'Utilities', manufacturer: mkd[category] || '', plant: 'Main Plant' }); if (!r.ok) throw new Error('Equipment ' + equipmentId + ': ' + JSON.stringify(r.errors || r.error)); });
+        log.push(`${eqs.length} equipment`);
+        const tplFor = (cat) => PMService.getPMTemplates().find((t) => (t.equipmentCategory || t.category) === cat && t.status !== 'Archived');
+        const sch = []; [['DEMO-TR-001', -75, 'Quarterly'], ['DEMO-VCB-001', -40, 'Monthly'], ['DEMO-MTR-101', -20, 'Monthly'], ['DEMO-LTP-001', -10, 'Monthly'], ['DEMO-DT-001', 5, 'Quarterly'], ['DEMO-VCB-002', 12, 'Monthly'], ['DEMO-UPS-001', 20, 'Quarterly']].forEach(([eid, off, fr]) => {
+          const eq = EquipmentService.findByEquipmentId(eid); const t = tplFor(eq.category); if (!t) return; const d = this.day(off);
+          const r = SchedService.createPMSchedule({ equipmentId: eid, templateId: t.templateId, startDate: d, firstDueDate: d, frequency: fr, maxOccurrences: 4, assignedEngineer: 'Eng. Patel', assignedTechnician: 'Tech. Shah' }); if (r.ok) sch.push(r.record); });
+        log.push(`${sch.length} PM schedules`);
+        let done = 0; sch.slice(0, 4).forEach((s, i) => { const o = s.occurrences[0]; if (!o) return; const e = ExecService.createPMExecution(o.occurrenceId); if (!e.ok) return; ExecService.startPMExecution(e.record.id); const ex = ExecService.getPMExecutionById(e.record.id); const notOk = i === 1;
+          ExecService.updatePMExecution(ex.id, { executedBy: 'Eng. Patel', technician: 'Tech. Shah', safetyChecklist: ex.safetyChecklist.map((x) => ({ ...x, response: 'Yes' })), activities: ex.activities.map((a, k) => ({ ...a, result: notOk && k === 0 ? 'Not OK' : 'N/A', naReason: 'Not applicable in demo', observation: notOk && k === 0 ? 'Loose terminal found (demo)' : a.observation })) });
+          const c = ExecService.completePMExecution(ex.id, { executedBy: 'Eng. Patel', checkedBy: 'Mr. Mehta', declaration: true, completionDate: o.dueDate && o.dueDate <= this.day(0) ? o.dueDate : this.day(0) });
+          if (c.ok) { done++; if (notOk) { const a0 = c.record.activities[0]; ExecService.createCorrectiveAction(c.record.id, a0.id || a0.activityId, { problemTitle: 'Loose terminal (demo)', recommendedAction: 'Tighten and re-torque the terminal', priority: 'High', assignedEngineer: 'Eng. Patel', targetDate: this.day(7) }); } } });
+        log.push(`${done} PM executions`);
+        const B = BdnService; const T = (m, base) => this.shift(base, m); let nb = 0;
+        const mk = (o) => { const c = B.createBreakdown(Object.assign({ safetyImpact: 'None', productionAffected: 'No', occurredAtAccuracy: 'Actual', reportedBy: 'Operator Desai' }, o.d), { confirm: true }); if (!c.ok) { console.warn('[Sample] breakdown skipped', o.d.title, JSON.stringify(c.errors || c.error)); return null; } nb++; return c.record.id; };
+        const run = (id, O, last, stop) => { const t = (m) => T(m, O); const st = [() => B.acknowledgeBreakdown(id, { by: 'Eng. Patel', at: t(25) }), () => B.assignBreakdown(id, { responsibleEngineer: 'Eng. Patel', assignedTechnician: 'Tech. Shah' }), () => B.updateBreakdownStatus(id, 'In Progress', '', { at: t(30) }), () => B.updateBreakdownStatus(id, 'Under Repair', '', { at: t(40) })];
+          for (let i = 0; i < Math.min(stop, 4); i++) st[i](); return t; };
+        const full = (id, O, tot, closeIt, rca) => { const t = (m) => T(m, O); run(id, O, 0, 4); B.addRepairRecord(id, { repairType: 'Component Replacement', repairStartAt: t(40), repairEndAt: t(tot - 50), workPerformed: 'Faulty part replaced and terminals tightened', technician: 'Tech. Shah', engineer: 'Eng. Patel' });
+          B.addTroubleshootingRecord(id, { dateTime: t(35), technician: 'Tech. Shah', diagnosticCheck: 'Supply voltage and visual check', actualReading: '412', unit: 'V', result: 'Normal', observation: 'Supply healthy' }); B.recordSparePartUsed(id, { partName: 'Contactor 32 A', partNumber: 'C-32', quantity: 1, unit: 'Nos', replacementDate: t(60).slice(0, 10), installedBy: 'Tech. Shah' });
+          B.updateBreakdownStatus(id, 'Under Testing', '', { at: t(tot - 45) }); B.getBreakdownById(id).restorationVerification.checklist.forEach((i) => B.setChecklistAnswer(id, i.id, { answer: 'Yes' })); B.addPostRepairTest(id, { name: 'Continuity and function test', dateTime: t(tot - 40), performedBy: 'Tech. Shah', result: 'Pass', mandatory: true }); B.recordTrialRun(id, { startAt: t(tot - 35), endAt: t(tot - 30), result: 'Satisfactory', voltageR: '412', voltageY: '410', voltageB: '411', currentR: '12', currentY: '12.1', currentB: '11.9' });
+          { const rr = B.restoreEquipment(id, { restoredAt: t(tot), restoredBy: 'Tech. Shah', verifiedBy: 'Eng. Patel', operatingStatus: 'Running' }); if (!rr.ok) console.warn('[Sample] restore failed', id, JSON.stringify(rr.errors || rr.blockers || rr.error)); }
+          if (rca) { const c = B.createRCA(id, { failureMode: 'Overheating' }); B.updateRCA(c.record.id, { status: 'Identified', failureMode: 'Overheating', directCause: 'Contact overheating', rootCause: 'Loose terminal found during PM was not re-torqued', correctiveAction: 'Re-torque all terminals', preventiveAction: 'Add torque check to PM template', whyAnalysis: ['Contactor burnt', 'Contacts overheated', 'Terminal was loose', 'Not re-torqued after last service'], responsibleEngineer: 'Eng. Patel' }); }
+          if (closeIt) B.closeBreakdown(id, { closedBy: 'Mr. Mehta', closureRemarks: 'Work verified and equipment handed over', closedAt: t(tot + 30), rcaExceptionReason: rca ? '' : 'Cause obvious; vendor repaired (demo)', rcaExceptionBy: rca ? '' : 'Plant Head' }); };
+        let O = this.lt(-95, '08:00'); let id = mk({ d: { equipmentId: 'DEMO-MTR-101', title: 'Pump motor tripped on overload', description: 'Motor trips a few minutes after start', breakdownCategory: 'Motor Failure', priority: 'High', productionAffected: 'Yes', productionImpact: 'Cooling water supply reduced', occurredAt: O, reportedAt: T(5, O) } }); if (id) full(id, O, 270, true, true);
+        O = this.lt(-60, '23:30'); id = mk({ d: { equipmentId: 'DEMO-VCB-001', title: 'VCB failed to close', description: 'Closing spring not charging', breakdownCategory: 'Breaker Failure', priority: 'Critical', safetyImpact: 'None', productionAffected: 'Yes', productionImpact: 'Incomer feeder unavailable', occurredAt: O, reportedAt: T(8, O) } }); if (id) full(id, O, 120, true, true);
+        O = this.lt(-35, '10:00'); id = mk({ d: { equipmentId: 'DEMO-LTP-001', title: 'Panel incomer MCCB overheating', description: 'Hot smell and discolouration at incomer', breakdownCategory: 'Overheating', priority: 'Medium', occurredAt: O, reportedAt: T(15, O) } }); if (id) full(id, O, 180, false, false);
+        O = this.lt(-18, '14:00'); id = mk({ d: { equipmentId: 'DEMO-DT-001', title: 'Oil leakage from radiator', description: 'Oil drops below radiator flange', breakdownCategory: 'Oil Leakage', priority: 'Medium', occurredAt: O, reportedAt: T(20, O) } }); if (id) { run(id, O, 0, 3); B.putOnHold(id, 'Gasket not in stock', 'Waiting for Spare Parts', { at: T(90, O) }); }
+        O = this.lt(-6, '09:00'); id = mk({ d: { equipmentId: 'DEMO-MTR-102', title: 'Bearing noise and vibration', description: 'High vibration, abnormal noise', breakdownCategory: 'Bearing Failure', priority: 'High', occurredAt: O, reportedAt: T(12, O) } }); if (id) { const t = (m) => T(m, O); run(id, O, 0, 4); B.addTroubleshootingRecord(id, { dateTime: t(45), technician: 'Tech. Shah', diagnosticCheck: 'Vibration check', actualReading: '8.5', unit: 'mm/s', referenceValue: 'As per OEM', result: 'Abnormal' }); B.addRepairRecord(id, { repairType: 'Temporary Repair', repairStartAt: t(60), workPerformed: 'Bearing greasing in progress', technician: 'Tech. Shah' }); }
+        O = this.lt(-1, '07:30'); id = mk({ d: { equipmentId: 'DEMO-UPS-001', title: 'UPS battery low alarm', description: 'Battery low alarm on control UPS', breakdownCategory: 'Battery Failure', priority: 'Critical', safetyImpact: 'None', productionAffected: 'Yes', productionImpact: 'Control room on mains only', occurredAt: O, reportedAt: T(5, O) } }); if (id) run(id, O, 0, 3);
+        O = this.lt(0, '06:00'); mk({ d: { equipmentId: 'DEMO-VCB-002', title: 'Feeder relay trip indication', description: 'Relay shows trip, feeder tripped', breakdownCategory: 'Protection Relay', priority: 'Low', occurredAt: O, reportedAt: this.lt(0, '06:10') } });
+        log.push(`${nb} breakdowns`);
+        localStorage.setItem(this.FLAG, JSON.stringify({ loadedAt: new Date().toISOString(), version: APP.version, summary: log }));
+        return { ok: true, log };
+      } catch (e) { this.restore(true); return { ok: false, error: 'Sample data could not be loaded: ' + (e && e.message ? e.message : e) }; }
+    },
+    restore(silent) {
+      let snap; try { snap = JSON.parse(localStorage.getItem(this.SNAP) || 'null'); } catch (e) { snap = null; }
+      if (!snap) return { ok: false, error: 'No saved copy of your earlier data was found.' };
+      this.keys().forEach((k) => localStorage.removeItem(k)); Object.keys(snap).forEach((k) => localStorage.setItem(k, snap[k]));
+      localStorage.removeItem(this.FLAG); localStorage.removeItem(this.SNAP); return { ok: true };
+    }
+  };
+
   /* ---- Backup & restore of every saved record (LocalStorage is per browser and per web address) ---- */
   const Backup = {
     keys() { return Object.keys(localStorage).filter((k) => /^(electrical_maintenance_|emp:)/.test(k)); },
@@ -14785,6 +14843,36 @@ tr.is-void{opacity:.55;text-decoration:line-through}
     }
   };
 
+  /* ---- Settings: About / updates / sample data ---- */
+  const CHANGELOG = [
+    ['7.1.0', '2026-12-25', ['Version number and update check in Settings', 'Sample data can be loaded and removed from Settings', 'Backup & Restore of all saved data', 'Breakdown QA fixes: closure re-check, invalid timestamps excluded']],
+    ['7.0.0', '2026-12-24', ['Phase 7: Breakdown Management (reporting, workflow, RCA, repairs, spare parts, restoration, downtime, analytics, reports)']],
+    ['6.1.0', '2026-12-23', ['Phase 6: Equipment History Card and its QA fixes']],
+    ['5.0.0', '2026-12', ['Phase 5: PM Execution and Corrective Actions']],
+    ['4.0.0', '2026-12', ['Phase 4: PM Scheduler']], ['3.0.0', '2026-11', ['Phase 3: PM Template Management']], ['2.0.0', '2026-11', ['Phase 2: Equipment Master']], ['1.0.0', '2026-11', ['Phase 1: foundation and UI']]
+  ];
+  const AboutUI = {
+    init() {
+      const sec = $('#view-settings'); if (!sec) return; const host = sec.querySelector('.ph') || sec;
+      const label = `${APP.phase} \u00b7 v${APP.version}`; ['#footerRight', '#sideFoot'].forEach((q) => { const el = $(q); if (el) el.textContent = label; });
+      const about = document.createElement('section'); about.className = 'card'; about.style.cssText = 'margin-top:16px;padding:18px';
+      about.innerHTML = `<h2 style="margin-top:0">About &amp; Updates</h2><p><strong>${esc(APP.name)}</strong><br>Version <strong id="abVer">${esc(APP.version)}</strong> \u00b7 build ${esc(APP.build)}<br><span class="muted" id="abSw">App cache: checking\u2026</span></p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn btn--primary" type="button" id="abUpd">${Utils.icon('refresh', 'icon--sm')} Check for update / refresh app</button></div>
+        <p class="muted" style="margin-top:8px">If this version number is older than the one you uploaded, tap the button. It clears the saved app files (not your data) and loads the newest version.</p>
+        <details style="margin-top:10px"><summary><strong>What's new</strong></summary>${CHANGELOG.map(([v, d, items]) => `<h3 class="panel-title" style="margin:12px 0 4px">v${esc(v)} <span class="muted">${esc(d)}</span></h3><ul style="margin:0;padding-left:18px">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</details>`;
+      host.insertBefore(about, host.firstChild.nextSibling || null);
+      const swInfo = async () => { try { const ks = await caches.keys(); $('#abSw').textContent = ks.length ? 'App cache: ' + ks.join(', ') : 'App cache: none (running online)'; } catch (e) { $('#abSw').textContent = 'App cache: not available in this browser'; } }; swInfo();
+      $('#abUpd').addEventListener('click', async () => { try { const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : []; await Promise.all(regs.map((r) => r.unregister())); const ks = window.caches ? await caches.keys() : []; await Promise.all(ks.map((k) => caches.delete(k))); } catch (e) { /* reload anyway */ } Toast.success('Refreshing\u2026 your data is not touched.'); setTimeout(() => { location.reload(); }, 600); });
+      const smp = document.createElement('section'); smp.className = 'card'; smp.style.cssText = 'margin-top:16px;padding:18px'; host.appendChild(smp);
+      const draw = () => { const st = SampleData.state();
+        smp.innerHTML = `<h2 style="margin-top:0">Sample Data</h2>${st ? `<p><span class="badge badge--info">Sample data is loaded</span> <span class="muted">since ${esc(new Date(st.loadedAt).toLocaleString())} \u00b7 ${esc((st.summary || []).join(', '))}</span></p><p class="muted">Remove it to go back to exactly what this browser had before. Anything you add after loading the sample data is removed too, so download a backup first if you need it.</p><button class="btn btn--ghost" type="button" id="smpOff">${Utils.icon('restore', 'icon--sm')} Remove sample data</button>`
+          : `<p class="muted">Fill every menu with demo records (equipment, PM schedules, executions, corrective actions, breakdowns, history) to see how the app works. Demo equipment is named "(Demo)" and uses DEMO- IDs. Your own data is saved first and comes back when you remove the sample data.</p><button class="btn btn--primary" type="button" id="smpOn">${Utils.icon('download', 'icon--sm')} Load sample data</button>`}`;
+        const on = $('#smpOn'); if (on) on.addEventListener('click', () => { if (!window.confirm('Load demo data now? Your current data is saved first and can be restored with "Remove sample data".')) return; const r = SampleData.load(); if (!r.ok) { Toast.error(r.error); return; } Toast.success('Sample data loaded. Reloading.'); setTimeout(() => { location.hash = '#/dashboard'; location.reload(); }, 700); });
+        const off = $('#smpOff'); if (off) off.addEventListener('click', () => { if (!window.confirm('Remove the sample data and restore what this browser had before?')) return; const r = SampleData.restore(); if (!r.ok) { Toast.error(r.error); return; } Toast.success('Sample data removed. Reloading.'); setTimeout(() => { location.reload(); }, 700); }); };
+      draw();
+    }
+  };
+
   /* ======================================================================
      10. APP BOOTSTRAP
      ====================================================================== */
@@ -14796,6 +14884,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
       Sidebar.init();
       Placeholders.init();
       Backup.init();
+      AboutUI.init();
       Dropdowns.init();
       Search.init(data);
       Notifications.init(data.notifications);
