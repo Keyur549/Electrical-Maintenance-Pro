@@ -13899,9 +13899,9 @@ tr.is-void{opacity:.55;text-decoration:line-through}
     },
     latestTests(v) { const m = new Map(); v.tests.slice().sort((a, b) => bdnMs(a.dateTime) - bdnMs(b.dateTime)).forEach((t) => m.set(t.name.toLowerCase(), t)); return Array.from(m.values()); },
     /* every reason why the equipment cannot be marked Restored yet */
-    validateRestoration(breakdownId) {
+    validateRestoration(breakdownId, opts) {
       const b = this.getBreakdownById(breakdownId); if (!b) return { ok: false, blockers: ['Breakdown was not found.'] }; const v = b.restorationVerification; const bl = [];
-      if (b.status !== 'Under Testing') bl.push(`Status must be Under Testing (currently ${b.status}).`);
+      if (!(opts && opts.recheck) && b.status !== 'Under Testing') bl.push(`Status must be Under Testing (currently ${b.status}).`);
       const rep = this.children('repair', b.breakdownId).filter((r) => r.cycle === b.cycleNo); if (!rep.length) bl.push('No repair record exists.'); else if (rep.some((r) => r.status !== 'Completed')) bl.push('A repair record is still in progress.');
       if (!b.responsibleEngineer && !b.assignedTechnician) bl.push('No engineer or technician is assigned.');
       v.checklist.forEach((c) => { if (!c.answer) bl.push(`Checklist not answered: ${c.label}.`); else if (c.answer === 'No' && !(hStr(c.dispositionBy) && hStr(c.dispositionRemarks))) bl.push(`Checklist item answered No and not resolved: ${c.label}.`); else if (c.answer === 'N/A' && !hStr(c.reason)) bl.push(`N/A needs a reason: ${c.label}.`); });
@@ -13938,11 +13938,13 @@ tr.is-void{opacity:.55;text-decoration:line-through}
       const need = this.rcaRequired(b); items.push({ label: need ? 'Root Cause Analysis completed (mandatory for Critical / High)' : 'Root Cause Analysis (optional for this priority)', ok: !need || this.rcaDone(b) || !!b.rcaException, note: rca ? `RCA ${rca.rcaId}: ${rca.status}` : (b.rcaException ? 'Exception recorded.' : 'No RCA recorded.'), required: need });
       items.push({ label: 'Downtime calculated from valid timestamps', ok: dt.complete && !ord.length && !dt.invalidCount, note: ord.concat(dt.invalidCount ? ['An outage interval has an end before its start.'] : []).join(' ') });
       const open = (b.correctiveActionIds || []).map((x) => ExecService.getCorrectiveActionById(x)).filter((a) => a && EXEC.CA_OPEN.includes(a.status)).length; items.push({ label: 'Linked corrective actions (information only. They do not block closure)', ok: true, info: true, note: open ? `${open} linked action(s) still open.` : '' });
+      if (b.status === 'Restored') { const rk = this.validateRestoration(breakdownId, { recheck: true }); items.splice(1, 0, { label: 'Mandatory restoration checks complete (checklist, required tests, trial run)', ok: rk.ok, note: rk.blockers.join(' ') }); }
       return { items, canClose: items.filter((i) => !i.info).every((i) => i.ok) && b.status === 'Restored' };
     },
     closeBreakdown(breakdownId, data) {
       const b = this.getBreakdownById(breakdownId); if (!b) return { ok: false, error: 'Breakdown was not found.' }; data = Object.assign({}, data, { closedAt: bdnIso(data.closedAt) || bdnNow() }); const e = {};
       if (b.status !== 'Restored') return { ok: false, error: `Only a Restored breakdown can be closed. This one is ${b.status}. Restored and Closed are separate statuses.` };
+      const rchk = this.validateRestoration(breakdownId, { recheck: true }); if (!rchk.ok) return { ok: false, error: 'Mandatory restoration requirements are incomplete.', blockers: rchk.blockers };
       if (!hStr(data.closedBy)) e.closedBy = 'Authorized closure is required. Enter who is closing the breakdown.'; if (!hStr(data.closureRemarks)) e.closureRemarks = 'Enter the closure remarks.';
       if (!Number.isFinite(bdnMs(data.closedAt))) e.closedAt = 'Enter a valid closure date and time.'; else if (bdnFuture(data.closedAt)) e.closedAt = 'The closure cannot be in the future.'; else if (bdnMs(data.closedAt) < bdnMs(b.restoredAt)) e.closedAt = 'The closure cannot be before the restoration.';
       let exception = null; if (this.rcaRequired(b) && !this.rcaDone(b)) { if (hStr(data.rcaExceptionReason) && hStr(data.rcaExceptionBy)) exception = { reason: hStr(data.rcaExceptionReason), authorizedBy: hStr(data.rcaExceptionBy), at: bdnNow() }; else e.rcaExceptionReason = `RCA is mandatory for a ${b.priority} breakdown. Complete the RCA, or record a documented exception with the authorizing person.`; }
@@ -14024,7 +14026,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
     derived() {
       const ix = this.index(); if (ix._d) return ix._d;
       const rows = BdnStore.load().map((b) => { const iv = this.children('interval', b.breakdownId); const dt = BdnTime.downtime(b, iv); const m = BdnTime.metrics(b, iv); const rca = ix.rca.get(b.breakdownId) || null;
-        return { b, dt, m, rca, valid: this.isValid(b), date: bdnDate(b.occurredAt), month: bdnMonth(b.occurredAt), group: rca && rca.failureMode ? (BDN.CAUSE_GROUP_OF[rca.failureMode] || 'Other') : '' }; });
+        const ord = BdnTime.checkOrder(b); const live = this.isValid(b); return { b, dt, m, rca, valid: live && !ord.length, invalidTs: live && ord.length > 0, date: bdnDate(b.occurredAt), month: bdnMonth(b.occurredAt), group: rca && rca.failureMode ? (BDN.CAUSE_GROUP_OF[rca.failureMode] || 'Other') : '' }; });
       ix._d = rows; return rows;
     },
     inRange(r, range) { range = range || {}; if (range.from && r.date < range.from) return false; if (range.to && r.date > range.to) return false; return true; },
@@ -14034,7 +14036,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
       const open = rows.filter((r) => !BDN.OPEN_EXCLUDE.includes(r.b.status)); const withDt = rows.filter((r) => r.dt.totalMinutes !== null); const total = withDt.reduce((s, r) => s + r.dt.totalMinutes, 0);
       return { total: rows.length, open: open.length, active: rows.filter((r) => BDN.ACTIVE.includes(r.b.status)).length, critical: open.filter((r) => r.b.priority === 'Critical').length, today: rows.filter((r) => r.date === today).length, month: rows.filter((r) => r.month === month).length,
         restored: rows.filter((r) => r.b.restoredAt && ['Restored', 'Closed'].includes(r.b.status)).length, totalDowntimeMinutes: total, downtimeCount: withDt.length, avgDowntimeMinutes: withDt.length ? Math.round(total / withDt.length) : null,
-        pendingRca: rows.filter((r) => this.rcaRequired(r.b) && !this.rcaDone(r.b) && !r.b.rcaException).length, pendingVerification: rows.filter((r) => ['Under Testing', 'Restored'].includes(r.b.status)).length, cancelled: this.scoped(range).filter((r) => !r.valid).length };
+        pendingRca: rows.filter((r) => this.rcaRequired(r.b) && !this.rcaDone(r.b) && !r.b.rcaException).length, pendingVerification: rows.filter((r) => ['Under Testing', 'Restored'].includes(r.b.status)).length, cancelled: this.scoped(range).filter((r) => !r.valid && !r.invalidTs).length, invalidTimestamps: this.scoped(range).filter((r) => r.invalidTs).length };
     },
     /* the eight dashboard charts (all computed from the same derived rows) */
     getChartData(range, f) {
@@ -14296,7 +14298,8 @@ tr.is-void{opacity:.55;text-decoration:line-through}
       const dtRows = rows.filter((x) => x.dt.totalMinutes !== null); const tot = dtRows.reduce((s, x) => s + x.dt.totalMinutes, 0); const longest = dtRows.slice().sort((a, b) => b.dt.totalMinutes - a.dt.totalMinutes)[0];
       const mttr = BdnService.mttrOf(rows); const wait = rows.reduce((s, x) => s + (x.m.waiting.totalMinutes || 0), 0); const est = rows.filter((x) => x.dt.estimated).length; const eqt = BdnService.equipmentTable(rng, f); const dep = BdnService.getDepartmentBreakdownAnalytics(rng); const rc = BdnService.getRootCauseAnalytics(rng, f);
       const card = (l, v, t, i, tip) => BdnUI.stat(l, v, t, i, '', tip);
-      $('#baBody').innerHTML = `<section class="eq-stats sd-stats ex-stats">${card('Valid Breakdowns', rows.length, 'navy', 'alert')}${card('Total Downtime', dtRows.length ? bdnDur(tot) : '\u2014', 'amber', 'clock', 'Sum of completed equipment outage intervals.')}${card('Average Downtime', dtRows.length ? bdnDur(Math.round(tot / dtRows.length)) : '\u2014', 'amber', 'clock')}
+      const sm = BdnService.getBreakdownSummary(rng); const exc = (sm.cancelled || sm.invalidTimestamps) ? `<div class="banner banner--info">Excluded from every figure below: ${sm.cancelled} cancelled record(s)${sm.invalidTimestamps ? ` and <strong>${sm.invalidTimestamps}</strong> record(s) with inconsistent timestamps (fix them in the breakdown record)` : ''}.</div>` : '';
+      $('#baBody').innerHTML = `${exc}<section class="eq-stats sd-stats ex-stats">${card('Valid Breakdowns', rows.length, 'navy', 'alert')}${card('Total Downtime', dtRows.length ? bdnDur(tot) : '\u2014', 'amber', 'clock', 'Sum of completed equipment outage intervals.')}${card('Average Downtime', dtRows.length ? bdnDur(Math.round(tot / dtRows.length)) : '\u2014', 'amber', 'clock')}
           ${card('Longest Downtime', longest ? bdnDur(longest.dt.totalMinutes) : '\u2014', 'red', 'alert', longest ? longest.b.breakdownId : '')}${card('MTTR', mttr.mttrMinutes === null ? '\u2014' : bdnDur(mttr.mttrMinutes), 'teal', 'wrench', 'Repair-duration basis, see the note below.')}${card('Waiting Time (separate)', wait ? bdnDur(wait) : '\u2014', 'plain', 'hourglass', 'Not subtracted from downtime.')}</section>
         ${BdnUI.sec('How these figures are calculated', `<p class="muted"><strong>Period:</strong> ${esc(period)} (by breakdown occurrence date). <strong>Downtime</strong> = equipment restored time \u2212 breakdown occurred time, summed over non-overlapping outage intervals. ${est ? `<strong>${est}</strong> breakdown(s) use an ESTIMATED occurrence time, so their downtime is an estimate. ` : ''}Downtime, repair duration, response delay and waiting time overlap and are never added together.</p>
           <p class="muted"><strong>MTTR</strong> = total repair duration (repair completed \u2212 repair started) \u00f7 ${mttr.count} breakdown(s) with a valid repair duration. <strong>MTBF</strong> is shown per equipment below and only where running-hour meter readings were recorded at the breakdowns. It is never estimated from calendar time.</p>`)}
