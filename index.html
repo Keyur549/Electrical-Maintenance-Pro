@@ -1761,7 +1761,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
      ====================================================================== */
   const APP = {
     name: 'Electrical Maintenance Pro',
-    version: '8.0.1',
+    version: '8.0.2',
     build: '2026-12-25',
     phase: 'Phase 8 · Electrical Testing',
     storagePrefix: 'emp:',
@@ -2053,71 +2053,64 @@ tr.is-void{opacity:.55;text-decoration:line-through}
      6. SAMPLE DATA — placeholder values for Phase 1 visuals only.
         Dates are relative to "today" so the UI always looks current.
      ====================================================================== */
-  function buildSampleData(today) {
-    const monthly = {
-      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-      planned: [120, 118, 130, 125, 140, 135, 142, 150, 148, 155, 160, 170],
-      completed: [112, 115, 121, 120, 131, 130, 136, 141, 140, 148, 142, 156]
-    };
+  /* Dashboard data: built only from the stored records of every module. No invented figures. Empty storage gives empty lists and zero counts. */
+  function buildLiveData(today) {
+    const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const toDate = (s) => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+    const todayStr = ymd(today);
+    const monthLabel = (ym) => toDate(ym + '-01').toLocaleString(undefined, { month: 'short' });
+    const safe = (fn, fb) => { try { return fn(); } catch (e) { console.warn('[Dashboard] data source failed', e); return fb; } };
+    const eqList = safe(() => EquipmentService.getEquipment(), []);
+    const eqById = new Map(); eqList.forEach((e) => { eqById.set(e.equipmentId, e); eqById.set(e.id, e); });
+    const rows = safe(() => SchedService.occurrenceRows().filter((r) => !['Cancelled', 'Skipped'].includes(r.occ.status)), []);
 
-    const equipmentStatus = {
-      labels: ['Transformers', 'HT Switchgear', 'LT Panels', 'Motors', 'DG Sets', 'UPS & Batteries', 'Cables & Earthing'],
-      completed: [14, 18, 32, 40, 12, 22, 18],
-      pending: [1, 1, 2, 2, 1, 1, 1],
-      overdue: [0, 1, 1, 2, 0, 1, 0]
-    };
+    /* PM planned vs completed, last 12 months by due date */
+    const months = []; for (let i = 11; i >= 0; i--) { const d = new Date(today.getFullYear(), today.getMonth() - i, 1); months.push(ymd(d).slice(0, 7)); }
+    const monthly = { labels: months.map(monthLabel), planned: months.map(() => 0), completed: months.map(() => 0) };
+    rows.forEach((r) => { const i = months.indexOf(r.date.slice(0, 7)); if (i < 0) return; monthly.planned[i] += 1; if (r.occ.status === 'Completed') monthly.completed[i] += 1; });
 
-    const breakdowns = {
-      labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-      count: [6, 9, 5, 8, 6, 7],
-      downtime: [21, 32.5, 14, 28, 19.5, 18.5]
-    };
+    /* PM status by equipment category */
+    const cat = new Map();
+    rows.forEach((r) => {
+      const c = (eqById.get(r.sch.equipmentId) || {}).category || 'Not specified'; if (!cat.has(c)) cat.set(c, { completed: 0, pending: 0, overdue: 0 });
+      const t = cat.get(c); if (r.occ.status === 'Completed') t.completed += 1; else if (r.status === 'Overdue') t.overdue += 1; else if (r.occ.status === 'Open') t.pending += 1;
+    });
+    const cats = Array.from(cat.keys()).sort();
+    const equipmentStatus = { labels: cats, completed: cats.map((c) => cat.get(c).completed), pending: cats.map((c) => cat.get(c).pending), overdue: cats.map((c) => cat.get(c).overdue) };
 
-    const equipment = [
-      { id: 'TR-101', name: 'Power Transformer 1600 kVA', category: 'Transformer', location: 'Substation 1' },
-      { id: 'HT-VCB-03', name: '11 kV VCB Panel', category: 'HT Switchgear', location: 'HT Room' },
-      { id: 'LT-PCC-01', name: 'LT PCC Incomer', category: 'LT Panel', location: 'Main Electrical Room' },
-      { id: 'MCC-204', name: 'Process MCC Panel', category: 'LT Panel', location: 'Process Area' },
-      { id: 'MTR-317', name: 'Cooling Water Pump Motor 90 kW', category: 'Motor', location: 'Utility Block' },
-      { id: 'DG-02', name: 'DG Set 750 kVA', category: 'DG Set', location: 'DG Yard' },
-      { id: 'UPS-05', name: 'UPS 60 kVA', category: 'UPS & Battery', location: 'Control Room' },
-      { id: 'EP-12', name: 'Earth Pit 12', category: 'Earthing', location: 'Substation 1' },
-      { id: 'CBL-HT-08', name: '11 kV Feeder Cable 08', category: 'Cable', location: 'Cable Trench B' }
-    ];
-    const eq = (id) => equipment.find((e) => e.id === id);
+    /* breakdown count and known downtime, last 6 months (unknown downtime is not counted as zero hours of fact: it is left out of the sum) */
+    const trend = safe(() => BdnService.getBreakdownTrend({}), null);
+    const breakdowns = trend ? { labels: trend.labels.slice(-6), count: trend.count.slice(-6), downtime: trend.downtimeHours.slice(-6) } : { labels: months.slice(-6).map(monthLabel), count: [0, 0, 0, 0, 0, 0], downtime: [0, 0, 0, 0, 0, 0] };
 
-    const recent = [
-      { offset: 0, eq: eq('MTR-317'), activity: 'Winding insulation test after trip', type: 'Breakdown', tech: 'S. Mehta', status: 'In Progress' },
-      { offset: -1, eq: eq('HT-VCB-03'), activity: 'VCB contact and spring-charge inspection', type: 'Preventive', tech: 'A. Sharma', status: 'Completed' },
-      { offset: -1, eq: eq('LT-PCC-01'), activity: 'Thermography scan of incomer and busbars', type: 'Inspection', tech: 'K. Desai', status: 'Completed' },
-      { offset: -2, eq: eq('TR-101'), activity: 'Oil sample collection for DGA', type: 'Testing', tech: 'R. Patel', status: 'Pending Review' },
-      { offset: -3, eq: eq('DG-02'), activity: 'Monthly no-load run and coolant check', type: 'Preventive', tech: 'M. Iyer', status: 'Completed' },
-      { offset: -4, eq: eq('UPS-05'), activity: 'Battery terminal cleaning and voltage log', type: 'Preventive', tech: 'A. Sharma', status: 'Completed' },
-      { offset: -5, eq: eq('EP-12'), activity: 'Earth resistance measurement', type: 'Testing', tech: 'K. Desai', status: 'Completed' },
-      { offset: -6, eq: eq('CBL-HT-08'), activity: 'Termination heating — corrective repair', type: 'Breakdown', tech: 'S. Mehta', status: 'Completed' }
-    ].map((r) => ({ ...r, date: Utils.addDays(today, r.offset) }));
+    const equipment = eqList.map((e) => ({ id: e.equipmentId, name: e.name || e.equipmentId, category: e.category || '', location: e.location || '' }));
 
-    const upcoming = [
-      { offset: 1, eq: eq('TR-101'), task: 'Oil level, BDV and Buchholz relay check', freq: 'Quarterly', priority: 'High' },
-      { offset: 2, eq: eq('HT-VCB-03'), task: 'Contact resistance and trip timing test', freq: 'Half-yearly', priority: 'High' },
-      { offset: 3, eq: eq('MTR-317'), task: 'Bearing greasing and vibration check', freq: 'Monthly', priority: 'Medium' },
-      { offset: 5, eq: eq('DG-02'), task: 'On-load test and battery check', freq: 'Monthly', priority: 'Medium' },
-      { offset: 8, eq: eq('UPS-05'), task: 'Battery bank health check', freq: 'Quarterly', priority: 'Medium' },
-      { offset: 12, eq: eq('LT-PCC-01'), task: 'Thermography and busbar torque check', freq: 'Annual', priority: 'Low' }
-    ].map((u) => ({ ...u, date: Utils.addDays(today, u.offset) }));
+    /* next 14 days of PM, from the scheduler */
+    const upcoming = safe(() => SchedService.getUpcomingPM(14), []).map((r) => {
+      const e = eqById.get(r.sch.equipmentId) || { equipmentId: r.sch.equipmentId, name: '' }; const dt = toDate(r.date);
+      return { date: dt, offset: Math.round((dt - toDate(todayStr)) / 86400000), eq: { id: e.equipmentId || r.sch.equipmentId, name: e.name || '' }, task: r.sch.templateName || r.sch.templateId || 'PM task', freq: r.sch.frequency || '', priority: e.criticality || 'Not set' };
+    }).slice(0, 8);
 
-    const notifications = [
-      { id: 'n1', level: 'danger', icon: 'alert', title: 'Breakdown reported', text: 'MTR-317 Cooling Water Pump Motor tripped on overload.', time: '25 min ago' },
-      { id: 'n2', level: 'warning', icon: 'clock', title: 'PM overdue', text: 'HT-VCB-03 contact inspection is 2 days overdue.', time: '2 hours ago' },
-      { id: 'n3', level: 'warning', icon: 'calendar', title: 'Test due tomorrow', text: 'TR-101 insulation resistance test is scheduled.', time: '5 hours ago' },
-      { id: 'n4', level: 'info', icon: 'bar-chart', title: 'Compliance report ready', text: 'November PM compliance summary is available.', time: 'Yesterday' }
-    ];
+    /* latest recorded activity, from the Equipment History timeline */
+    const typeOf = (e) => (e.sourceModule === 'ELECTRICAL_TESTING' || e.kind === 'tst' || e.kind === 'test' ? 'Testing' : e.kind === 'pm' ? 'Preventive' : (e.kind === 'breakdown' || /breakdown/i.test(e.eventType)) ? 'Breakdown' : 'Other');
+    const recent = safe(() => HistService.allEvents(), []).filter((e) => e.valid !== false && e.eventDate && e.eventDate <= todayStr && e.sourceModule !== 'EQUIPMENT_MASTER' && eqById.has(e.equipmentId))
+      .sort((a, b) => (b.eventTimestamp || b.eventDate).localeCompare(a.eventTimestamp || a.eventDate)).slice(0, 8).map((e) => {
+        const q = eqById.get(e.equipmentId); const dt = toDate(e.eventDate);
+        return { date: dt, offset: Math.round((dt - toDate(todayStr)) / 86400000), eq: { id: q.equipmentId, name: q.name || '' }, activity: e.eventTitle || e.eventType, type: typeOf(e), tech: e.executedBy || e.technician || 'Not recorded', status: e.result || e.status || 'Recorded' };
+      });
 
-    return {
-      today, monthly, equipmentStatus, breakdowns, equipment, recent, upcoming, notifications,
-      totals: { equipment: 482, equipmentAddedThisQuarter: 12, upcomingNext7Days: 36 },
-      previous: { pending: 12, overdue: 7 }
-    };
+    /* alerts from real records */
+    const notifications = [];
+    const st = safe(() => SchedService.stats(), null);
+    const openB = safe(() => BdnService.getBreakdowns({ open: true, valid: true }), []);
+    const critB = openB.filter((b) => b.priority === 'Critical');
+    if (critB.length) notifications.push({ id: 'n-crit', level: 'danger', icon: 'alert', title: 'Critical breakdown open', text: `${critB.length} critical breakdown(s) not yet closed: ${critB.slice(0, 3).map((b) => b.equipmentId).join(', ')}.`, time: 'Live' });
+    if (openB.length) notifications.push({ id: 'n-open', level: 'warning', icon: 'wrench', title: 'Open breakdowns', text: `${openB.length} breakdown(s) are open.`, time: 'Live' });
+    if (st && st.overdue) notifications.push({ id: 'n-pm', level: 'warning', icon: 'clock', title: 'PM overdue', text: `${st.overdue} scheduled PM task(s) are past due.`, time: 'Live' });
+    if (st && st.dueToday) notifications.push({ id: 'n-due', level: 'info', icon: 'calendar', title: 'PM due today', text: `${st.dueToday} PM task(s) are due today.`, time: 'Live' });
+    const tr = safe(() => TstService.getTestReports().filter((r) => ['Submitted', 'Under Review'].includes(r.status)), []);
+    if (tr.length) notifications.push({ id: 'n-tst', level: 'info', icon: 'bar-chart', title: 'Test reports awaiting review', text: `${tr.length} electrical test report(s) are waiting for review.`, time: 'Live' });
+
+    return { today, monthly, equipmentStatus, breakdowns, equipment, recent, upcoming, notifications };
   }
 
   /* ======================================================================
@@ -2468,7 +2461,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
       this.render();
     },
     render() {
-      $('#notifList').innerHTML = this.items.map((n) => `
+      $('#notifList').innerHTML = !this.items.length ? '<div class="notif"><div><p class="notif__title">No alerts</p><p class="notif__text">Alerts appear here when records need attention.</p></div></div>' : this.items.map((n) => `
         <div class="notif${this.read.has(n.id) ? '' : ' is-unread'}">
           <span class="notif__icon notif__icon--${n.level}">${Utils.icon(n.icon, 'icon--sm')}</span>
           <div>
@@ -2719,9 +2712,23 @@ tr.is-void{opacity:.55;text-decoration:line-through}
       document.addEventListener('emp:equipmentchange', () => { this.renderEquipment(); this.renderKpis(); });
 
       document.addEventListener('emp:themechange', () => Charts.build(this.data));
+      /* every stored record can change a figure: rebuild from the records when the dashboard is next shown (or now, if it is shown) */
+      this.dirty = false; this.timer = null;
+      const mark = () => { this.dirty = true; this.scheduleRefresh(); };
+      ['emp:pmchange', 'emp:schedchange', 'emp:execchange', 'emp:equipmentchange', 'emp:bdnchange', 'emp:histchange', 'emp:tstchange'].forEach((t) => document.addEventListener(t, mark));
       document.addEventListener('emp:routechange', (e) => {
-        if (e.detail.id === 'dashboard') Charts.resize();
+        if (e.detail.id === 'dashboard') { if (this.dirty) this.refresh(); else Charts.resize(); }
       });
+    },
+
+    scheduleRefresh() { clearTimeout(this.timer); this.timer = setTimeout(() => this.refresh(), 60); },
+    /* rebuild the figures in place (the Search and Notifications modules keep a reference to the same objects) */
+    refresh() {
+      this.dirty = false;
+      const fresh = buildLiveData(new Date());
+      Object.keys(fresh).forEach((k) => { if (Array.isArray(this.data[k]) && Array.isArray(fresh[k])) { this.data[k].length = 0; this.data[k].push(...fresh[k]); } else this.data[k] = fresh[k]; });
+      Notifications.render();
+      if (Router.current() === 'dashboard') { this.renderKpis(); this.renderUpcoming(); this.renderRecent(); Charts.build(this.data); } else this.dirty = true;
     },
 
     /* Equipment overview — live counts from the Equipment Master register */
@@ -2872,9 +2879,9 @@ tr.is-void{opacity:.55;text-decoration:line-through}
     },
 
     renderUpcoming() {
-      const priorityBadge = { High: 'danger', Medium: 'warning', Low: 'info' };
+      const priorityBadge = { Critical: 'danger', High: 'danger', Medium: 'warning', Low: 'info' };
       $('#upcomingCount').textContent = 'Next 14 days';
-      $('#upcomingList').innerHTML = this.data.upcoming.map((u) => `
+      $('#upcomingList').innerHTML = !this.data.upcoming.length ? '<li class="upcoming__item"><div class="upcoming__body"><p class="upcoming__title">No PM scheduled in the next 14 days.</p><p class="upcoming__meta"><span>Schedules are created in PM Scheduler.</span></p></div></li>' : this.data.upcoming.map((u) => `
         <li class="upcoming__item">
           <div class="date-tile">
             <strong>${Utils.formatDate(u.date, { day: 'numeric' })}</strong>
@@ -2885,16 +2892,16 @@ tr.is-void{opacity:.55;text-decoration:line-through}
             <p class="upcoming__meta"><span>${Utils.escape(u.task)}</span></p>
           </div>
           <div class="upcoming__end">
-            <span class="badge badge--${priorityBadge[u.priority]}">${Utils.escape(u.priority)}</span>
+            <span class="badge badge--${priorityBadge[u.priority] || 'plain'}">${Utils.escape(u.priority)}</span>
             <span>${Utils.relativeDays(u.offset)} · <span class="tag" style="padding:0 .4rem">${Utils.escape(u.freq)}</span></span>
           </div>
         </li>`).join('');
     },
 
     renderRecent() {
-      const statusBadge = { 'Completed': 'success', 'In Progress': 'info', 'Pending Review': 'warning' };
-      const typeBadge = { Preventive: 'teal', Breakdown: 'danger', Testing: 'info', Inspection: 'warning' };
-      $('#recentBody').innerHTML = this.data.recent.map((r) => `
+      const statusBadge = { 'Completed': 'success', 'Pass': 'success', 'Fail': 'danger', 'In Progress': 'info', 'Pending Review': 'warning', 'Requires Review': 'warning' };
+      const typeBadge = { Preventive: 'teal', Breakdown: 'danger', Testing: 'info', Inspection: 'warning', Other: 'info' };
+      $('#recentBody').innerHTML = !this.data.recent.length ? '<tr><td colspan="6" class="muted">No maintenance activity recorded yet.</td></tr>' : this.data.recent.map((r) => `
         <tr>
           <td>
             <div class="cell-main">${Utils.formatDate(r.date, { day: '2-digit', month: 'short', year: 'numeric' })}</div>
@@ -2905,9 +2912,9 @@ tr.is-void{opacity:.55;text-decoration:line-through}
             <div class="cell-sub">${Utils.escape(r.eq.name)}</div>
           </td>
           <td>${Utils.escape(r.activity)}</td>
-          <td><span class="badge badge--plain badge--${typeBadge[r.type]}">${Utils.escape(r.type)}</span></td>
+          <td><span class="badge badge--plain badge--${typeBadge[r.type] || 'info'}">${Utils.escape(r.type)}</span></td>
           <td><span class="tech"><span class="avatar" aria-hidden="true">${Utils.escape(Utils.initials(r.tech))}</span>${Utils.escape(r.tech)}</span></td>
-          <td><span class="badge badge--${statusBadge[r.status]}">${Utils.escape(r.status)}</span></td>
+          <td><span class="badge badge--${statusBadge[r.status] || 'info'}">${Utils.escape(r.status)}</span></td>
         </tr>`).join('');
     }
   };
@@ -16318,8 +16325,14 @@ tr.is-void{opacity:.55;text-decoration:line-through}
           const d = obj && obj.data; if (!d || typeof d !== 'object' || obj.app !== APP.name) { Toast.error('This file is not an Electrical Maintenance Pro backup.'); return; }
           const ks = Object.keys(d).filter((k) => /^(electrical_maintenance_|emp:)/.test(k) && typeof d[k] === 'string');
           if (!ks.length) { Toast.error('The backup contains no data.'); return; }
+          const badKeys = ks.filter((k) => { if (/^emp:/.test(k)) return false; try { JSON.parse(d[k]); return false; } catch (x) { return true; } });
+          if (badKeys.length) { Toast.error(`The backup is damaged (${badKeys.length} data set(s) are not valid). Nothing was changed.`); return; }
           if (!window.confirm(`Restore ${ks.length} data sets from this backup? Records saved in this browser will be replaced.`)) return;
-          try { this.keys().forEach((k) => localStorage.removeItem(k)); ks.forEach((k) => localStorage.setItem(k, d[k])); } catch (x) { Toast.error('Restore failed: browser storage is full.'); return; }
+          const prev = {}; this.keys().forEach((k) => { prev[k] = localStorage.getItem(k); });
+          try { this.keys().forEach((k) => localStorage.removeItem(k)); ks.forEach((k) => localStorage.setItem(k, d[k])); } catch (x) {
+            /* put back exactly what was here before, so a failed restore never loses data */
+            try { Object.keys(localStorage).filter((k) => /^(electrical_maintenance_|emp:)/.test(k)).forEach((k) => localStorage.removeItem(k)); Object.keys(prev).forEach((k) => localStorage.setItem(k, prev[k])); } catch (y) { /* nothing more can be done */ }
+            Toast.error('Restore failed: browser storage is full. Your current data was put back unchanged.'); return; }
           Toast.success('Backup restored. Reloading.'); setTimeout(() => location.reload(), 700);
         };
         rd.readAsText(f);
@@ -16376,6 +16389,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
 
   /* ---- Settings: About / updates / sample data ---- */
   const CHANGELOG = [
+    ['8.0.2', '2026-12-26', ['Main Dashboard now shows only real stored records (no demo figures); it refreshes when records change', 'Restore from backup checks every data set first and puts the old data back if the restore fails']],
     ['8.0.1', '2026-12-26', ['Fixed: printed Breakdown and Electrical Test reports came out blank', 'QA audit of Phase 8: print layout, persistence, PM test gate and responsive checks']],
     ['8.0.0', '2026-12-26', ['Electrical Testing module: Transformer, Motor, VCB, Relay, Cable and Earthing test reports', 'Test instrument register, approved criteria register, review and approval workflow, retest, corrective actions', 'Test results appear in Equipment History and can block PM completion when a linked test is mandatory']],
     ['7.2.0', '2026-12-25', ['Help section in English and Gujarati', 'Sidebar footer shows only the app version, in larger text']],
@@ -16412,7 +16426,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
      ====================================================================== */
   const App = {
     init() {
-      const data = buildSampleData(new Date());
+      const data = buildLiveData(new Date());
 
       Theme.init();
       Sidebar.init();
