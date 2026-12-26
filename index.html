@@ -1357,6 +1357,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
   body:has(#view-breakdown:not([hidden]) #bdReport) *{visibility:hidden}
   body:has(#view-breakdown:not([hidden]) #bdReport) #view-breakdown #bdReport,body:has(#view-breakdown:not([hidden]) #bdReport) #view-breakdown #bdReport *{visibility:visible}
   body:has(#view-breakdown:not([hidden]) #bdReport) #view-breakdown #bdReport{position:absolute;left:0;top:0;width:100%}
+  body:has(#bdReport) section.view#view-breakdown{display:block!important}
   #view-breakdown .exec-noprint{display:none!important}
   .rp-sign{display:flex;justify-content:space-between;margin-top:36px}.rp-sign span{border-top:1px solid #000;padding-top:4px;min-width:30%}
 }
@@ -1396,10 +1397,10 @@ tr.is-void{opacity:.55;text-decoration:line-through}
   body:has(#view-testing:not([hidden]) #tstReport) *{visibility:hidden}
   body:has(#view-testing:not([hidden]) #tstReport) #view-testing #tstReport,body:has(#view-testing:not([hidden]) #tstReport) #view-testing #tstReport *{visibility:visible}
   body:has(#view-testing:not([hidden]) #tstReport) #view-testing #tstReport{position:absolute;left:0;top:0;width:100%;border:0;box-shadow:none;padding:0}
+  body:has(#tstReport) section.view#view-testing{display:block!important}
   #view-testing .exec-noprint{display:none!important}
-  .tr-run{position:fixed;top:0;left:0;right:0;text-align:right;border-bottom:1px solid #999}
-  .tr-foot{position:fixed;bottom:0;left:0;right:0;margin:0}
-  .tr-page{padding-top:16px!important;padding-bottom:22px!important}
+  .tr-page{padding-top:0!important;padding-bottom:0!important}
+  .tr-run{border-bottom:1px solid #999;text-align:right;margin-bottom:6px}
   .tr-page .rp-sec{break-inside:auto}
 }
 
@@ -1760,7 +1761,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
      ====================================================================== */
   const APP = {
     name: 'Electrical Maintenance Pro',
-    version: '8.0.0',
+    version: '8.0.1',
     build: '2026-12-25',
     phase: 'Phase 8 · Electrical Testing',
     storagePrefix: 'emp:',
@@ -16375,6 +16376,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
 
   /* ---- Settings: About / updates / sample data ---- */
   const CHANGELOG = [
+    ['8.0.1', '2026-12-26', ['Fixed: printed Breakdown and Electrical Test reports came out blank', 'QA audit of Phase 8: print layout, persistence, PM test gate and responsive checks']],
     ['8.0.0', '2026-12-26', ['Electrical Testing module: Transformer, Motor, VCB, Relay, Cable and Earthing test reports', 'Test instrument register, approved criteria register, review and approval workflow, retest, corrective actions', 'Test results appear in Equipment History and can block PM completion when a linked test is mandatory']],
     ['7.2.0', '2026-12-25', ['Help section in English and Gujarati', 'Sidebar footer shows only the app version, in larger text']],
     ['7.1.0', '2026-12-25', ['Version number and update check in Settings', 'Sample data can be loaded and removed from Settings', 'Backup & Restore of all saved data', 'Breakdown QA fixes: closure re-check, invalid timestamps excluded']],
