@@ -1431,7 +1431,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
 .rpt-check{display:inline-flex;gap:6px;align-items:center;margin:4px 14px 4px 0}
 .rpt-actions{white-space:nowrap}
 .rpt-excl{color:var(--warning,#b87503);font-weight:600}
-.rpt-printhead{display:none}
+.rpt-printhead,.rpt-printfoot{display:none}
 @page{size:A4;margin:14mm 12mm 16mm}
 @media (max-width:700px){.rpt-period{margin-left:0;width:100%}.rpt-kpis{grid-template-columns:1fr 1fr}}
 @media print{
@@ -1441,6 +1441,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
   body:has(#view-reports) section.view#view-reports{display:block!important}
   #view-reports .rpt-noprint{display:none!important}
   #view-reports .rpt-printhead{display:block;margin-bottom:10px;border-bottom:2px solid #000;padding-bottom:6px;font-size:10pt}
+  #view-reports .rpt-printfoot{display:block;margin-top:10px;border-top:1px solid #000;padding-top:4px;font-size:8pt}
   .rpt-printtitle{font-size:14pt;font-weight:700}
   #view-reports .card{box-shadow:none;border:0;padding:0}
   #view-reports .table{font-size:8.5pt}
@@ -16505,7 +16506,13 @@ tr.is-void{opacity:.55;text-decoration:line-through}
     },
     calculateMTTR(rows) { const m = BdnService.mttrOf(rows); const valid = rows.filter((r) => r.valid).length; return { mttrMinutes: m.mttrMinutes, count: m.count, excluded: valid - m.count, basis: 'Repair duration (Repair Completed At \u2212 Repair Started At)', totalRepairMinutes: m.totalRepairMinutes }; },
     calculateMTBF(rows) { return BdnService.mtbfOf(rows); },
-    downtimeOf(rows) { const k = rows.filter((r) => r.valid && r.dt.totalMinutes !== null); return { totalMinutes: k.reduce((s, r) => s + r.dt.totalMinutes, 0), counted: k.length, unknown: rows.filter((r) => r.valid).length - k.length }; },
+    /* total known downtime; outages of the same equipment that overlap in time are counted once (union), per equipment */
+    downtimeOf(rows) {
+      const valid = rows.filter((r) => r.valid); const k = valid.filter((r) => r.dt.totalMinutes !== null); const by = new Map();
+      k.forEach((r) => { if (!by.has(r.b.equipmentId)) by.set(r.b.equipmentId, []); by.get(r.b.equipmentId).push(r); });
+      let total = 0; by.forEach((l) => { const spans = []; l.forEach((r) => RptSource.intervals(r.b.breakdownId).forEach((i) => { if (i.intervalType === 'Equipment Outage' && i.endAt) spans.push(i); })); total += spans.length ? BdnTime.unionMinutes(spans) : l.reduce((s, r) => s + r.dt.totalMinutes, 0); });
+      return { totalMinutes: total, counted: k.length, unknown: valid.length - k.length };
+    },
     /* Availability for one equipment over [from, to]; returns a percentage or an "Insufficient Data" reason */
     calculateEquipmentAvailability(eq, from, to) {
       const no = (reason) => ({ pct: null, reason, label: 'Insufficient Data' });
@@ -16640,7 +16647,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
   const bdDt = (rows) => rows.reduce((s, r) => s + (r.downtimeMin || 0), 0);
   const bdGroupRows = (rows, keyFn) => rCount(rows, keyFn).map((x) => ({ key: x.key, count: x.count, downtimeMin: x.rows.filter((r) => r.downtimeMin !== null).reduce((s, r) => s + r.downtimeMin, 0), unknown: x.rows.filter((r) => r.downtimeMin === null).length, open: x.rows.filter((r) => !BDN.OPEN_EXCLUDE.includes(r.status)).length }));
   const bdGroupCols = (first) => [rC('key', first), rC('count', 'Breakdowns', 'int'), rC('downtimeMin', 'Known Downtime (min)', 'min'), rC('unknown', 'Without downtime data', 'int'), rC('open', 'Open', 'int')];
-  const bdNote = ['Cancelled and invalid breakdowns are excluded. Downtime is the Phase 7 outage total; breakdowns with no completed outage interval are counted separately and not treated as zero.'];
+  const bdNote = ['Cancelled and invalid breakdowns are excluded. Downtime is the Phase 7 outage total; breakdowns with no completed outage interval are counted separately and not treated as zero. Overlapping outages of the same equipment are counted once in totals.'];
   rDef('breakdown', 'bd-register', 'Breakdown Register', 'All valid breakdown records.', (f) => ({ columns: bdCols, rows: RptCalc.sortReportData(rStatus(rBdRows(f), f), 'reportedDate', 'desc'), notes: bdNote }));
   rDef('breakdown', 'bd-frequency', 'Breakdown Frequency Report', 'Breakdowns per month.', (f) => { const rows = rBdRows(f); const m = rMonthRows(f, (mm) => { const l = rows.filter((r) => r.occurredDate.slice(0, 7) === mm); return { count: l.length, downtimeMin: l.filter((r) => r.downtimeMin !== null).reduce((s, r) => s + r.downtimeMin, 0) }; }); return { columns: [rC('label', 'Month'), rC('count', 'Breakdowns', 'int'), rC('downtimeMin', 'Known Downtime (min)', 'min')], rows: m, chart: { type: 'line', labels: m.map((x) => x.label), data: m.map((x) => x.count) }, notes: bdNote }; });
   rDef('breakdown', 'bd-equipment', 'Equipment-wise Breakdown Report', 'Breakdowns per equipment.', (f) => ({ columns: bdGroupCols('Equipment'), rows: bdGroupRows(rBdRows(f), (r) => r.equipmentId + ' \u2013 ' + r.equipmentName), notes: bdNote }));
@@ -16981,7 +16988,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
     summary(res) { return res.summary && res.summary.length ? BdnUI.sec('Summary', BdnUI.kv(res.summary.map(([k, v]) => [esc(k), esc(String(v))]))) : ''; },
     reportBody(res) {
       if (res.error) return `<section class="card ex-pad"><p class="rpt-err" role="alert">${esc(res.error)}</p></section>`;
-      return `${this.printHead(res)}${this.summary(res)}${res.chart ? `<div class="hs-charts">${this.chartCard('rptc', res.title)}</div>` : ''}${BdnUI.sec(esc(res.title), `${res.excluded ? `<p class="rpt-excl">${res.excluded} record(s) were excluded because required data is missing (see notes).</p>` : ''}${this.table(res)}`, this.tools(res))}${this.notes(res)}`;
+      return `${this.printHead(res)}${this.summary(res)}${res.chart ? `<div class="hs-charts">${this.chartCard('rptc', res.title)}</div>` : ''}${BdnUI.sec(esc(res.title), `${res.excluded ? `<p class="rpt-excl">${res.excluded} record(s) were excluded because required data is missing (see notes).</p>` : ''}${this.table(res)}`, this.tools(res))}${this.notes(res)}<div class="rpt-printfoot">End of report \u2013 ${res.rows.length} row(s) \u2013 ${esc(res.title)} \u2013 generated ${esc(new Date().toLocaleDateString())}. Figures are calculated from stored records; blank cells were not recorded.</div>`;
     }
   };
 
@@ -17060,7 +17067,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
     /* ---- saved reports ---- */
     savedPage() {
       const l = RptSaved.list(); const bad = RptSaved.corrupt();
-      const rows = l.map((x) => `<tr><td>${esc(x.name)}</td><td>${esc(x.kind === 'builder' ? 'Custom (' + (RptBuilder.SOURCES[x.source] ? RptBuilder.SOURCES[x.source].label : x.source) + ')' : ((RptEngine.find(x.reportId) || {}).title || 'Report removed'))}</td><td>${esc(x.schedule.frequency)}${x.schedule.frequency !== 'None' ? ' <span class="badge badge--warning">not automatic</span>' : ''}</td><td>${esc((x.updatedAt || x.createdAt || '').slice(0, 10))}</td><td class="rpt-actions">${BdnUI.btn('s-open', 'Open', 'eye', 'ghost', `data-id="${esc(x.id)}"`)}${BdnUI.btn('s-edit', 'Edit', 'edit', 'ghost', `data-id="${esc(x.id)}"`)}${BdnUI.btn('s-del', 'Delete', 'trash', 'ghost', `data-id="${esc(x.id)}"`)}</td></tr>`);
+      const rows = l.map((x) => `<tr><td>${esc(x.name)}</td><td>${esc(x.kind === 'builder' ? 'Custom (' + (RptBuilder.SOURCES[x.source] ? RptBuilder.SOURCES[x.source].label : x.source) + ')' : ((RptEngine.find(x.reportId) || {}).title || 'Report removed'))}</td><td>${esc(x.schedule.frequency)}${x.schedule.frequency !== 'None' ? ' <span class="badge badge--warning">not automatic</span>' : ''}</td><td>${esc((x.updatedAt || x.createdAt || '').slice(0, 10))}</td><td class="rpt-actions">${BdnUI.btn('s-open', 'Open', 'eye', 'ghost', `data-id="${esc(x.id)}"`)}${BdnUI.btn('s-edit', 'Edit', 'edit', 'ghost', `data-id="${esc(x.id)}"`)}${BdnUI.btn('s-dup', 'Duplicate', 'file-text', 'ghost', `data-id="${esc(x.id)}"`)}${BdnUI.btn('s-del', 'Delete', 'trash', 'ghost', `data-id="${esc(x.id)}"`)}</td></tr>`);
       this.shell('saved', 'SAVED REPORTS', 'Saved report definitions (filters, columns and schedule settings). No data is stored.', `${bad ? '<section class="card ex-pad"><p class="rpt-err" role="alert">The saved-report storage could not be read. It was not changed.</p></section>' : ''}<section class="card ex-pad"><p class="rpt-banner" role="note">${esc(this.scheduleBanner)}</p></section>${BdnUI.sec('Saved report definitions', BdnUI.tbl(['Name', 'Report', 'Schedule setting', 'Updated', 'Actions'], rows, BdnUI.empty('file-text', 'No saved reports', 'Open a report or the builder and choose Save report.')))}`);
     },
     /* ---- events ---- */
@@ -17091,6 +17098,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
       else if (a === 'save') this.saveDialog();
       else if (a === 's-open') this.openSaved(el.dataset.id);
       else if (a === 's-edit') this.editSaved(el.dataset.id);
+      else if (a === 's-dup') this.duplicateSaved(el.dataset.id);
       else if (a === 's-del') this.deleteSaved(el.dataset.id);
     },
     print() {
@@ -17119,6 +17127,10 @@ tr.is-void{opacity:.55;text-decoration:line-through}
     editSaved(id) {
       const x = RptSaved.list().find((y) => y.id === id); if (!x) return;
       this.dialog('Edit saved report', `<div class="field"><label class="field__label" for="sv_name">Name</label><input class="input" id="sv_name" maxlength="120" value="${esc(x.name)}"></div>${this.scheduleFields(x.schedule)}`, (m) => { const r = RptAPI.updateReportConfiguration(id, { name: $('#sv_name', m.el).value, schedule: this.readSchedule(m) }); if (!r.ok) return r.errors; Toast.success('Saved report updated.'); this.render(); return []; });
+    },
+    duplicateSaved(id) {
+      const x = RptSaved.list().find((y) => y.id === id); if (!x) return; const names = RptSaved.list().map((y) => y.name.toLowerCase()); let n = x.name + ' (copy)', i = 2; while (names.includes(n.toLowerCase())) { n = `${x.name} (copy ${i})`; i += 1; }
+      const r = RptAPI.saveReportConfiguration(Object.assign({}, x, { name: n })); if (r.ok) { Toast.success('Saved report duplicated.'); this.render(); } else Toast.error(r.errors.join(' '));
     },
     async deleteSaved(id) { const x = RptSaved.list().find((y) => y.id === id); if (!x) return; const ok = await ExecDlg.confirm('Delete saved report?', `<p>Only the saved definition <strong>${esc(x.name)}</strong> is removed. No maintenance data is affected.</p>`, 'Delete', 'danger'); if (!ok) return; const r = RptAPI.deleteReportConfiguration(id); if (r.ok) { Toast.success('Saved report deleted.'); this.render(); } else Toast.error(r.errors.join(' ')); }
   };
