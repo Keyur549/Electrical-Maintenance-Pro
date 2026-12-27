@@ -1404,6 +1404,52 @@ tr.is-void{opacity:.55;text-decoration:line-through}
   .tr-page .rp-sec{break-inside:auto}
 }
 
+/* Reports & Analytics (Phase 9) */
+.rpt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.rpt-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.rpt-period{margin-left:auto;font-size:.9rem}
+.rpt-hint{margin:8px 0 0;font-size:.8rem}
+.rpt-err{color:var(--danger,#c0392b);margin:8px 0 0;min-height:1em;font-weight:600}
+.rpt-err:empty{display:none}
+.rpt-banner{margin:0;padding:10px 12px;border-left:4px solid var(--warning,#d98e04);background:rgba(217,142,4,.1);border-radius:6px;font-size:.9rem}
+.rpt-kpis{margin:16px 0}
+.rpt-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+.rpt-kpi{text-decoration:none;color:inherit;display:flex;align-items:flex-start;min-height:84px}
+.rpt-kpi .stat__value{font-size:1.25rem;overflow-wrap:anywhere}
+.rpt-sub{display:block;font-size:.72rem;color:var(--muted);margin-top:2px}
+.rpt-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:16px}
+.rpt-card{text-decoration:none;color:inherit}
+.rpt-card:hover,.rpt-card:focus-visible{outline:2px solid var(--primary,#2563eb)}
+.rpt-page{display:block}
+.rpt-page .card{margin-bottom:16px}
+.rpt-tools{display:flex;flex-wrap:wrap;gap:8px}
+.rpt-sort{background:none;border:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;padding:0;text-align:left}
+.rpt-table td.is-num{text-align:right;font-variant-numeric:tabular-nums}
+.rpt-pager{display:flex;gap:12px;align-items:center;justify-content:center;margin:10px 0}
+.rpt-list li{margin:6px 0}
+.rpt-cols{border:1px solid var(--border,#ccd);border-radius:8px;padding:10px;margin:12px 0}
+.rpt-check{display:inline-flex;gap:6px;align-items:center;margin:4px 14px 4px 0}
+.rpt-actions{white-space:nowrap}
+.rpt-excl{color:var(--warning,#b87503);font-weight:600}
+.rpt-printhead{display:none}
+@page{size:A4;margin:14mm 12mm 16mm}
+@media (max-width:700px){.rpt-period{margin-left:0;width:100%}.rpt-kpis{grid-template-columns:1fr 1fr}}
+@media print{
+  body:has(#view-reports:not([hidden])) *{visibility:hidden}
+  body:has(#view-reports:not([hidden])) #view-reports .rpt-page,body:has(#view-reports:not([hidden])) #view-reports .rpt-page *{visibility:visible}
+  body:has(#view-reports:not([hidden])) #view-reports .rpt-page{position:absolute;left:0;top:0;width:100%}
+  body:has(#view-reports) section.view#view-reports{display:block!important}
+  #view-reports .rpt-noprint{display:none!important}
+  #view-reports .rpt-printhead{display:block;margin-bottom:10px;border-bottom:2px solid #000;padding-bottom:6px;font-size:10pt}
+  .rpt-printtitle{font-size:14pt;font-weight:700}
+  #view-reports .card{box-shadow:none;border:0;padding:0}
+  #view-reports .table{font-size:8.5pt}
+  #view-reports thead{display:table-header-group}
+  #view-reports tr{break-inside:avoid}
+  .rpt-sort{color:#000}
+  .hs-charts{break-inside:avoid}
+}
+
 </style>
   <script>
     /* Apply saved theme / sidebar state before first paint (prevents flash). */
@@ -1761,9 +1807,9 @@ tr.is-void{opacity:.55;text-decoration:line-through}
      ====================================================================== */
   const APP = {
     name: 'Electrical Maintenance Pro',
-    version: '8.0.2',
-    build: '2026-12-25',
-    phase: 'Phase 8 · Electrical Testing',
+    version: '9.0.0',
+    build: '2026-12-27',
+    phase: 'Phase 9 · Reports & Analytics',
     storagePrefix: 'emp:',
     dataProvider: 'local',          // 'local' now · switch to 'firebase' once the adapter is implemented
     defaultRoute: 'dashboard',
@@ -2010,7 +2056,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
       ]
     },
     {
-      id: 'reports', label: 'Reports & Analytics', icon: 'bar-chart', group: 'Insights',
+      id: 'reports', label: 'Reports & Analytics', icon: 'bar-chart', group: 'Insights', custom: true,
       short: 'Compliance and reliability reports',
       description: 'Management reports and analytics covering PM compliance, downtime, reliability and equipment performance.',
       keywords: ['report', 'compliance', 'export', 'pdf', 'excel', 'analysis', 'kpi'],
@@ -16238,6 +16284,865 @@ tr.is-void{opacity:.55;text-decoration:line-through}
     api.exportTestReportCSV = (id) => TstService.exportTestReportCSV(id); api.constants = TST; api.categories = TST_CATS; return Object.freeze(api);
   })();
 
+  /* ======================================================================
+     REPORTS & ANALYTICS (PHASE 9)
+     ----------------------------------------------------------------------
+     Read-only. Every figure is computed from the stored records of Phases 2-8.
+     The only data this module writes is its own saved report configurations
+     (electrical_maintenance_saved_reports) and small preferences.
+     ====================================================================== */
+  const RPT = {
+    SCHEMA: 1,
+    KEYS: { saved: 'electrical_maintenance_saved_reports', prefs: 'electrical_maintenance_report_preferences' },
+    PAGE: 25,
+    USER: 'Admin User',
+    NAV: [['', 'Analytics Dashboard'], ['equipment', 'Equipment Reports'], ['pm', 'PM Reports'], ['breakdown', 'Breakdown Reports'], ['reliability', 'Downtime & Reliability'], ['testing', 'Electrical Testing Reports'],
+      ['cost', 'Maintenance Cost Reports'], ['team', 'Team Performance'], ['history', 'Equipment History Reports'], ['summary', 'Management Summary'], ['builder', 'Custom Report Builder'], ['saved', 'Saved Reports']],
+    PRESETS: [['all', 'All dates'], ['today', 'Today'], ['yesterday', 'Yesterday'], ['this-week', 'This Week'], ['last-week', 'Last Week'], ['this-month', 'This Month'], ['last-month', 'Last Month'], ['this-quarter', 'This Quarter'], ['this-year', 'This Year'], ['custom', 'Custom Date Range']],
+    SCHEDULE_FREQ: ['None', 'Daily', 'Weekly', 'Monthly', 'Quarterly'],
+    DEFAULT_FILTERS: { preset: 'all', from: '', to: '', department: '', location: '', area: '', category: '', equipmentId: '', criticality: '', engineer: '', technician: '', shift: '', status: '' },
+    COMPANY: 'Company name (set before printing)',
+    MAX_YEARS: 15,
+    /* approved wording used on every page that shows a formula */
+    DEFS: {
+      pm: 'PM Compliance (%) = Completed eligible PM occurrences \u00f7 Eligible PM occurrences \u00d7 100. Eligible = occurrences that are Completed, plus occurrences still Open whose due date is before today (overdue). Not eligible: future and due-today occurrences (not yet late), Skipped, Cancelled and Paused occurrences, and occurrences of cancelled schedules. These are shown as excluded counts, never counted as completed or overdue.',
+      mttr: 'MTTR (repair-duration basis, as defined in Breakdown Management) = total repair duration (Repair Completed At \u2212 Repair Started At) \u00f7 number of breakdowns with a valid repair duration. Breakdowns without both timestamps are excluded and counted.',
+      mtbf: 'MTBF = total operating hours between consecutive failures \u00f7 number of failure intervals, from the running-hour meter reading recorded at each breakdown. It is never estimated from calendar time.',
+      avail: 'Availability (%) = (Operating time \u2212 Downtime) \u00f7 Operating time \u00d7 100, where Operating time is the reporting period for equipment recorded as "3 Shifts (Continuous)" only. Overlapping outage intervals are counted once. If the schedule is not continuous, the period is open-ended or a downtime record is incomplete, the result is "Insufficient Data".',
+      cost: 'Costs are the amounts recorded on each breakdown. A cost that was never entered is "Not recorded" and is never treated as zero; the number of breakdowns without cost data is shown. Amounts in different currencies are never added together.',
+      test: 'Pass/Fail comes from the stored test result against approved criteria. A reading without approved criteria is "Requires Review", never Pass. A report counts as Passed only when it is Approved.'
+    }
+  };
+
+  const rpStr = (v) => (v === null || v === undefined ? '' : String(v).trim());
+  const rpPad = (n) => String(n).padStart(2, '0');
+  const rpYmd = (d) => `${d.getFullYear()}-${rpPad(d.getMonth() + 1)}-${rpPad(d.getDate())}`;
+  const rpParse = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(rpStr(s)); if (!m) return null; const d = new Date(+m[1], +m[2] - 1, +m[3]); return d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3] ? d : null; };
+  const rpValidDate = (s) => !!rpParse(s);
+  const rpToday = () => SchedDate.today();
+  const rpAddDays = (s, n) => { const d = rpParse(s); d.setDate(d.getDate() + n); return rpYmd(d); };
+  const rpDaysBetween = (a, b) => Math.round((rpParse(b) - rpParse(a)) / 864e5);
+  const rpFmtDate = (s) => (rpValidDate(s) ? s.split('-').reverse().join('-') : '');
+  const rpFmtNum = (n) => (typeof n === 'number' && Number.isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: 2 }) : '');
+  const rpNum = (v) => { if (v === null || v === undefined || v === '') return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
+  const rpRound = (n, p = 2) => (n === null || n === undefined || !Number.isFinite(n) ? null : Math.round(n * 10 ** p) / 10 ** p);
+  const rpPct = (a, b) => (b > 0 ? rpRound((a / b) * 100, 1) : null);
+  const rpMinText = (m) => { if (m === null || m === undefined) return ''; const h = Math.floor(m / 60), r = Math.round(m % 60); return h ? `${h} h ${r} min` : `${r} min`; };
+  const rpHours = (m) => (m === null || m === undefined ? null : rpRound(m / 60, 2));
+  const rpSafe = (fn, fb) => { try { return fn(); } catch (e) { console.warn('[Reports] data source could not be read', e); return fb; } };
+  const rpEq = (a, b) => rpStr(a).toLowerCase() === rpStr(b).toLowerCase();
+
+  /* ---- reporting period ------------------------------------------------ */
+  function rpPeriod(f) {
+    f = Object.assign({}, RPT.DEFAULT_FILTERS, f || {}); const today = rpToday(); const t = rpParse(today); let from = '', to = '', label = 'All dates';
+    const mon = (d) => { const x = new Date(d); const k = (x.getDay() + 6) % 7; x.setDate(x.getDate() - k); return x; };
+    switch (f.preset) {
+      case 'today': from = to = today; label = 'Today'; break;
+      case 'yesterday': from = to = rpAddDays(today, -1); label = 'Yesterday'; break;
+      case 'this-week': { const s = mon(t); from = rpYmd(s); to = rpAddDays(from, 6); label = 'This Week'; break; }
+      case 'last-week': { const s = mon(t); s.setDate(s.getDate() - 7); from = rpYmd(s); to = rpAddDays(from, 6); label = 'Last Week'; break; }
+      case 'this-month': from = rpYmd(new Date(t.getFullYear(), t.getMonth(), 1)); to = rpYmd(new Date(t.getFullYear(), t.getMonth() + 1, 0)); label = 'This Month'; break;
+      case 'last-month': from = rpYmd(new Date(t.getFullYear(), t.getMonth() - 1, 1)); to = rpYmd(new Date(t.getFullYear(), t.getMonth(), 0)); label = 'Last Month'; break;
+      case 'this-quarter': { const q = Math.floor(t.getMonth() / 3) * 3; from = rpYmd(new Date(t.getFullYear(), q, 1)); to = rpYmd(new Date(t.getFullYear(), q + 3, 0)); label = 'This Quarter'; break; }
+      case 'this-year': from = `${t.getFullYear()}-01-01`; to = `${t.getFullYear()}-12-31`; label = 'This Year'; break;
+      case 'custom': from = rpStr(f.from); to = rpStr(f.to); label = 'Custom'; break;
+      default: from = ''; to = ''; label = 'All dates';
+    }
+    const out = { from, to, label, error: '' };
+    if (f.preset === 'custom') {
+      if (from && !rpValidDate(from)) out.error = 'From Date is not a valid date.';
+      else if (to && !rpValidDate(to)) out.error = 'To Date is not a valid date.';
+      else if (from && to && from > to) out.error = 'From Date cannot be after To Date.';
+      else if (from && to && rpDaysBetween(from, to) > RPT.MAX_YEARS * 366) out.error = `The period cannot be longer than ${RPT.MAX_YEARS} years.`;
+      else if (!from && !to) out.error = 'Enter at least one date for a custom period.';
+    }
+    out.text = out.error ? '' : (from || to ? `${label}: ${from ? rpFmtDate(from) : 'start of records'} to ${to ? rpFmtDate(to) : 'today'}` : 'All dates (no period filter)');
+    return out;
+  }
+  const rpInRange = (date, p) => { if (!date) return !p.from && !p.to; if (p.from && date < p.from) return false; if (p.to && date > p.to) return false; return true; };
+
+  /* ---- preferences and filter persistence (only this module's own key) ---- */
+  const RptPrefs = {
+    read() { try { const v = JSON.parse(localStorage.getItem(RPT.KEYS.prefs) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } },
+    write(o) { try { localStorage.setItem(RPT.KEYS.prefs, JSON.stringify(Object.assign({ schemaVersion: RPT.SCHEMA }, o))); return true; } catch (e) { return false; } },
+    filters() { const p = this.read(); const f = Object.assign({}, RPT.DEFAULT_FILTERS); if (p.filters && typeof p.filters === 'object') Object.keys(f).forEach((k) => { if (typeof p.filters[k] === 'string') f[k] = p.filters[k]; }); if (rpPeriod(f).error) return Object.assign({}, RPT.DEFAULT_FILTERS); return f; },
+    saveFilters(f) { const p = this.read(); p.filters = f; return this.write(p); }
+  };
+
+  /* permission layer: no authentication exists in this app, so it only reads the stored role name and never grants more than the current user already has */
+  const RptAccess = {
+    ROLES: { 'Main Admin': ['*'], 'Maintenance Manager': ['view', 'export', 'team', 'breakdown', 'pm', 'save'], 'Engineer': ['view', 'export', 'breakdown', 'testing', 'save'], 'Technician': ['view', 'pm'] },
+    role() { try { const r = JSON.parse(localStorage.getItem('electrical_maintenance_current_role') || 'null'); return r && this.ROLES[r] ? r : 'Main Admin'; } catch (e) { return 'Main Admin'; } },
+    can(action) { const l = this.ROLES[this.role()] || []; return l.includes('*') || l.includes(action); }
+  };
+  /* ---- read-only data access: every function returns plain copies, nothing is ever written back ---- */
+  const RptData = {
+    eqAll() { return rpSafe(() => EquipmentService.getEquipment({ includeArchived: true }), []); },
+    eqIndex() { const m = new Map(); this.eqAll().forEach((e) => { m.set(e.equipmentId, e); if (e.id) m.set(e.id, e); }); return m; },
+    /* equipment that match the equipment-level filters; null means "no equipment filter is active" */
+    scope(f) {
+      f = Object.assign({}, RPT.DEFAULT_FILTERS, f || {});
+      const keys = ['department', 'location', 'area', 'category', 'equipmentId', 'criticality'];
+      const active = keys.some((k) => f[k]);
+      if (!active) return null;
+      const ids = new Set(); this.eqAll().forEach((e) => { if (keys.every((k) => !f[k] || rpEq(k === 'equipmentId' ? e.equipmentId : e[k], f[k]))) ids.add(e.equipmentId); });
+      return ids;
+    },
+    inScope(ids, equipmentId, eqIdx) { if (!ids) return true; if (ids.has(equipmentId)) return true; const e = eqIdx && eqIdx.get(equipmentId); return !!(e && ids.has(e.equipmentId)); },
+    /* attribute lists for the filter drop-downs (values that really exist in the records) */
+    options() {
+      const eq = this.eqAll(); const u = (fn) => Array.from(new Set(eq.map(fn).map(rpStr).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+      const people = new Set(); eq.forEach((e) => { [e.responsibleEngineer, e.responsibleTechnician].forEach((x) => rpStr(x) && people.add(rpStr(x))); });
+      const eng = new Set(), tech = new Set(); eq.forEach((e) => { rpStr(e.responsibleEngineer) && eng.add(rpStr(e.responsibleEngineer)); rpStr(e.responsibleTechnician) && tech.add(rpStr(e.responsibleTechnician)); });
+      rpSafe(() => SchedService.occurrenceRows({ includeCancelledSchedules: true }), []).forEach((r) => { [r.occ.assignedEngineer, r.sch.assignedEngineer].forEach((x) => rpStr(x) && eng.add(rpStr(x))); [r.occ.assignedTechnician, r.sch.assignedTechnician].forEach((x) => rpStr(x) && tech.add(rpStr(x))); });
+      rpSafe(() => BdnService.derived(), []).forEach((r) => { rpStr(r.b.responsibleEngineer) && eng.add(rpStr(r.b.responsibleEngineer)); rpStr(r.b.assignedTechnician) && tech.add(rpStr(r.b.assignedTechnician)); });
+      return { department: u((e) => e.department), location: u((e) => e.location), area: u((e) => e.area), category: u((e) => e.category), equipment: eq.map((e) => [e.equipmentId, e.equipmentName]).sort((a, b) => a[0].localeCompare(b[0])), engineer: Array.from(eng).sort(), technician: Array.from(tech).sort(), shift: ['General Shift', '2 Shifts', '3 Shifts (Continuous)', 'Standby / As Required'] };
+    },
+    ratingOf(e) { return rpSafe(() => ratingInfo(e).label, ''); },
+    eqRow(e) {
+      return { equipmentId: e.equipmentId, equipmentName: e.equipmentName || '', category: e.category || '', location: e.location || '', department: e.department || '', area: e.area || '', manufacturer: e.manufacturer || '', model: e.modelNumber || '', rating: this.ratingOf(e), commissioningDate: rpValidDate(e.commissioningDate) ? e.commissioningDate : '', installationDate: rpValidDate(e.installationDate) ? e.installationDate : '',
+        criticality: e.criticality || '', status: e.archived ? 'Archived' : (e.status || ''), responsible: e.responsibleEngineer || e.responsibleTechnician || '', warrantyExpiry: rpValidDate(e.warrantyExpiry) ? e.warrantyExpiry : '', nextMaintenanceDue: rpValidDate(e.nextMaintenanceDue) ? e.nextMaintenanceDue : '', condition: e.operatingCondition || '', shift: e.operatingShift || '', archived: !!e.archived, src: { module: 'Equipment Master', id: e.equipmentId } };
+    },
+    /* equipment rows after every equipment-level filter (archived equipment only when asked for) */
+    equipment(f, opts) {
+      opts = opts || {}; const ids = this.scope(f); const out = [];
+      this.eqAll().forEach((e) => { if (e.archived && !opts.includeArchived) return; if (ids && !ids.has(e.equipmentId)) return; out.push(this.eqRow(e)); });
+      return out;
+    },
+    /* PM occurrences, one row each */
+    pm(f) {
+      f = f || {}; const p = rpPeriod(f); const ids = this.scope(f); const ix = this.eqIndex(); const out = [];
+      rpSafe(() => SchedService.occurrenceRows({ includeCancelledSchedules: true }), []).forEach((r) => {
+        const sch = r.sch, occ = r.occ; const e = ix.get(sch.equipmentId) || {}; if (!rpInRange(r.date, p) || !this.inScope(ids, sch.equipmentId, ix)) return;
+        const eng = rpStr(occ.assignedEngineer) || rpStr(sch.assignedEngineer), tech = rpStr(occ.assignedTechnician) || rpStr(sch.assignedTechnician);
+        if (f.engineer && !rpEq(eng, f.engineer)) return; if (f.technician && !rpEq(tech, f.technician)) return;
+        out.push({ scheduleId: sch.scheduleId, occurrenceId: occ.occurrenceId, equipmentId: sch.equipmentId, equipmentName: e.equipmentName || (sch.equipmentSnapshot || {}).equipmentName || '', category: e.category || '', department: e.department || '', location: e.location || '',
+          template: (sch.templateSnapshot || {}).templateName || sch.templateId || '', frequency: sch.frequency || '', date: r.date, completionDate: occ.completionDate || '', engineer: eng, technician: tech, status: r.status, occStatus: occ.status, schStatus: sch.status || '',
+          completionRef: occ.completionRef || '', src: { module: 'PM Scheduler', id: occ.occurrenceId || sch.scheduleId } });
+      });
+      return out;
+    },
+    executions(f) {
+      f = f || {}; const p = rpPeriod(f); const ids = this.scope(f); const ix = this.eqIndex(); const out = [];
+      rpSafe(() => ExecService.getPMExecutions(), []).forEach((x) => {
+        const date = rpValidDate(x.completionDate) ? x.completionDate : (rpValidDate(x.scheduledDate) ? x.scheduledDate : ''); if (!rpInRange(date, p) || !this.inScope(ids, x.equipmentId, ix)) return;
+        const e = ix.get(x.equipmentId) || {}; const eng = rpStr(x.executedBy), tech = rpStr(x.technician); if (f.engineer && !rpEq(eng, f.engineer)) return; if (f.technician && !rpEq(tech, f.technician)) return;
+        const acts = Array.isArray(x.activities) ? x.activities : [];
+        out.push({ executionId: x.executionId, scheduleId: x.scheduleId, occurrenceId: x.occurrenceId, equipmentId: x.equipmentId, equipmentName: e.equipmentName || (x.equipmentSnapshot || {}).equipmentName || '', department: e.department || '', category: e.category || '', date, scheduledDate: x.scheduledDate || '', originalDueDate: x.originalDueDate || '', completionDate: rpValidDate(x.completionDate) ? x.completionDate : '',
+          status: x.status, executedBy: eng, technician: tech, durationMin: x.totalActiveDuration ? Math.round(x.totalActiveDuration / 60) : null, template: (x.templateSnapshot || {}).templateName || x.templateId || '', activities: acts, notOk: acts.filter((a) => a.result === 'Not OK').length, checked: acts.filter((a) => a.result === 'OK' || a.result === 'Not OK').length, src: { module: 'PM Execution', id: x.executionId } });
+      });
+      return out;
+    },
+    pmActions(f) {
+      f = f || {}; const ids = this.scope(f); const ix = this.eqIndex(); const out = [];
+      rpSafe(() => ExecService.getCorrectiveActions(), []).forEach((a) => {
+        if (!this.inScope(ids, a.equipmentId, ix)) return; const date = (a.createdAt || '').slice(0, 10); if (!rpInRange(date, rpPeriod(f))) return; const e = ix.get(a.equipmentId) || {};
+        out.push({ actionId: a.actionId, source: 'PM Execution', equipmentId: a.equipmentId, equipmentName: a.equipmentName || e.equipmentName || '', problem: a.problemTitle, action: a.recommendedAction, priority: a.priority, engineer: a.assignedEngineer || '', technician: a.assignedTechnician || '', target: a.targetDate || '', status: a.status, pending: ['Open', 'Assigned', 'In Progress', 'Deferred'].includes(a.status), completed: ['Completed', 'Closed'].includes(a.status), date, completedAt: (a.completedAt || '').slice(0, 10), department: e.department || '', src: { module: 'PM Execution', id: a.actionId } });
+      });
+      return out;
+    },
+    testActions(f) {
+      f = f || {}; const ids = this.scope(f); const ix = this.eqIndex(); const out = [];
+      rpSafe(() => TstService.getTestCorrectiveActions(), []).forEach((a) => {
+        if (!this.inScope(ids, a.equipmentId, ix)) return; const date = (a.createdAt || '').slice(0, 10); if (!rpInRange(date, rpPeriod(f))) return; const e = ix.get(a.equipmentId) || {};
+        out.push({ actionId: a.actionId, source: 'Electrical Testing', equipmentId: a.equipmentId, equipmentName: e.equipmentName || '', problem: a.problem || a.failedParameter || a.parameterName || '', action: a.action || '', priority: a.priority || '', engineer: a.responsible || '', technician: '', target: a.targetDate || '', status: a.status, pending: ['Open', 'In Progress'].includes(a.status), completed: a.status === 'Completed', date, completedAt: (a.completedAt || '').slice(0, 10), department: e.department || '', src: { module: 'Electrical Testing', id: a.actionId } });
+      });
+      return out;
+    },
+    actions(f) { return this.pmActions(f).concat(this.testActions(f)); },
+    /* breakdown rows (Phase 7 derived rows) with the equipment/people filters applied */
+    breakdowns(f, opts) {
+      f = f || {}; opts = opts || {}; const p = rpPeriod(f); const ids = this.scope(f); const ix = this.eqIndex(); const out = [];
+      rpSafe(() => BdnService.derived(), []).forEach((r) => {
+        const b = r.b; if (!rpInRange(r.date, p) || !this.inScope(ids, b.equipmentId, ix)) return; if (f.engineer && !rpEq(b.responsibleEngineer, f.engineer)) return; if (f.technician && !rpEq(b.assignedTechnician, f.technician)) return; if (f.shift && !rpEq(b.workShift, f.shift)) return;
+        if (!r.valid && !opts.includeInvalid) return; out.push(r);
+      });
+      return out;
+    },
+    bdRow(r) {
+      const b = r.b; const e = this.eqIndex().get(b.equipmentId) || {}; const rep = rpSafe(() => BdnService.children('repair', b.breakdownId), []); const cost = rpSafe(() => BdnService.getCost(b.breakdownId), null);
+      return { breakdownId: b.breakdownId, equipmentId: b.equipmentId, equipmentName: e.equipmentName || (b.equipmentSnapshot || {}).equipmentName || '', reportedDate: (b.reportedAt || b.occurredAt || '').slice(0, 10), occurredDate: r.date, category: b.breakdownCategory || '', priority: b.priority || '', rootCause: (r.rca && (r.rca.rootCause || r.rca.failureMode)) || '', causeGroup: r.group || '', engineer: b.responsibleEngineer || '', technician: b.assignedTechnician || '',
+        repair: rep.map((x) => x.workPerformed || x.faultIdentified || '').filter(Boolean).join('; '), repairTypes: rep.map((x) => x.repairType).filter(Boolean), restoredAt: b.restoredAt || '', closedAt: b.closedAt || '', status: b.status, downtimeMin: r.dt.totalMinutes, department: b.department || e.department || '', repairMin: r.m.repairDuration, waitingMin: r.m.waiting ? r.m.waiting.totalMinutes : null, responseMin: r.m.responseTime,
+        temporary: rep.some((x) => x.repairType === 'Temporary Repair'), permanent: rep.some((x) => x.repairType === 'Permanent Repair'), cost, valid: r.valid, runningHours: b.runningHours, src: { module: 'Breakdown Management', id: b.breakdownId } };
+    },
+    tests(f) {
+      f = f || {}; const p = rpPeriod(f); const ids = this.scope(f); const ix = this.eqIndex(); const out = [];
+      rpSafe(() => TstService.getTestReports(), []).forEach((r) => {
+        if (!rpInRange(r.testDate, p) || !this.inScope(ids, r.equipmentId, ix)) return; if (f.engineer && !rpEq(r.testingEngineer, f.engineer)) return; const e = ix.get(r.equipmentId) || {};
+        out.push({ r, reportId: r.reportId, id: r.id, category: r.category, equipmentId: r.equipmentId, equipmentName: e.equipmentName || '', department: e.department || '', testDate: r.testDate, status: r.status, overall: r.overall || '', engineer: r.testingEngineer || '', approvedBy: r.approvedBy || '', retestOf: r.retestOf || '', src: { module: 'Electrical Testing', id: r.reportId } });
+      });
+      return out;
+    },
+    testParams(reports) {
+      const out = []; reports.forEach((t) => { rpSafe(() => TstService.getParameters(t.id), []).forEach((p) => out.push({ reportId: t.reportId, category: t.category, equipmentId: t.equipmentId, equipmentName: t.equipmentName, testDate: t.testDate, reportStatus: t.status, section: p.section, sectionName: rpSafe(() => tstSecName(t.category, p.section), p.section), parameter: p.name || p.rowKey, phase: p.phase || '', reading: p.reading, unit: p.unit || '', min: p.min, max: p.max, result: p.result || '', basis: p.basis || '', rowKey: p.rowKey, src: { module: 'Electrical Testing', id: t.reportId } })); });
+      return out;
+    },
+    instruments() { return rpSafe(() => TstService.getTestInstruments(), []); },
+    history(f) {
+      f = f || {}; const p = rpPeriod(f); const ids = this.scope(f); const ix = this.eqIndex(); const out = []; const seen = new Set();
+      rpSafe(() => HistService.allEvents(), []).forEach((e) => {
+        if (e.valid === false || !rpInRange(e.eventDate, p)) return; const eq = ix.get(e.equipmentId); if (!eq || !this.inScope(ids, eq.equipmentId, ix)) return;
+        const key = [e.sourceModule, e.sourceRecordId || e.id, e.eventType, e.eventDate, e.eventTime].join('|'); if (seen.has(key)) return; seen.add(key);
+        out.push({ equipmentId: eq.equipmentId, equipmentName: eq.equipmentName || '', date: e.eventDate, time: e.eventTime || '', type: e.eventType, title: e.eventTitle || '', description: e.description || '', module: e.sourceModule || '', recordId: e.sourceRecordId || e.id, reference: e.sourceReference || '', by: e.executedBy || e.technician || '', result: e.result || e.status || '', downtime: e.downtime || '', src: { module: e.sourceModule || 'Equipment History', id: e.sourceRecordId || e.id } });
+      });
+      return out.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+    }
+  };
+  /* ---- formulas (read-only) ---------------------------------------------------------------- */
+  const RptCalc = {
+    /* PM Compliance. See RPT.DEFS.pm for the exact definition shown to users. */
+    calculatePMCompliance(rows, today) {
+      today = today || rpToday(); const x = { total: rows.length, completed: 0, overdue: 0, eligible: 0, dueToday: 0, upcoming: 0, skipped: 0, cancelled: 0, paused: 0, onTime: 0, late: 0, pct: null, onTimePct: null };
+      rows.forEach((r) => {
+        if (r.schStatus === 'Cancelled' || r.occStatus === 'Cancelled') { x.cancelled += 1; return; }
+        if (r.occStatus === 'Skipped') { x.skipped += 1; return; }
+        if (r.occStatus === 'Completed') { x.completed += 1; if (r.completionDate && r.date) { if (r.completionDate <= r.date) x.onTime += 1; else x.late += 1; } return; }
+        if (r.schStatus === 'Paused' || r.status === 'Paused') { x.paused += 1; return; }
+        if (r.date < today) x.overdue += 1; else if (r.date === today) x.dueToday += 1; else x.upcoming += 1;
+      });
+      x.eligible = x.completed + x.overdue; x.pct = x.eligible ? rpPct(x.completed, x.eligible) : null; const dated = x.onTime + x.late; x.onTimePct = dated ? rpPct(x.onTime, dated) : null; x.pending = x.overdue + x.dueToday + x.upcoming;
+      return x;
+    },
+    calculateMTTR(rows) { const m = BdnService.mttrOf(rows); const valid = rows.filter((r) => r.valid).length; return { mttrMinutes: m.mttrMinutes, count: m.count, excluded: valid - m.count, basis: 'Repair duration (Repair Completed At \u2212 Repair Started At)', totalRepairMinutes: m.totalRepairMinutes }; },
+    calculateMTBF(rows) { return BdnService.mtbfOf(rows); },
+    downtimeOf(rows) { const k = rows.filter((r) => r.valid && r.dt.totalMinutes !== null); return { totalMinutes: k.reduce((s, r) => s + r.dt.totalMinutes, 0), counted: k.length, unknown: rows.filter((r) => r.valid).length - k.length }; },
+    /* Availability for one equipment over [from, to]; returns a percentage or an "Insufficient Data" reason */
+    calculateEquipmentAvailability(eq, from, to) {
+      const no = (reason) => ({ pct: null, reason, label: 'Insufficient Data' });
+      if (!from || !to) return no('Choose a reporting period with both dates.');
+      if (rpStr(eq.shift || eq.operatingShift) !== '3 Shifts (Continuous)') return no('No approved continuous operating schedule is recorded for this equipment, so operating hours are unknown.');
+      const today = rpToday(); const end = to > today ? today : to; if (end < from) return no('The period has not started yet.');
+      let start = from; const cd = eq.commissioningDate || eq.installationDate; if (cd && rpValidDate(cd) && cd > start) start = cd; if (start > end) return no('The equipment was not in service during the period.');
+      const startMs = new Date(start + 'T00:00:00').getTime(), endMs = new Date(end + 'T23:59:59').getTime() + 1000; const operatingMin = Math.round((endMs - startMs) / 60000);
+      const all = RptSource.bdAll().filter((r) => r.valid && r.b.equipmentId === eq.equipmentId); if (all.some((r) => r.dt.totalMinutes === null && r.date >= start && r.date <= end)) return no('A breakdown in the period has no completed outage interval, so downtime is incomplete.');
+      const spans = []; all.forEach((r) => RptSource.intervals(r.b.breakdownId).forEach((i) => { if (i.intervalType === 'Equipment Outage' && i.endAt) spans.push(i); }));
+      const down = BdnTime.overlapMinutes(spans, new Date(startMs).toISOString(), new Date(endMs).toISOString()); if (down === null) return no('Downtime could not be calculated.');
+      return { pct: rpRound(((operatingMin - down) / operatingMin) * 100, 2), operatingMin, downtimeMin: down, label: rpRound(((operatingMin - down) / operatingMin) * 100, 2) + ' %', basis: `Operating time ${rpRound(operatingMin / 60, 1)} h (${start} to ${end}, 24 h/day, continuous operation recorded for this equipment); downtime ${rpRound(down / 60, 2)} h (overlaps counted once).` };
+    },
+    /* maintenance cost; amounts of different currencies are never added */
+    calculateMaintenanceCost(rows) {
+      const cur = new Map(); let recorded = 0, missing = 0;
+      rows.forEach((r) => { const c = r.cost; const t = rpSafe(() => BdnService.costTotals(c), { recorded: false }); if (!t.recorded) { missing += 1; return; } recorded += 1; const k = c.currency || 'INR'; if (!cur.has(k)) cur.set(k, { currency: k, total: 0, count: 0, comps: {}, compCount: {} }); const x = cur.get(k); x.total += t.total; x.count += 1; BDN.COST_FIELDS.forEach(([key]) => { if (c[key] !== null && c[key] !== undefined) { x.comps[key] = (x.comps[key] || 0) + c[key]; x.compCount[key] = (x.compCount[key] || 0) + 1; } }); });
+      const list = Array.from(cur.values()).map((x) => Object.assign(x, { total: rpRound(x.total, 2) }));
+      return { currencies: list, recorded, missing, records: rows.length, single: list.length === 1 ? list[0] : null, mixed: list.length > 1 };
+    },
+    /* generic group / sort used by every report and the custom report builder */
+    groupReportData(rows, keyFn, aggs) {
+      const m = new Map(); const kf = typeof keyFn === 'function' ? keyFn : (r) => r[keyFn];
+      rows.forEach((r) => { const k = rpStr(kf(r)) || 'Not recorded'; if (!m.has(k)) m.set(k, []); m.get(k).push(r); });
+      return Array.from(m.entries()).map(([key, list]) => { const o = { key, count: list.length, rows: list }; Object.keys(aggs || {}).forEach((a) => { o[a] = aggs[a](list); }); return o; });
+    },
+    sortReportData(rows, key, dir) {
+      const d = dir === 'desc' ? -1 : 1; const val = (r) => (typeof key === 'function' ? key(r) : r[key]);
+      return rows.slice().sort((a, b) => { const x = val(a), y = val(b); const nx = x === null || x === undefined || x === '', ny = y === null || y === undefined || y === ''; if (nx && ny) return 0; if (nx) return 1; if (ny) return -1; if (typeof x === 'number' && typeof y === 'number') return (x - y) * d; return String(x).localeCompare(String(y), undefined, { numeric: true }) * d; });
+    },
+    monthList(p, count) {
+      const today = rpToday(); const to = (p.to && p.to < today ? p.to : (p.to || today)).slice(0, 7); let from = (p.from || '').slice(0, 7); if (!from) { const d = new Date(+to.slice(0, 4), +to.slice(5, 7) - 1 - ((count || 12) - 1), 1); from = `${d.getFullYear()}-${rpPad(d.getMonth() + 1)}`; }
+      const out = []; let y = +from.slice(0, 4), m = +from.slice(5, 7), g = 0; while (`${y}-${rpPad(m)}` <= to && g++ < 240) { out.push(`${y}-${rpPad(m)}`); m += 1; if (m > 12) { m = 1; y += 1; } } return out;
+    },
+    monthLabel(ym) { const [y, m] = ym.split('-'); return new Date(+y, +m - 1, 1).toLocaleString(undefined, { month: 'short', year: '2-digit' }); }
+  };
+  /* small read-only helpers that need the Phase 7 store */
+  const RptSource = {
+    bdAll() { return rpSafe(() => BdnService.derived(), []); },
+    intervals(id) { return rpSafe(() => BdnService.children('interval', id), []); }
+  };
+  /* ---- report registry: each report returns { columns, rows, summary, notes, chart } -------------------- */
+  const RPT_REPORTS = [];
+  const rC = (key, label, type) => ({ key, label, type: type || 'text' });
+  const rDef = (cat, id, title, desc, build) => RPT_REPORTS.push({ cat, id, title, desc, build });
+  const rStatus = (rows, f, key) => (f && f.status ? rows.filter((r) => r[key || 'status'] === f.status) : rows);
+  const rOpenBd = (b) => !BDN.OPEN_EXCLUDE.includes(b.status);
+  const rCount = (rows, keyFn, order) => { const g = RptCalc.groupReportData(rows, keyFn); const out = g.map((x) => ({ key: x.key, count: x.count, rows: x.rows })); return order ? out.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)) : out.sort((a, b) => b.count - a.count || a.key.localeCompare(b.key)); };
+  const rAge = (date, today) => { if (!rpValidDate(date)) return null; const y = (rpParse(today) - rpParse(date)) / (365.25 * 864e5); return y < 0 ? null : rpRound(y, 1); };
+  const rBdRows = (f) => RptData.breakdowns(f).map((r) => RptData.bdRow(r));
+  const rBdRaw = (f) => RptData.breakdowns(f);
+  const rMonthRows = (f, fn) => { const p = rpPeriod(f); return RptCalc.monthList(p).map((m) => Object.assign({ month: m, label: RptCalc.monthLabel(m) }, fn(m))); };
+  const rPmCol = [rC('scheduleId', 'Schedule ID'), rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('template', 'PM Template'), rC('frequency', 'Frequency'), rC('date', 'Scheduled Date', 'date'), rC('completionDate', 'Actual Completion Date', 'date'), rC('engineer', 'Assigned Engineer'), rC('status', 'Status')];
+  const rComplianceCols = (first) => [rC('key', first), rC('total', 'Occurrences', 'int'), rC('completed', 'Completed', 'int'), rC('overdue', 'Overdue', 'int'), rC('eligible', 'Eligible', 'int'), rC('excluded', 'Excluded (skipped / cancelled / paused / not yet due)', 'int'), rC('pct', 'PM Compliance %', 'pct')];
+  const rComplianceRows = (g) => g.map((x) => { const c = RptCalc.calculatePMCompliance(x.rows); return { key: x.key, total: c.total, completed: c.completed, overdue: c.overdue, eligible: c.eligible, excluded: c.skipped + c.cancelled + c.paused + c.dueToday + c.upcoming, pct: c.pct }; });
+  const rPmNote = () => [RPT.DEFS.pm];
+
+  /* ===== A. Equipment ===== */
+  rDef('equipment', 'eq-register', 'Equipment Register', 'Every equipment record with its master data.', (f) => {
+    const rows = rStatus(RptData.equipment(f, { includeArchived: f.status === 'Archived' }), f);
+    return { columns: [rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('category', 'Category'), rC('location', 'Location'), rC('department', 'Department'), rC('manufacturer', 'Manufacturer'), rC('model', 'Model'), rC('rating', 'Rating'), rC('commissioningDate', 'Commissioning Date', 'date'), rC('criticality', 'Criticality'), rC('status', 'Current Status'), rC('responsible', 'Responsible Person')], rows, notes: ['The register is a snapshot of Equipment Master; the date period does not apply.', 'Empty cells are fields that were not recorded.'] };
+  });
+  rDef('equipment', 'eq-status', 'Equipment Status Report', 'Equipment by current status.', (f) => {
+    const all = RptData.equipment(f, { includeArchived: true }); const order = ['Active', 'Standby', 'Under Maintenance', 'Out of Service', 'Archived'];
+    const rows = order.map((s) => ({ status: s, count: all.filter((e) => e.status === s).length, pct: rpPct(all.filter((e) => e.status === s).length, all.length) })); const other = all.filter((e) => !order.includes(e.status)).length; if (other) rows.push({ status: 'Status not set', count: other, pct: rpPct(other, all.length) });
+    return { columns: [rC('status', 'Status'), rC('count', 'Equipment', 'int'), rC('pct', 'Share of equipment %', 'pct')], rows, chart: { type: 'doughnut', labels: rows.map((r) => r.status), data: rows.map((r) => r.count) }, notes: ['Archived equipment is counted only in the Archived row.'], refRows: all };
+  });
+  rDef('equipment', 'eq-criticality', 'Equipment Criticality Report', 'Equipment by criticality.', (f) => {
+    const all = RptData.equipment(f); const o = ['High', 'Medium', 'Low']; const rows = o.map((c) => ({ criticality: c, count: all.filter((e) => e.criticality === c).length, pct: rpPct(all.filter((e) => e.criticality === c).length, all.length) })); const n = all.filter((e) => !o.includes(e.criticality)).length; if (n) rows.push({ criticality: 'Not set', count: n, pct: rpPct(n, all.length) });
+    return { columns: [rC('criticality', 'Criticality'), rC('count', 'Equipment', 'int'), rC('pct', 'Share %', 'pct')], rows, chart: { type: 'doughnut', labels: rows.map((r) => r.criticality), data: rows.map((r) => r.count) } };
+  });
+  rDef('equipment', 'eq-age', 'Equipment Age Report', 'Age from the installation date.', (f) => {
+    const today = rpToday(); const all = RptData.equipment(f); const rows = all.map((e) => ({ equipmentId: e.equipmentId, equipmentName: e.equipmentName, category: e.category, installationYear: e.installationDate ? Number(e.installationDate.slice(0, 4)) : null, ageYears: rAge(e.installationDate, today), condition: e.condition, src: e.src }));
+    const missing = rows.filter((r) => r.ageYears === null).length;
+    return { columns: [rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('category', 'Category'), rC('installationYear', 'Installation Year', 'int'), rC('ageYears', 'Equipment Age (years)', 'num'), rC('condition', 'Operating Condition')], rows, notes: [`Age is calculated only from a valid installation date that is not in the future. ${missing} equipment record(s) have no valid installation date and show no age.`, '"Condition" is the Operating Condition recorded in Equipment Master (environment), not a measured health condition.'], excluded: missing };
+  });
+  rDef('equipment', 'eq-category', 'Equipment Category Distribution', 'Equipment count per category.', (f) => {
+    const all = RptData.equipment(f); const rows = rCount(all, 'category').map((x) => ({ category: x.key, count: x.count, pct: rpPct(x.count, all.length) }));
+    return { columns: [rC('category', 'Category'), rC('count', 'Equipment', 'int'), rC('pct', 'Share %', 'pct')], rows, chart: { type: 'bar', labels: rows.map((r) => r.category), data: rows.map((r) => r.count) } };
+  });
+  rDef('equipment', 'eq-location', 'Location-wise Distribution', 'Equipment count per location.', (f) => {
+    const all = RptData.equipment(f); const rows = rCount(all, 'location').map((x) => ({ location: x.key, count: x.count, pct: rpPct(x.count, all.length) }));
+    return { columns: [rC('location', 'Location'), rC('count', 'Equipment', 'int'), rC('pct', 'Share %', 'pct')], rows, chart: { type: 'bar', labels: rows.map((r) => r.location), data: rows.map((r) => r.count) } };
+  });
+  rDef('equipment', 'eq-warranty', 'Warranty Expiry Report', 'Warranty dates from Equipment Master.', (f) => {
+    const today = rpToday(); const all = RptData.equipment(f); const rows = []; let missing = 0;
+    all.forEach((e) => { if (!e.warrantyExpiry) { missing += 1; return; } const d = rpDaysBetween(today, e.warrantyExpiry); rows.push({ equipmentId: e.equipmentId, equipmentName: e.equipmentName, category: e.category, manufacturer: e.manufacturer, warrantyExpiry: e.warrantyExpiry, daysLeft: d, state: d < 0 ? 'Expired' : d <= 90 ? 'Expires within 90 days' : 'In warranty', src: e.src }); });
+    return { columns: [rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('category', 'Category'), rC('manufacturer', 'Manufacturer'), rC('warrantyExpiry', 'Warranty Expiry', 'date'), rC('daysLeft', 'Days Left (negative = expired)', 'int'), rC('state', 'Warranty State')], rows: RptCalc.sortReportData(rStatus(rows, f, 'state'), 'daysLeft', 'asc'), notes: [`${missing} equipment record(s) have no valid warranty expiry date and are not listed.`], excluded: missing };
+  });
+  rDef('equipment', 'eq-due', 'Equipment Maintenance Due Report', 'Next PM due from the scheduler and Equipment Master.', (f) => {
+    const today = rpToday(); const all = RptData.equipment(f); const pm = RptData.pm(Object.assign({}, f, { preset: 'all', from: '', to: '' })); const rows = [];
+    all.forEach((e) => { const open = pm.filter((r) => r.equipmentId === e.equipmentId && r.occStatus === 'Open' && r.schStatus !== 'Cancelled').map((r) => r.date).sort(); const next = open[0] || ''; const master = e.nextMaintenanceDue; const due = next || master; if (!due) return; const d = rpDaysBetween(today, due); rows.push({ equipmentId: e.equipmentId, equipmentName: e.equipmentName, criticality: e.criticality, schedulerDue: next, masterDue: master, daysToDue: d, state: d < 0 ? 'Overdue' : d === 0 ? 'Due Today' : d <= 30 ? 'Due within 30 days' : 'Later', src: e.src }); });
+    return { columns: [rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('criticality', 'Criticality'), rC('schedulerDue', 'Next PM (Scheduler)', 'date'), rC('masterDue', 'Next Maintenance (Equipment Master)', 'date'), rC('daysToDue', 'Days to Due (negative = overdue)', 'int'), rC('state', 'State')], rows: RptCalc.sortReportData(rStatus(rows, f, 'state'), 'daysToDue', 'asc'), notes: ['Equipment with neither a scheduled PM nor a recorded next-maintenance date is not listed.'] };
+  });
+
+  /* ===== B. Preventive maintenance ===== */
+  rDef('pm', 'pm-schedule', 'PM Schedule Report', 'Every PM occurrence in the period.', (f) => ({ columns: rPmCol, rows: RptCalc.sortReportData(rStatus(RptData.pm(f), f), 'date', 'asc'), notes: ['Rows are PM occurrences. Skipped, Cancelled and Paused rows are shown with their own status and are never shown as Completed.'] }));
+  rDef('pm', 'pm-compliance', 'PM Compliance Report', 'Compliance by month with excluded counts.', (f) => {
+    const rows = RptData.pm(f); const c = RptCalc.calculatePMCompliance(rows); const months = rMonthRows(f, (m) => { const x = RptCalc.calculatePMCompliance(rows.filter((r) => r.date.slice(0, 7) === m)); return { total: x.total, completed: x.completed, overdue: x.overdue, eligible: x.eligible, excluded: x.skipped + x.cancelled + x.paused + x.dueToday + x.upcoming, pct: x.pct }; });
+    return { columns: [rC('label', 'Month'), rC('total', 'Occurrences', 'int'), rC('completed', 'Completed', 'int'), rC('overdue', 'Overdue', 'int'), rC('eligible', 'Eligible', 'int'), rC('excluded', 'Excluded', 'int'), rC('pct', 'PM Compliance %', 'pct')], rows: months, summary: [['PM Compliance', c.pct === null ? 'No eligible PM' : c.pct + ' %'], ['Completed', c.completed], ['Overdue', c.overdue], ['Eligible', c.eligible], ['Skipped (excluded)', c.skipped], ['Cancelled (excluded)', c.cancelled], ['Paused (excluded)', c.paused], ['Due today (not yet late)', c.dueToday], ['Future (not yet due)', c.upcoming], ['Completed on or before due date', c.onTimePct === null ? 'n/a' : c.onTimePct + ' %']], notes: rPmNote(), chart: { type: 'line', labels: months.map((m) => m.label), data: months.map((m) => m.pct), unit: '%' }, calc: c };
+  });
+  rDef('pm', 'pm-overdue', 'PM Overdue Report', 'Open PM occurrences past their due date.', (f) => { const today = rpToday(); const rows = RptData.pm(f).filter((r) => r.status === 'Overdue').map((r) => Object.assign({}, r, { daysOverdue: rpDaysBetween(r.date, today) })); return { columns: rPmCol.filter((c) => c.key !== 'completionDate').concat([rC('daysOverdue', 'Days Overdue', 'int')]), rows: RptCalc.sortReportData(rows, 'daysOverdue', 'desc'), notes: ['Overdue = Open, not skipped or cancelled, schedule not paused, and the due date is before today.'] }; });
+  rDef('pm', 'pm-today', 'PM Due Today Report', 'PM occurrences due today.', (f) => ({ columns: rPmCol.filter((c) => c.key !== 'completionDate'), rows: RptData.pm(Object.assign({}, f, { preset: 'today', from: '', to: '' })).filter((r) => r.status === 'Due Today'), notes: ['Always today; the period filter is not used for this report.'] }));
+  rDef('pm', 'pm-upcoming', 'PM Upcoming Report', 'Open PM occurrences after today.', (f) => ({ columns: rPmCol.filter((c) => c.key !== 'completionDate'), rows: RptCalc.sortReportData(RptData.pm(f).filter((r) => r.status === 'Upcoming'), 'date', 'asc'), notes: ['Future occurrences are Upcoming; they are not counted as overdue or completed.'] }));
+  rDef('pm', 'pm-trend', 'PM Completion Trend', 'Planned and completed occurrences per month.', (f) => {
+    const rows = RptData.pm(f); const months = rMonthRows(f, (m) => { const l = rows.filter((r) => r.date.slice(0, 7) === m && r.occStatus !== 'Cancelled' && r.schStatus !== 'Cancelled'); return { planned: l.length, completed: l.filter((r) => r.occStatus === 'Completed').length, skipped: l.filter((r) => r.occStatus === 'Skipped').length, overdue: l.filter((r) => r.status === 'Overdue').length }; });
+    return { columns: [rC('label', 'Month (by due date)'), rC('planned', 'Planned', 'int'), rC('completed', 'Completed', 'int'), rC('skipped', 'Skipped', 'int'), rC('overdue', 'Overdue', 'int')], rows: months, chart: { type: 'bar', labels: months.map((m) => m.label), series: [['Planned', months.map((m) => m.planned)], ['Completed', months.map((m) => m.completed)]] } };
+  });
+  rDef('pm', 'pm-frequency', 'PM Frequency-wise Analysis', 'Compliance by PM frequency.', (f) => { const g = rCount(RptData.pm(f), 'frequency'); return { columns: rComplianceCols('Frequency'), rows: rComplianceRows(g), notes: rPmNote() }; });
+  rDef('pm', 'pm-equipment', 'Equipment-wise PM Compliance', 'Compliance per equipment.', (f) => { const g = rCount(RptData.pm(f), (r) => r.equipmentId + ' \u2013 ' + r.equipmentName); return { columns: rComplianceCols('Equipment'), rows: rComplianceRows(g), notes: rPmNote() }; });
+  rDef('pm', 'pm-department', 'Department-wise PM Compliance', 'Compliance per department.', (f) => { const g = rCount(RptData.pm(f), 'department'); return { columns: rComplianceCols('Department'), rows: rComplianceRows(g), notes: rPmNote().concat(['Department comes from Equipment Master (Plant / Department).']) }; });
+  rDef('pm', 'pm-technician', 'Technician-wise PM Execution', 'PM occurrences by assigned technician.', (f) => { const g = rCount(RptData.pm(f), 'technician'); return { columns: rComplianceCols('Assigned Technician'), rows: rComplianceRows(g), notes: rPmNote().concat(['Counts are of assigned occurrences. They are shown for workload review, not as a ranking of people.']) }; });
+  rDef('pm', 'pm-delay', 'PM Delay Analysis', 'Late completions and open overdue PM.', (f) => {
+    const today = rpToday(); const rows = []; RptData.pm(f).forEach((r) => { if (r.occStatus === 'Completed' && r.completionDate && r.date) { rows.push(Object.assign({}, r, { delayDays: Math.max(0, rpDaysBetween(r.date, r.completionDate)), kind: r.completionDate > r.date ? 'Completed late' : 'Completed on time' })); } else if (r.status === 'Overdue') rows.push(Object.assign({}, r, { delayDays: rpDaysBetween(r.date, today), kind: 'Still overdue' })); });
+    const late = rows.filter((r) => r.kind === 'Completed late'); const avg = late.length ? rpRound(late.reduce((s, r) => s + r.delayDays, 0) / late.length, 1) : null;
+    return { columns: [rC('scheduleId', 'Schedule ID'), rC('equipmentId', 'Equipment ID'), rC('template', 'PM Template'), rC('date', 'Scheduled Date', 'date'), rC('completionDate', 'Completion Date', 'date'), rC('delayDays', 'Delay (days)', 'int'), rC('kind', 'Outcome')], rows: RptCalc.sortReportData(rStatus(rows, f, 'kind'), 'delayDays', 'desc'), summary: [['Completed late', late.length], ['Average delay of late completions (days)', avg === null ? 'n/a' : avg], ['Still overdue', rows.filter((r) => r.kind === 'Still overdue').length]], notes: ['Delay = actual completion date \u2212 scheduled date. Completed occurrences without a completion date are not included.'] };
+  });
+  rDef('pm', 'pm-checklist', 'PM Checklist Failure Analysis', 'Checklist activities marked Not OK.', (f) => {
+    const ex = rStatus(RptData.executions(f), f); const m = new Map(); let na = 0, pending = 0;
+    ex.forEach((x) => x.activities.forEach((a) => { const k = rpStr(a.activityName) || 'Unnamed activity'; if (!m.has(k)) m.set(k, { activity: k, checked: 0, notOk: 0, equipment: new Set() }); const o = m.get(k); if (a.result === 'OK' || a.result === 'Not OK') { o.checked += 1; if (a.result === 'Not OK') { o.notOk += 1; o.equipment.add(x.equipmentId); } } else if (a.result === 'N/A') na += 1; else pending += 1; }));
+    const rows = Array.from(m.values()).map((o) => ({ activity: o.activity, checked: o.checked, notOk: o.notOk, failPct: o.checked ? rpPct(o.notOk, o.checked) : null, equipmentAffected: o.equipment.size })).filter((o) => o.checked).sort((a, b) => b.notOk - a.notOk || a.activity.localeCompare(b.activity));
+    return { columns: [rC('activity', 'Checklist Activity'), rC('checked', 'Times Checked (OK / Not OK)', 'int'), rC('notOk', 'Not OK', 'int'), rC('failPct', 'Not OK %', 'pct'), rC('equipmentAffected', 'Equipment Affected', 'int')], rows, notes: [`${na} N/A and ${pending} pending/unanswered checklist item(s) are excluded from the percentages.`, 'Based on PM executions whose completion (or scheduled) date is in the period.'] };
+  });
+  rDef('pm', 'pm-actions', 'PM Corrective Action Report', 'Corrective actions raised from PM execution.', (f) => ({ columns: [rC('actionId', 'Action ID'), rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('problem', 'Problem'), rC('action', 'Recommended Action'), rC('priority', 'Priority'), rC('engineer', 'Assigned Engineer'), rC('target', 'Target Date', 'date'), rC('status', 'Status'), rC('date', 'Raised', 'date')], rows: rStatus(RptData.pmActions(f), f), notes: ['The date filter uses the date the action was raised.'] }));
+  rDef('pm', 'pm-duration', 'PM Execution Duration Analysis', 'Active working time recorded in PM executions.', (f) => {
+    const ex = RptData.executions(f).filter((x) => ['Completed', 'Completed With Findings'].includes(x.status)); const withD = ex.filter((x) => x.durationMin !== null); const g = RptCalc.groupReportData(withD, 'template', { avg: (l) => rpRound(l.reduce((s, x) => s + x.durationMin, 0) / l.length, 1), min: (l) => Math.min(...l.map((x) => x.durationMin)), max: (l) => Math.max(...l.map((x) => x.durationMin)) });
+    return { columns: [rC('key', 'PM Template'), rC('count', 'Executions', 'int'), rC('avg', 'Average Duration (min)', 'num'), rC('min', 'Shortest (min)', 'int'), rC('max', 'Longest (min)', 'int')], rows: g.map((x) => ({ key: x.key, count: x.count, avg: x.avg, min: x.min, max: x.max })), notes: [`Active (not paused) working time from the execution timer. ${ex.length - withD.length} completed execution(s) have no recorded duration and are excluded.`], excluded: ex.length - withD.length };
+  });
+
+  /* ===== C. Breakdown ===== */
+  const bdCols = [rC('breakdownId', 'Breakdown ID'), rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('reportedDate', 'Reported Date', 'date'), rC('category', 'Failure Category'), rC('priority', 'Priority'), rC('rootCause', 'Root Cause'), rC('engineer', 'Assigned Engineer'), rC('repair', 'Repair Details'), rC('restoredAt', 'Restoration Date'), rC('closedAt', 'Closure Date'), rC('status', 'Status'), rC('downtimeMin', 'Downtime (min)', 'min')];
+  const bdDt = (rows) => rows.reduce((s, r) => s + (r.downtimeMin || 0), 0);
+  const bdGroupRows = (rows, keyFn) => rCount(rows, keyFn).map((x) => ({ key: x.key, count: x.count, downtimeMin: x.rows.filter((r) => r.downtimeMin !== null).reduce((s, r) => s + r.downtimeMin, 0), unknown: x.rows.filter((r) => r.downtimeMin === null).length, open: x.rows.filter((r) => !BDN.OPEN_EXCLUDE.includes(r.status)).length }));
+  const bdGroupCols = (first) => [rC('key', first), rC('count', 'Breakdowns', 'int'), rC('downtimeMin', 'Known Downtime (min)', 'min'), rC('unknown', 'Without downtime data', 'int'), rC('open', 'Open', 'int')];
+  const bdNote = ['Cancelled and invalid breakdowns are excluded. Downtime is the Phase 7 outage total; breakdowns with no completed outage interval are counted separately and not treated as zero.'];
+  rDef('breakdown', 'bd-register', 'Breakdown Register', 'All valid breakdown records.', (f) => ({ columns: bdCols, rows: RptCalc.sortReportData(rStatus(rBdRows(f), f), 'reportedDate', 'desc'), notes: bdNote }));
+  rDef('breakdown', 'bd-frequency', 'Breakdown Frequency Report', 'Breakdowns per month.', (f) => { const rows = rBdRows(f); const m = rMonthRows(f, (mm) => { const l = rows.filter((r) => r.occurredDate.slice(0, 7) === mm); return { count: l.length, downtimeMin: l.filter((r) => r.downtimeMin !== null).reduce((s, r) => s + r.downtimeMin, 0) }; }); return { columns: [rC('label', 'Month'), rC('count', 'Breakdowns', 'int'), rC('downtimeMin', 'Known Downtime (min)', 'min')], rows: m, chart: { type: 'line', labels: m.map((x) => x.label), data: m.map((x) => x.count) }, notes: bdNote }; });
+  rDef('breakdown', 'bd-equipment', 'Equipment-wise Breakdown Report', 'Breakdowns per equipment.', (f) => ({ columns: bdGroupCols('Equipment'), rows: bdGroupRows(rBdRows(f), (r) => r.equipmentId + ' \u2013 ' + r.equipmentName), notes: bdNote }));
+  rDef('breakdown', 'bd-department', 'Department-wise Breakdown Report', 'Breakdowns per department.', (f) => ({ columns: bdGroupCols('Department'), rows: bdGroupRows(rBdRows(f), 'department'), notes: bdNote }));
+  rDef('breakdown', 'bd-rca', 'Root Cause Analysis Report', 'Root-cause groups from the RCA records.', (f) => { const rows = rBdRows(f); const g = bdGroupRows(rows, (r) => r.causeGroup || 'No RCA recorded'); return { columns: bdGroupCols('Root Cause Group'), rows: g, chart: { type: 'pie', labels: g.map((x) => x.key), data: g.map((x) => x.count) }, notes: bdNote.concat(['"No RCA recorded" means no RCA exists yet for the breakdown.']) }; });
+  rDef('breakdown', 'bd-category', 'Failure Category Analysis', 'Breakdowns by failure category.', (f) => ({ columns: bdGroupCols('Failure Category'), rows: bdGroupRows(rBdRows(f), 'category'), notes: bdNote }));
+  rDef('breakdown', 'bd-priority', 'Priority-wise Breakdown Report', 'Breakdowns by priority.', (f) => { const g = bdGroupRows(rBdRows(f), 'priority'); return { columns: bdGroupCols('Priority'), rows: g.sort((a, b) => BDN.PRIORITIES.indexOf(a.key) - BDN.PRIORITIES.indexOf(b.key)), notes: bdNote }; });
+  rDef('breakdown', 'bd-trend', 'Monthly Breakdown Trend', 'Breakdown count and downtime per month.', (f) => { const rows = rBdRows(f); const m = rMonthRows(f, (mm) => { const l = rows.filter((r) => r.occurredDate.slice(0, 7) === mm); return { count: l.length, downtimeH: rpHours(l.filter((r) => r.downtimeMin !== null).reduce((s, r) => s + r.downtimeMin, 0)) }; }); return { columns: [rC('label', 'Month'), rC('count', 'Breakdowns', 'int'), rC('downtimeH', 'Known Downtime (hours)', 'num')], rows: m, chart: { type: 'line', labels: m.map((x) => x.label), data: m.map((x) => x.count) }, notes: bdNote }; });
+  rDef('breakdown', 'bd-open', 'Open Breakdown Report', 'Breakdowns not yet restored or closed.', (f) => { const today = rpToday(); const rows = rBdRows(f).filter((r) => !BDN.OPEN_EXCLUDE.includes(r.status)).map((r) => Object.assign({}, r, { ageDays: rpDaysBetween(r.occurredDate, today) })); return { columns: [rC('breakdownId', 'Breakdown ID'), rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('occurredDate', 'Occurred', 'date'), rC('priority', 'Priority'), rC('category', 'Failure Category'), rC('engineer', 'Assigned Engineer'), rC('status', 'Status'), rC('ageDays', 'Open for (days)', 'int')], rows: RptCalc.sortReportData(rStatus(rows, f), 'ageDays', 'desc'), notes: ['Open = status other than Restored, Closed or Cancelled.'] }; });
+  rDef('breakdown', 'bd-repeated', 'Repeated Failure Report', 'Same failure category on the same equipment.', (f) => {
+    const rows = rBdRows(f); const m = new Map(); rows.forEach((r) => { const k = r.equipmentId + '|' + r.category; if (!m.has(k)) m.set(k, []); m.get(k).push(r); });
+    const out = []; m.forEach((l) => { if (l.length > 1) { l.sort((a, b) => a.occurredDate.localeCompare(b.occurredDate)); out.push({ equipmentId: l[0].equipmentId, equipmentName: l[0].equipmentName, category: l[0].category, occurrences: l.length, repeats: l.length - 1, first: l[0].occurredDate, last: l[l.length - 1].occurredDate, ids: l.map((x) => x.breakdownId).join(', '), downtimeMin: l.filter((x) => x.downtimeMin !== null).reduce((s, x) => s + x.downtimeMin, 0) }); } });
+    return { columns: [rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('category', 'Failure Category'), rC('occurrences', 'Occurrences', 'int'), rC('repeats', 'Repeat Failures', 'int'), rC('first', 'First', 'date'), rC('last', 'Latest', 'date'), rC('ids', 'Breakdown IDs'), rC('downtimeMin', 'Known Downtime (min)', 'min')], rows: RptCalc.sortReportData(out, 'occurrences', 'desc'), notes: ['A repeated failure is a second or later breakdown with the same failure category on the same equipment (the Breakdown Management definition).'] };
+  });
+  rDef('breakdown', 'bd-repair', 'Repair Duration Report', 'Repair Started \u2192 Repair Completed.', (f) => { const rows = rBdRows(f); const ok = rows.filter((r) => r.repairMin !== null); const m = RptCalc.calculateMTTR(rBdRaw(f)); return { columns: [rC('breakdownId', 'Breakdown ID'), rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('category', 'Failure Category'), rC('repairMin', 'Repair Duration (min)', 'min'), rC('status', 'Status')], rows: RptCalc.sortReportData(rStatus(ok, f), 'repairMin', 'desc'), summary: [['MTTR (repair duration)', m.mttrMinutes === null ? 'n/a' : rpMinText(m.mttrMinutes)], ['Breakdowns used', m.count], ['Excluded (no valid repair start/end)', m.excluded]], notes: [RPT.DEFS.mttr], excluded: m.excluded }; });
+  rDef('breakdown', 'bd-cost', 'Breakdown Cost Report', 'Recorded repair cost per breakdown.', (f) => { const rows = rBdRows(f).map((r) => { const t = rpSafe(() => BdnService.costTotals(r.cost), { recorded: false, total: null }); return Object.assign({}, r, { total: t.total, currency: r.cost ? r.cost.currency : '', costState: t.recorded ? 'Recorded' : 'Not recorded' }); }); const c = RptCalc.calculateMaintenanceCost(rows); return { columns: [rC('breakdownId', 'Breakdown ID'), rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('category', 'Failure Category'), rC('total', 'Recorded Cost', 'money'), rC('currency', 'Currency'), rC('costState', 'Cost Data')], rows: rStatus(rows, f, 'costState'), summary: c.currencies.map((x) => [`Total (${x.currency})`, x.total]).concat([['Breakdowns with cost recorded', c.recorded], ['Breakdowns with cost NOT recorded', c.missing]]), notes: [RPT.DEFS.cost], excluded: c.missing }; });
+  rDef('breakdown', 'bd-waiting', 'Waiting Time Analysis', 'Waiting intervals recorded on breakdowns.', (f) => { const rows = rBdRows(f); const ok = rows.filter((r) => r.waitingMin !== null && r.waitingMin > 0); return { columns: [rC('breakdownId', 'Breakdown ID'), rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('waitingMin', 'Waiting Time (min)', 'min'), rC('repairMin', 'Repair Duration (min)', 'min'), rC('downtimeMin', 'Downtime (min)', 'min')], rows: RptCalc.sortReportData(ok, 'waitingMin', 'desc'), summary: [['Breakdowns with waiting time', ok.length], ['Total waiting time', rpMinText(ok.reduce((s, r) => s + r.waitingMin, 0))]], notes: ['Only breakdowns with a recorded waiting interval are listed. Waiting time is not added to downtime.'] }; });
+  rDef('breakdown', 'bd-repairtype', 'Temporary vs Permanent Repair Report', 'Repair type recorded for each breakdown.', (f) => { const rows = rBdRows(f).map((r) => Object.assign({}, r, { repairKind: r.temporary && r.permanent ? 'Temporary and permanent' : r.temporary ? 'Temporary only' : r.permanent ? 'Permanent only' : 'Neither recorded' })); const g = rCount(rows, 'repairKind'); return { columns: [rC('breakdownId', 'Breakdown ID'), rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('category', 'Failure Category'), rC('repairKind', 'Repair Type'), rC('status', 'Status')], rows: rStatus(rows, f, 'repairKind'), summary: g.map((x) => [x.key, x.count]), notes: ['Based on repair records of type "Temporary Repair" or "Permanent Repair".'] }; });
+  rDef('breakdown', 'bd-actions', 'Corrective and Preventive Action Report', 'Actions recorded in the RCA.', (f) => { const raw = rBdRaw(f).filter((r) => r.rca); const rows = raw.map((r) => ({ breakdownId: r.b.breakdownId, equipmentId: r.b.equipmentId, rootCause: r.rca.rootCause || r.rca.failureMode || '', corrective: r.rca.correctiveAction || '', preventive: r.rca.preventiveAction || (r.rca.preventiveNotApplicable ? 'Not applicable: ' + r.rca.preventiveNotApplicable : ''), rcaStatus: r.rca.status || '', status: r.b.status, src: { module: 'Breakdown Management', id: r.b.breakdownId } })); return { columns: [rC('breakdownId', 'Breakdown ID'), rC('equipmentId', 'Equipment ID'), rC('rootCause', 'Root Cause'), rC('corrective', 'Corrective Action'), rC('preventive', 'Preventive Action'), rC('rcaStatus', 'RCA Status'), rC('status', 'Breakdown Status')], rows: rStatus(rows, f), notes: [`${rBdRaw(f).length - raw.length} breakdown(s) have no RCA record yet and are not listed.`] }; });
+
+  /* ===== D. Downtime & reliability ===== */
+  const relPerEq = (f) => { const ix = RptData.eqIndex(); const m = new Map(); RptData.breakdowns(f).forEach((r) => { if (!m.has(r.b.equipmentId)) m.set(r.b.equipmentId, []); m.get(r.b.equipmentId).push(r); }); return Array.from(m.entries()).map(([id, rows]) => { const e = ix.get(id) || {}; const valid = rows.filter((r) => r.valid); const dt = RptCalc.downtimeOf(rows); return { equipmentId: id, equipmentName: e.equipmentName || (rows[0].b.equipmentSnapshot || {}).equipmentName || '', criticality: e.criticality || '', department: e.department || '', rows, count: valid.length, downtimeMin: dt.totalMinutes, unknown: dt.unknown }; }); };
+  rDef('reliability', 'rel-frequency', 'Breakdown Frequency Report', 'Breakdown count per equipment.', (f) => { const l = relPerEq(f).sort((a, b) => b.count - a.count); return { columns: [rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('criticality', 'Criticality'), rC('count', 'Breakdowns', 'int')], rows: l, chart: { type: 'bar', labels: l.slice(0, 10).map((x) => x.equipmentId), data: l.slice(0, 10).map((x) => x.count) }, notes: bdNote }; });
+  rDef('reliability', 'rel-downtime', 'Downtime Ranking', 'Equipment ranked by known downtime.', (f) => { const l = relPerEq(f).sort((a, b) => b.downtimeMin - a.downtimeMin); return { columns: [rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('count', 'Breakdowns', 'int'), rC('downtimeMin', 'Known Downtime (min)', 'min'), rC('unknown', 'Breakdowns without downtime data', 'int')], rows: l, chart: { type: 'bar', labels: l.slice(0, 10).map((x) => x.equipmentId), data: l.slice(0, 10).map((x) => rpHours(x.downtimeMin)), unit: 'h' }, notes: bdNote.concat(['Ranking is of equipment, not people.']) }; });
+  rDef('reliability', 'rel-repeated', 'Repeated Failure Equipment', 'Equipment with repeated failures.', (f) => { const r = RPT_REPORTS.find((x) => x.id === 'bd-repeated').build(f); return r; });
+  rDef('reliability', 'rel-mttr', 'MTTR Report', 'Mean time to repair, monthly.', (f) => { const raw = rBdRaw(f); const all = RptCalc.calculateMTTR(raw); const m = rMonthRows(f, (mm) => { const l = raw.filter((r) => r.date.slice(0, 7) === mm); const c = RptCalc.calculateMTTR(l); return { count: c.count, excluded: c.excluded, mttrH: c.mttrMinutes === null ? null : rpHours(c.mttrMinutes) }; }); return { columns: [rC('label', 'Month'), rC('count', 'Breakdowns used', 'int'), rC('excluded', 'Excluded (no valid repair times)', 'int'), rC('mttrH', 'MTTR (hours)', 'num')], rows: m, summary: [['MTTR (whole period)', all.mttrMinutes === null ? 'Insufficient Data' : rpMinText(all.mttrMinutes)], ['Used', all.count], ['Excluded', all.excluded]], notes: [RPT.DEFS.mttr], chart: { type: 'line', labels: m.map((x) => x.label), data: m.map((x) => x.mttrH), unit: 'h' }, excluded: all.excluded }; });
+  rDef('reliability', 'rel-mtbf', 'MTBF Report', 'Per-equipment MTBF from running-hour readings.', (f) => { const rows = relPerEq(f).map((x) => { const m = RptCalc.calculateMTBF(x.rows); return { equipmentId: x.equipmentId, equipmentName: x.equipmentName, failures: m.failures || x.count, intervals: m.intervals || 0, mtbfH: m.available ? m.mtbfHours : null, note: m.available ? (m.ignored ? `${m.ignored} reading pair(s) ignored (decreasing)` : '') : 'Insufficient Data: ' + m.reason }; }); return { columns: [rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('failures', 'Failures', 'int'), rC('intervals', 'Intervals used', 'int'), rC('mtbfH', 'MTBF (hours)', 'num'), rC('note', 'Note')], rows, notes: [RPT.DEFS.mtbf] }; });
+  rDef('reliability', 'rel-availability', 'Equipment Availability Report', 'Availability where operating time is known.', (f) => { const p = rpPeriod(f); const eqs = RptData.equipment(f); const rows = eqs.map((e) => { const a = RptCalc.calculateEquipmentAvailability(e, p.from, p.to); return { equipmentId: e.equipmentId, equipmentName: e.equipmentName, shift: e.shift, availability: a.pct, state: a.pct === null ? 'Insufficient Data' : 'Calculated', basis: a.basis || a.reason, src: e.src }; }); const ok = rows.filter((r) => r.availability !== null).length; return { columns: [rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('shift', 'Operating Shift'), rC('availability', 'Availability %', 'pct'), rC('state', 'State'), rC('basis', 'Basis / Reason')], rows: rStatus(rows, f, 'state'), notes: [RPT.DEFS.avail, `${rows.length - ok} of ${rows.length} equipment show Insufficient Data.`], excluded: rows.length - ok }; });
+  rDef('reliability', 'rel-pm-bd', 'PM Compliance vs Breakdown', 'PM compliance next to breakdown count per equipment.', (f) => { const pm = RptData.pm(f); const bd = relPerEq(f); const ids = new Set(pm.map((r) => r.equipmentId).concat(bd.map((r) => r.equipmentId))); const ix = RptData.eqIndex(); const rows = Array.from(ids).sort().map((id) => { const c = RptCalc.calculatePMCompliance(pm.filter((r) => r.equipmentId === id)); const b = bd.find((x) => x.equipmentId === id); return { equipmentId: id, equipmentName: (ix.get(id) || {}).equipmentName || '', eligible: c.eligible, pct: c.pct, breakdowns: b ? b.count : 0 }; }); return { columns: [rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('eligible', 'Eligible PM', 'int'), rC('pct', 'PM Compliance %', 'pct'), rC('breakdowns', 'Breakdowns', 'int')], rows, notes: ['Shown side by side only. The report does not claim that one causes the other.'].concat(rPmNote()) }; });
+  rDef('reliability', 'rel-test-bd', 'Test Failure vs Breakdown', 'Failed electrical tests next to breakdown count.', (f) => { const t = RptData.tests(f).filter((x) => x.overall === 'Fail' && !['Draft', 'Cancelled'].includes(x.status)); const bd = relPerEq(f); const ids = new Set(t.map((r) => r.equipmentId).concat(bd.map((r) => r.equipmentId))); const ix = RptData.eqIndex(); const rows = Array.from(ids).sort().map((id) => ({ equipmentId: id, equipmentName: (ix.get(id) || {}).equipmentName || '', failedTests: t.filter((x) => x.equipmentId === id).length, breakdowns: (bd.find((x) => x.equipmentId === id) || { count: 0 }).count })); return { columns: [rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('failedTests', 'Failed Tests', 'int'), rC('breakdowns', 'Breakdowns', 'int')], rows, notes: ['Shown side by side only. No cause is claimed.'] }; });
+  rDef('reliability', 'rel-critical', 'Critical Equipment Reliability', 'High-criticality equipment only.', (f) => { const g = Object.assign({}, f, { criticality: 'High' }); const bd = relPerEq(g); const rows = RptData.equipment(g).map((e) => { const x = bd.find((b) => b.equipmentId === e.equipmentId); const m = x ? RptCalc.calculateMTTR(x.rows) : { mttrMinutes: null }; return { equipmentId: e.equipmentId, equipmentName: e.equipmentName, status: e.status, breakdowns: x ? x.count : 0, downtimeMin: x ? x.downtimeMin : 0, mttrMin: m.mttrMinutes }; }); return { columns: [rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('status', 'Status'), rC('breakdowns', 'Breakdowns', 'int'), rC('downtimeMin', 'Known Downtime (min)', 'min'), rC('mttrMin', 'MTTR (min)', 'min')], rows: rStatus(rows, f), notes: ['Criticality is set to High for this report regardless of the criticality filter.'] }; });
+
+  /* ===== E. Electrical testing ===== */
+  const tstCols = [rC('reportId', 'Report No.'), rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('testDate', 'Test Date', 'date'), rC('engineer', 'Testing Engineer'), rC('overall', 'Overall Result'), rC('status', 'Report Status'), rC('approvedBy', 'Approved By')];
+  const tstNote = ['Overall result is the result stored with the test report. A test without acceptance criteria is never counted as Pass. Only Approved reports count as approved.'];
+  const tstFor = (f, cat) => RptData.tests(f).filter((t) => t.category === cat);
+  const tstCats = rpSafe(() => Object.keys(TST_CATS), []);
+  tstCats.forEach((cat) => { const label = rpSafe(() => (TST_CATS[cat].label || TST_CATS[cat].name || cat), cat); rDef('testing', 'tst-cat-' + cat, label + ' Test Report', 'Test reports of category ' + label + '.', (f) => ({ columns: tstCols, rows: RptCalc.sortReportData(rStatus(tstFor(f, cat), f), 'testDate', 'desc'), notes: tstNote })); });
+  rDef('testing', 'tst-all', 'All Test Reports', 'Every test report in the period.', (f) => ({ columns: [rC('category', 'Category')].concat(tstCols), rows: RptCalc.sortReportData(rStatus(RptData.tests(f), f), 'testDate', 'desc'), notes: tstNote }));
+  rDef('testing', 'tst-passfail', 'Pass / Fail Summary', 'Overall results by category.', (f) => { const all = RptData.tests(f).filter((t) => !['Draft', 'Cancelled'].includes(t.status)); const rows = rCount(all, 'category').map((x) => { const p = x.rows.filter((r) => r.status === 'Approved' && r.overall === 'Pass').length, fl = x.rows.filter((r) => r.overall === 'Fail').length; return { key: x.key, total: x.count, passed: p, failed: fl, other: x.count - p - fl }; }); return { columns: [rC('key', 'Category'), rC('total', 'Reports', 'int'), rC('passed', 'Passed (Approved, overall Pass)', 'int'), rC('failed', 'Failed (overall Fail)', 'int'), rC('other', 'Other / not yet approved / no result', 'int')], rows, chart: { type: 'bar', labels: rows.map((r) => r.key), series: [['Passed', rows.map((r) => r.passed)], ['Failed', rows.map((r) => r.failed)]] }, notes: ['Draft and Cancelled reports are excluded.'].concat(tstNote) }; });
+  rDef('testing', 'tst-failed-params', 'Failed Parameter Report', 'Parameters recorded as Fail.', (f) => { const rep = RptData.tests(f); const rows = RptData.testParams(rep).filter((p) => p.result === 'Fail'); return { columns: [rC('reportId', 'Report No.'), rC('category', 'Category'), rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('testDate', 'Test Date', 'date'), rC('sectionName', 'Section'), rC('parameter', 'Parameter'), rC('reading', 'Reading', 'num'), rC('unit', 'Unit'), rC('min', 'Min', 'num'), rC('max', 'Max', 'num'), rC('basis', 'Criteria Basis')], rows: rStatus(rows, f, 'reportStatus'), notes: ['Min / Max / Basis are copied from the test report. No acceptance values are added by this report.'] }; });
+  rDef('testing', 'tst-retest', 'Retest Pending Report', 'Reports that require a retest.', (f) => { const ids = new Set(rpSafe(() => TstService.getPendingRetests(), []).map((r) => r.id)); return { columns: tstCols, rows: RptData.tests(f).filter((t) => ids.has(t.id)), notes: ['Pending = status Requires Retest and no later retest has been submitted.'] }; });
+  rDef('testing', 'tst-approval', 'Approval Pending Report', 'Submitted or under-review reports.', (f) => { const today = rpToday(); const rows = RptData.tests(f).filter((t) => ['Submitted', 'Under Review'].includes(t.status)).map((t) => Object.assign({}, t, { waitDays: rpDaysBetween(t.testDate, today) })); return { columns: tstCols.concat([rC('waitDays', 'Days since test', 'int')]), rows: rStatus(rows, f), notes: ['Pending-approval reports are not counted as approved anywhere in Reports.'] }; });
+  rDef('testing', 'tst-equipment', 'Equipment Test History', 'Test count and latest result per equipment.', (f) => { const g = rCount(RptData.tests(f), (r) => r.equipmentId + ' \u2013 ' + r.equipmentName); const rows = g.map((x) => { const s = RptCalc.sortReportData(x.rows, 'testDate', 'desc'); return { key: x.key, count: x.count, latest: s[0].testDate, latestResult: s[0].overall || 'No result', latestStatus: s[0].status }; }); return { columns: [rC('key', 'Equipment'), rC('count', 'Test Reports', 'int'), rC('latest', 'Latest Test', 'date'), rC('latestResult', 'Latest Overall Result'), rC('latestStatus', 'Latest Report Status')], rows, notes: tstNote }; });
+  rDef('testing', 'tst-compliance', 'Test Compliance Report', 'Completed tests against configured test links.', (f) => { const s = rpSafe(() => TstService.getTestingDashboardStats(), null); const c = s && s.compliance; return { columns: [rC('item', 'Item'), rC('value', 'Value')], rows: s ? [{ item: 'Test compliance', value: c === null || c === undefined ? 'Not available' : c + ' %' }, { item: 'Completed (basis)', value: s.complianceBase ? s.complianceBase.completed : 'n/a' }, { item: 'Due (basis)', value: s.complianceBase ? s.complianceBase.due : 'n/a' }, { item: 'Test schedule links configured', value: s.linksConfigured }] : [], notes: ['Uses the Electrical Testing module\'s own compliance calculation (all time). It shows "Not available" when no test schedule links are configured; no value is invented.'] }; });
+  rDef('testing', 'tst-calibration', 'Instrument Calibration Expiry', 'Calibration state of registered instruments.', (f) => { const today = rpToday(); const rows = RptData.instruments().map((i) => { const c = rpSafe(() => TstEngine.calibration(i, today), { status: 'Unknown', days: null }); return { instrumentId: i.instrumentId, name: i.name, category: i.category, serial: i.serial, due: i.calibrationDueDate || '', days: c.days, state: c.status, src: { module: 'Electrical Testing', id: i.instrumentId } }; }); return { columns: [rC('instrumentId', 'Instrument ID'), rC('name', 'Instrument'), rC('category', 'Category'), rC('serial', 'Serial No.'), rC('due', 'Calibration Due', 'date'), rC('days', 'Days Left', 'int'), rC('state', 'Calibration State')], rows: RptCalc.sortReportData(rStatus(rows, f, 'state'), 'days', 'asc'), notes: ['A missing due date is shown as "Missing" and the instrument is not treated as calibrated.'] }; });
+  rDef('testing', 'tst-trend', 'Test Reading Trend', 'Readings of one parameter over time (choose equipment and parameter in the filters).', (f) => { const rep = RptData.tests(f); const rows = RptData.testParams(rep).filter((p) => p.reading !== null && p.reading !== '' && !isNaN(Number(p.reading))).map((p) => Object.assign({}, p, { reading: Number(p.reading) })); return { columns: [rC('testDate', 'Test Date', 'date'), rC('equipmentId', 'Equipment ID'), rC('category', 'Category'), rC('sectionName', 'Section'), rC('parameter', 'Parameter'), rC('reading', 'Reading', 'num'), rC('unit', 'Unit'), rC('result', 'Result')], rows: RptCalc.sortReportData(rows, 'testDate', 'asc'), notes: ['Numeric readings only. Filter by equipment to compare readings of one parameter over time.'] }; });
+
+  /* ===== F. Maintenance cost ===== */
+  const costRows = (f) => rBdRows(f).map((r) => { const t = rpSafe(() => BdnService.costTotals(r.cost), { recorded: false, total: null }); return Object.assign({}, r, { total: t.recorded ? t.total : null, currency: r.cost ? (r.cost.currency || 'INR') : '', recorded: t.recorded }); });
+  const costNote = [RPT.DEFS.cost, 'Planned (PM) cost: Not recorded. The PM modules have no cost fields, so no planned cost is shown or estimated.'];
+  const costGroup = (rows, keyFn) => { const out = []; rCount(rows, keyFn).forEach((g) => { const c = RptCalc.calculateMaintenanceCost(g.rows); if (!c.currencies.length) out.push({ key: g.key, currency: '\u2013', total: null, count: g.count, recorded: 0, missing: c.missing }); c.currencies.forEach((cu) => out.push({ key: g.key, currency: cu.currency, total: cu.total, count: g.count, recorded: cu.count, missing: c.missing })); }); return out; };
+  const costCols = (first) => [rC('key', first), rC('currency', 'Currency'), rC('total', 'Recorded Cost', 'money'), rC('count', 'Breakdowns', 'int'), rC('recorded', 'With cost (this currency)', 'int'), rC('missing', 'Cost not recorded', 'int')];
+  rDef('cost', 'cost-components', 'Cost Component Report', 'Spares, OEM service, labour, transport and other.', (f) => { const c = RptCalc.calculateMaintenanceCost(rBdRows(f)); const rows = []; c.currencies.forEach((cu) => BDN.COST_FIELDS.forEach(([k, label]) => rows.push({ component: label, currency: cu.currency, total: cu.comps[k] !== undefined ? rpRound(cu.comps[k], 2) : null, records: cu.compCount[k] || 0 }))); return { columns: [rC('component', 'Cost Component'), rC('currency', 'Currency'), rC('total', 'Recorded Cost', 'money'), rC('records', 'Records with this component', 'int')], rows, summary: [['Breakdowns with cost recorded', c.recorded], ['Breakdowns without cost', c.missing]], notes: costNote.concat(['A component that was not entered shows no value, not zero.']), excluded: c.missing, chart: c.single ? { type: 'bar', labels: rows.map((r) => r.component), data: rows.map((r) => r.total || 0) } : null }; });
+  rDef('cost', 'cost-department', 'Department-wise Cost', 'Recorded cost per department.', (f) => ({ columns: costCols('Department'), rows: costGroup(costRows(f), 'department'), notes: costNote }));
+  rDef('cost', 'cost-equipment', 'Equipment-wise Cost', 'Recorded cost per equipment.', (f) => ({ columns: costCols('Equipment'), rows: costGroup(costRows(f), (r) => r.equipmentId + ' \u2013 ' + r.equipmentName), notes: costNote }));
+  rDef('cost', 'cost-monthly', 'Monthly Cost Trend', 'Recorded cost per month and currency.', (f) => { const rows = costRows(f); const out = []; const months = RptCalc.monthList(rpPeriod(f)); months.forEach((m) => { const l = rows.filter((r) => r.occurredDate.slice(0, 7) === m); const c = RptCalc.calculateMaintenanceCost(l); if (!c.currencies.length) out.push({ label: RptCalc.monthLabel(m), currency: '\u2013', total: null, missing: c.missing }); c.currencies.forEach((cu) => out.push({ label: RptCalc.monthLabel(m), currency: cu.currency, total: cu.total, missing: c.missing })); }); const cc = RptCalc.calculateMaintenanceCost(rows); return { columns: [rC('label', 'Month'), rC('currency', 'Currency'), rC('total', 'Recorded Cost', 'money'), rC('missing', 'Breakdowns with cost not recorded', 'int')], rows: out, notes: costNote, chart: cc.single ? { type: 'line', labels: out.map((r) => r.label), data: out.map((r) => r.total) } : null }; });
+  rDef('cost', 'cost-planned', 'Planned vs Unplanned Cost', 'Only unplanned (breakdown) cost is recorded.', (f) => { const c = RptCalc.calculateMaintenanceCost(rBdRows(f)); const rows = [{ type: 'Planned (PM)', currency: '\u2013', total: null, note: 'Not recorded: PM has no cost fields' }].concat(c.currencies.map((cu) => ({ type: 'Unplanned (breakdown)', currency: cu.currency, total: cu.total, note: `${cu.count} breakdown(s) with cost` }))); if (!c.currencies.length) rows.push({ type: 'Unplanned (breakdown)', currency: '\u2013', total: null, note: 'No breakdown cost recorded' }); return { columns: [rC('type', 'Type'), rC('currency', 'Currency'), rC('total', 'Recorded Cost', 'money'), rC('note', 'Note')], rows, notes: costNote, excluded: c.missing }; });
+
+  /* ===== G. Team performance (alphabetical, no ranking) ===== */
+  const teamNote = ['Listed alphabetically. These are workload and activity counts for planning; they are not a ranking or a performance score of individuals.'];
+  const nm = (v) => rpStr(v) || 'Not assigned';
+  rDef('team', 'team-pm', 'PM Completed by Technician', 'PM occurrences by technician.', (f) => { const g = rCount(RptData.pm(f), (r) => nm(r.technician)).sort((a, b) => a.key.localeCompare(b.key)); return { columns: rComplianceCols('Technician'), rows: rComplianceRows(g), notes: teamNote.concat(rPmNote()) }; });
+  rDef('team', 'team-bd', 'Breakdowns Handled by Engineer', 'Breakdowns per responsible engineer.', (f) => ({ columns: bdGroupCols('Engineer'), rows: bdGroupRows(rBdRows(f), (r) => nm(r.engineer)).sort((a, b) => a.key.localeCompare(b.key)), notes: teamNote.concat(bdNote) }));
+  rDef('team', 'team-assigned', 'Assigned vs Completed Work', 'PM, corrective actions and tests per person.', (f) => { const m = new Map(); const get = (k) => { k = nm(k); if (!m.has(k)) m.set(k, { person: k, pmAssigned: 0, pmCompleted: 0, caAssigned: 0, caCompleted: 0, testsDone: 0 }); return m.get(k); }; RptData.pm(f).forEach((r) => { if (r.occStatus === 'Cancelled' || r.schStatus === 'Cancelled') return; const o = get(r.technician || r.engineer); o.pmAssigned += 1; if (r.occStatus === 'Completed') o.pmCompleted += 1; }); RptData.actions(f).forEach((a) => { const o = get(a.technician || a.engineer); o.caAssigned += 1; if (a.completed) o.caCompleted += 1; }); RptData.tests(f).filter((t) => TST.DONE.includes(t.status)).forEach((t) => { get(t.engineer).testsDone += 1; }); return { columns: [rC('person', 'Person'), rC('pmAssigned', 'PM Assigned', 'int'), rC('pmCompleted', 'PM Completed', 'int'), rC('caAssigned', 'Corrective Actions Assigned', 'int'), rC('caCompleted', 'Corrective Actions Completed', 'int'), rC('testsDone', 'Tests Submitted', 'int')], rows: Array.from(m.values()).sort((a, b) => a.person.localeCompare(b.person)), notes: teamNote }; });
+  rDef('team', 'team-response', 'Response Time by Engineer', 'Average response time of breakdowns.', (f) => { const g = RptCalc.groupReportData(rBdRows(f), (r) => nm(r.engineer), { n: (l) => l.filter((x) => x.responseMin !== null).length, avg: (l) => { const k = l.filter((x) => x.responseMin !== null); return k.length ? rpRound(k.reduce((s, x) => s + x.responseMin, 0) / k.length, 1) : null; } }).sort((a, b) => a.key.localeCompare(b.key)); return { columns: [rC('key', 'Engineer'), rC('count', 'Breakdowns', 'int'), rC('n', 'With response time', 'int'), rC('avg', 'Average Response (min)', 'min')], rows: g.map((x) => ({ key: x.key, count: x.count, n: x.n, avg: x.avg })), notes: teamNote.concat(['Response time = acknowledgement time \u2212 report time, where both are recorded.']) }; });
+  rDef('team', 'team-repair', 'Repair Duration by Engineer', 'Average repair duration.', (f) => { const g = RptCalc.groupReportData(rBdRows(f), (r) => nm(r.engineer), { n: (l) => l.filter((x) => x.repairMin !== null).length, avg: (l) => { const k = l.filter((x) => x.repairMin !== null); return k.length ? rpRound(k.reduce((s, x) => s + x.repairMin, 0) / k.length, 1) : null; } }).sort((a, b) => a.key.localeCompare(b.key)); return { columns: [rC('key', 'Engineer'), rC('count', 'Breakdowns', 'int'), rC('n', 'With repair duration', 'int'), rC('avg', 'Average Repair (min)', 'min')], rows: g.map((x) => ({ key: x.key, count: x.count, n: x.n, avg: x.avg })), notes: teamNote.concat([RPT.DEFS.mttr]) }; });
+  rDef('team', 'team-pending', 'Pending Assignments', 'Open PM, breakdowns and corrective actions per person.', (f) => { const m = new Map(); const get = (k) => { k = nm(k); if (!m.has(k)) m.set(k, { person: k, pm: 0, bd: 0, ca: 0 }); return m.get(k); }; RptData.pm(f).filter((r) => ['Overdue', 'Due Today', 'Upcoming'].includes(r.status)).forEach((r) => { get(r.technician || r.engineer).pm += 1; }); rBdRows(f).filter((r) => !BDN.OPEN_EXCLUDE.includes(r.status)).forEach((r) => { get(r.engineer).bd += 1; }); RptData.actions(f).filter((a) => a.pending).forEach((a) => { get(a.technician || a.engineer).ca += 1; }); return { columns: [rC('person', 'Person'), rC('pm', 'Open PM', 'int'), rC('bd', 'Open Breakdowns', 'int'), rC('ca', 'Open Corrective Actions', 'int')], rows: Array.from(m.values()).sort((a, b) => a.person.localeCompare(b.person)), notes: teamNote }; });
+  rDef('team', 'team-overdue', 'Overdue Work by Person', 'Overdue PM and corrective actions.', (f) => { const today = rpToday(); const m = new Map(); const get = (k) => { k = nm(k); if (!m.has(k)) m.set(k, { person: k, pm: 0, ca: 0 }); return m.get(k); }; RptData.pm(f).filter((r) => r.status === 'Overdue').forEach((r) => { get(r.technician || r.engineer).pm += 1; }); RptData.actions(f).filter((a) => a.pending && a.target && a.target < today).forEach((a) => { get(a.technician || a.engineer).ca += 1; }); return { columns: [rC('person', 'Person'), rC('pm', 'Overdue PM', 'int'), rC('ca', 'Corrective Actions past target date', 'int')], rows: Array.from(m.values()).sort((a, b) => a.person.localeCompare(b.person)), notes: teamNote }; });
+  rDef('team', 'team-tests', 'Tests Completed by Engineer', 'Submitted or approved test reports.', (f) => { const g = rCount(RptData.tests(f).filter((t) => TST.DONE.includes(t.status)), (r) => nm(r.engineer)).sort((a, b) => a.key.localeCompare(b.key)); return { columns: [rC('key', 'Testing Engineer'), rC('count', 'Reports submitted or beyond', 'int'), rC('approved', 'Approved', 'int')], rows: g.map((x) => ({ key: x.key, count: x.count, approved: x.rows.filter((r) => r.status === 'Approved').length })), notes: teamNote }; });
+  rDef('team', 'team-ca', 'Corrective Actions Completed', 'Corrective actions by person.', (f) => { const m = new Map(); RptData.actions(f).forEach((a) => { const k = nm(a.technician || a.engineer); if (!m.has(k)) m.set(k, { person: k, total: 0, done: 0 }); const o = m.get(k); o.total += 1; if (a.completed) o.done += 1; }); return { columns: [rC('person', 'Person'), rC('total', 'Actions', 'int'), rC('done', 'Completed / Closed', 'int')], rows: Array.from(m.values()).sort((a, b) => a.person.localeCompare(b.person)), notes: teamNote.concat(['Includes PM corrective actions and test corrective actions, by the date raised.']) }; });
+
+  /* ===== H. Equipment history ===== */
+  const hCols = [rC('date', 'Date', 'date'), rC('time', 'Time'), rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('type', 'Event Type'), rC('title', 'Event'), rC('description', 'Description'), rC('module', 'Source Module'), rC('reference', 'Reference')];
+  const hRep = (id, title, desc, types) => rDef('history', id, title, desc, (f) => ({ columns: hCols, rows: rStatus(RptData.history(f).filter((e) => !types || types.includes(e.type)), f, 'result'), notes: ['Built from Equipment History; duplicate events with the same source record are shown once.'] }));
+  hRep('hist-all', 'Complete Equipment History', 'All history events.');
+  hRep('hist-pm', 'PM History', 'PM events.', ['Preventive Maintenance', 'PM Inspection']);
+  hRep('hist-bd', 'Breakdown History', 'Breakdown events.', ['Breakdown', 'Corrective Maintenance']);
+  hRep('hist-test', 'Testing History', 'Electrical testing events.', ['Electrical Testing', 'Electrical Measurement']);
+  hRep('hist-repair', 'Repair History', 'Repair events.', ['Equipment Repair']);
+  hRep('hist-replace', 'Component Replacement History', 'Component replacements.', ['Component Replacement']);
+  hRep('hist-mod', 'Modification History', 'Modifications.', ['Equipment Modification']);
+  rDef('history', 'hist-downtime', 'Downtime History', 'Breakdown downtime per event.', (f) => ({ columns: [rC('breakdownId', 'Breakdown ID'), rC('equipmentId', 'Equipment ID'), rC('equipmentName', 'Equipment Name'), rC('occurredDate', 'Occurred', 'date'), rC('restoredAt', 'Restored'), rC('downtimeMin', 'Downtime (min)', 'min'), rC('status', 'Status')], rows: RptCalc.sortReportData(rStatus(rBdRows(f), f), 'occurredDate', 'desc'), notes: bdNote }));
+  const RPT_CATS = [['equipment', 'Equipment Reports'], ['pm', 'PM Reports'], ['breakdown', 'Breakdown Reports'], ['reliability', 'Downtime & Reliability'], ['testing', 'Electrical Testing Reports'], ['cost', 'Maintenance Cost Reports'], ['team', 'Team Performance'], ['history', 'Equipment History Reports']];
+
+  /* ---- engine: runs one registered report -------------------------------------------------------------- */
+  const RptEngine = {
+    list() { return RPT_REPORTS.slice(); },
+    find(id) { return RPT_REPORTS.find((r) => r.id === id) || null; },
+    byCat(cat) { return RPT_REPORTS.filter((r) => r.cat === cat); },
+    /* always returns an object; never throws into the UI */
+    run(id, f) {
+      f = Object.assign({}, RPT.DEFAULT_FILTERS, f || {}); const def = this.find(id); const period = rpPeriod(f);
+      const out = { id, title: def ? def.title : '', cat: def ? def.cat : '', desc: def ? def.desc : '', period, filters: f, generatedAt: new Date().toISOString(), columns: [], rows: [], notes: [], summary: null, chart: null, error: '', excluded: 0 };
+      if (!def) { out.error = 'Unknown report.'; return out; }
+      if (period.error) { out.error = period.error; return out; }
+      try { const r = def.build(f) || {}; out.columns = r.columns || []; out.rows = Array.isArray(r.rows) ? r.rows : []; out.notes = r.notes || []; out.summary = r.summary || null; out.chart = r.chart || null; out.excluded = r.excluded || 0; }
+      catch (e) { out.error = 'This report could not be built: ' + (e && e.message ? e.message : 'unknown error'); out.rows = []; }
+      return out;
+    }
+  };
+
+  /* ---- dashboard KPIs (19) ----------------------------------------------------------------------------- */
+  const RptKpi = {
+    compute(f) {
+      f = Object.assign({}, RPT.DEFAULT_FILTERS, f || {}); const today = rpToday(); const p = rpPeriod(f);
+      const eqAll = RptData.equipment(f, { includeArchived: false }); const pm = RptData.pm(f); const c = RptCalc.calculatePMCompliance(pm, today);
+      const bdRaw = RptData.breakdowns(f); const valid = bdRaw.filter((r) => r.valid); const open = valid.filter((r) => !BDN.OPEN_EXCLUDE.includes(r.b.status)); const dt = RptCalc.downtimeOf(bdRaw); const mttr = RptCalc.calculateMTTR(bdRaw);
+      const byEq = new Map(); bdRaw.forEach((r) => { if (!byEq.has(r.b.equipmentId)) byEq.set(r.b.equipmentId, []); byEq.get(r.b.equipmentId).push(r); }); let tot = 0, n = 0; byEq.forEach((l) => { const m = RptCalc.calculateMTBF(l); if (m.available) { tot += m.mtbfHours * m.intervals; n += m.intervals; } });
+      const avs = eqAll.map((e) => RptCalc.calculateEquipmentAvailability(e, p.from, p.to)).filter((a) => a.pct !== null); const avail = avs.length ? rpRound(avs.reduce((s, a) => s + a.pct, 0) / avs.length, 2) : null;
+      const tests = RptData.tests(f); const done = tests.filter((t) => RptData_TST_DONE.includes(t.status)); const failed = tests.filter((t) => t.overall === 'Fail' && !['Draft', 'Cancelled'].includes(t.status)); const pend = tests.filter((t) => ['Submitted', 'Under Review'].includes(t.status));
+      const retestIds = new Set(rpSafe(() => TstService.getPendingRetests(), []).map((r) => r.id)); const retest = tests.filter((t) => retestIds.has(t.id));
+      const calib = RptData.instruments().map((i) => rpSafe(() => TstEngine.calibration(i, today), { status: 'Unknown' }).status).filter((s) => s === 'Expired' || s === 'Missing').length;
+      const acts = RptData.actions(f).filter((a) => a.pending); const cost = RptCalc.calculateMaintenanceCost(valid.map((r) => RptData.bdRow(r)));
+      const costText = cost.currencies.length ? cost.currencies.map((x) => `${x.currency} ${rpFmtNum(x.total)}`).join(' + ') : 'Not recorded';
+      const k = (key, label, value, tone, sub, link) => ({ key, label, value, tone: tone || 'info', sub: sub || '', link: link || '' });
+      return [
+        k('eq-total', 'Total Equipment', eqAll.length, 'info', 'Excludes archived', 'equipment/eq-register'),
+        k('eq-maint', 'Equipment Under Maintenance', eqAll.filter((e) => e.status === 'Under Maintenance').length, 'warning', '', 'equipment/eq-status'),
+        k('pm-comp', 'PM Compliance', c.pct === null ? 'No eligible PM' : c.pct + ' %', c.pct === null ? 'neutral' : c.pct >= 90 ? 'success' : c.pct >= 70 ? 'warning' : 'danger', `${c.completed} of ${c.eligible} eligible`, 'pm/pm-compliance'),
+        k('pm-done', 'PM Completed', c.completed, 'success', '', 'pm/pm-schedule'),
+        k('pm-over', 'PM Overdue', c.overdue, c.overdue ? 'danger' : 'success', '', 'pm/pm-overdue'),
+        k('bd-total', 'Total Breakdowns', valid.length, 'info', 'Cancelled / invalid excluded', 'breakdown/bd-register'),
+        k('bd-open', 'Open Breakdowns', open.length, open.length ? 'danger' : 'success', '', 'breakdown/bd-open'),
+        k('bd-dt', 'Total Downtime', dt.counted || dt.totalMinutes ? rpMinText(dt.totalMinutes) : (valid.length ? 'Insufficient Data' : rpMinText(0)), 'warning', dt.unknown ? `${dt.unknown} breakdown(s) without downtime data` : '', 'reliability/rel-downtime'),
+        k('mttr', 'MTTR', mttr.mttrMinutes === null ? 'Insufficient Data' : rpMinText(mttr.mttrMinutes), 'info', `${mttr.count} used, ${mttr.excluded} excluded`, 'reliability/rel-mttr'),
+        k('mtbf', 'MTBF', n ? rpRound(tot / n, 1) + ' h' : 'Insufficient Data', 'info', n ? `${n} interval(s), pooled from meter readings` : 'Needs running-hour readings', 'reliability/rel-mtbf'),
+        k('avail', 'Equipment Availability', avail === null ? 'Insufficient Data' : avail + ' %', 'info', avs.length ? `Average of ${avs.length} equipment with known operating time` : 'Needs continuous-operation equipment and a closed period', 'reliability/rel-availability'),
+        k('t-done', 'Tests Submitted or Beyond', done.length, 'info', '', 'testing/tst-all'),
+        k('t-fail', 'Failed Tests', failed.length, failed.length ? 'danger' : 'success', 'Overall Fail', 'testing/tst-failed-params'),
+        k('t-pend', 'Tests Pending Approval', pend.length, pend.length ? 'warning' : 'success', '', 'testing/tst-approval'),
+        k('t-retest', 'Retests Pending', retest.length, retest.length ? 'warning' : 'success', '', 'testing/tst-retest'),
+        k('calib', 'Instruments Calibration Expired / Missing', calib, calib ? 'danger' : 'success', 'All instruments, today', 'testing/tst-calibration'),
+        k('ca-pend', 'Pending Corrective Actions', acts.length, acts.length ? 'warning' : 'success', 'PM + testing', 'team/team-pending'),
+        k('cost', 'Recorded Maintenance Cost', costText, 'info', 'Breakdown cost only; currencies not mixed', 'cost/cost-components'),
+        k('cost-miss', 'Breakdowns Without Cost Data', cost.missing, cost.missing ? 'warning' : 'success', 'Not treated as zero', 'breakdown/bd-cost')
+      ];
+    }
+  };
+  const RptData_TST_DONE = rpSafe(() => TST.DONE, ['Submitted', 'Under Review', 'Approved', 'Requires Retest']);
+
+  /* ---- management summary: facts first, suggested actions kept separate ----------------------------- */
+  const RptSummary = {
+    build(f) {
+      const kp = {}; RptKpi.compute(f).forEach((x) => { kp[x.key] = x; });
+      const facts = [], actions = [];
+      const num = (x) => (typeof x.value === 'number' ? x.value : 0);
+      facts.push(`${kp['eq-total'].value} equipment in the register; ${kp['eq-maint'].value} currently Under Maintenance.`);
+      facts.push(`PM compliance: ${kp['pm-comp'].value} (${kp['pm-comp'].sub}); ${kp['pm-over'].value} PM occurrence(s) overdue.`);
+      facts.push(`${kp['bd-total'].value} breakdown(s) in the period, ${kp['bd-open'].value} still open. Total known downtime: ${kp['bd-dt'].value}.`);
+      facts.push(`MTTR: ${kp['mttr'].value} (${kp['mttr'].sub}). MTBF: ${kp['mtbf'].value}.`);
+      facts.push(`Electrical testing: ${kp['t-done'].value} report(s) submitted or beyond, ${kp['t-fail'].value} with overall Fail, ${kp['t-pend'].value} pending approval, ${kp['t-retest'].value} retest(s) pending.`);
+      facts.push(`Recorded maintenance cost: ${kp['cost'].value}; ${kp['cost-miss'].value} breakdown(s) have no cost data.`);
+      if (num(kp['pm-over'])) actions.push(`Review the ${num(kp['pm-over'])} overdue PM occurrence(s) and reschedule or complete them.`);
+      if (num(kp['bd-open'])) actions.push(`Follow up the ${num(kp['bd-open'])} open breakdown(s).`);
+      if (num(kp['t-fail'])) actions.push(`Check the failed test parameters and raise corrective actions or retests where needed.`);
+      if (num(kp['t-pend'])) actions.push(`Approve or return the ${num(kp['t-pend'])} test report(s) waiting for review.`);
+      if (num(kp['calib'])) actions.push(`Recalibrate or record the calibration date of ${num(kp['calib'])} instrument(s).`);
+      if (num(kp['cost-miss'])) actions.push(`Enter repair cost for ${num(kp['cost-miss'])} breakdown(s) so cost reports are complete.`);
+      if (num(kp['ca-pend'])) actions.push(`Close or progress ${num(kp['ca-pend'])} pending corrective action(s).`);
+      const rep = RptEngine.run('bd-repeated', f); if (rep.rows.length) actions.push(`Investigate repeated failures on ${rep.rows.length} equipment / failure-category combination(s).`);
+      return { facts, actions, kpis: kp };
+    }
+  };
+
+  /* ---- export ------------------------------------------------------------------------------------------ */
+  const RptExport = {
+    cell(v, type) {
+      if (v === null || v === undefined) return '';
+      if (typeof v === 'number') return Number.isFinite(v) ? String(v) : '';
+      let s = String(v); if (/^[=+\-@\t\r]/.test(s) && !(type === 'num' || type === 'int' || type === 'min' || type === 'pct' || type === 'money') ) s = "'" + s; else if (/^[=@\t\r]/.test(s)) s = "'" + s;
+      return s;
+    },
+    csv(res) {
+      const q = (s) => (/[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s);
+      const lines = [res.columns.map((c) => q(c.label)).join(',')]; res.rows.forEach((r) => lines.push(res.columns.map((c) => q(this.cell(r[c.key], c.type))).join(',')));
+      return '\uFEFF' + lines.join('\r\n') + '\r\n';
+    },
+    json(res) {
+      const f = {}; Object.keys(res.filters || {}).forEach((k) => { if (res.filters[k]) f[k] = res.filters[k]; });
+      return JSON.stringify({ schemaVersion: RPT.SCHEMA, report: { id: res.id, title: res.title, category: res.cat }, period: { label: res.period.label, from: res.period.from || null, to: res.period.to || null }, filters: f, exportedAt: new Date().toISOString(), notes: res.notes, columns: res.columns.map((c) => ({ key: c.key, label: c.label, type: c.type })), rowCount: res.rows.length, rows: res.rows.map((r) => { const o = {}; res.columns.forEach((c) => { o[c.key] = r[c.key] === undefined ? null : r[c.key]; }); if (r.src) o.source = r.src; return o; }) }, null, 2);
+    },
+    fileName(res, ext) { return `${(res.id || 'report').replace(/[^A-Za-z0-9_-]/g, '_')}_${rpToday()}.${ext}`; },
+    download(name, text, mime) { const b = new Blob([text], { type: mime + ';charset=utf-8' }); const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 0); }
+  };
+
+  /* ---- saved report configurations (config only, never data) ------------------------------------------ */
+  const RptSaved = {
+    list() { try { const v = JSON.parse(localStorage.getItem(RPT.KEYS.saved) || '[]'); const a = Array.isArray(v) ? v : (v && Array.isArray(v.items) ? v.items : []); return a.map((x) => this.clean(x)).filter(Boolean); } catch (e) { return []; } },
+    corrupt() { try { const raw = localStorage.getItem(RPT.KEYS.saved); if (!raw) return false; const v = JSON.parse(raw); return !(Array.isArray(v) || (v && Array.isArray(v.items))); } catch (e) { return true; } },
+    clean(x) {
+      if (!x || typeof x !== 'object' || !rpStr(x.id) || !rpStr(x.name)) return null;
+      const f = Object.assign({}, RPT.DEFAULT_FILTERS); if (x.filters && typeof x.filters === 'object') Object.keys(f).forEach((k) => { if (typeof x.filters[k] === 'string') f[k] = x.filters[k]; });
+      const sch = x.schedule && typeof x.schedule === 'object' ? x.schedule : {};
+      return { id: rpStr(x.id), name: rpStr(x.name).slice(0, 120), kind: x.kind === 'builder' ? 'builder' : 'report', reportId: rpStr(x.reportId), category: rpStr(x.category), source: rpStr(x.source), columns: Array.isArray(x.columns) ? x.columns.map(rpStr).filter(Boolean) : [], filters: f, groupBy: rpStr(x.groupBy), sort: x.sort && typeof x.sort === 'object' ? { key: rpStr(x.sort.key), dir: x.sort.dir === 'desc' ? 'desc' : 'asc' } : { key: '', dir: 'asc' }, aggregation: rpStr(x.aggregation) || 'count', aggField: rpStr(x.aggField),
+        schedule: { frequency: RPT.SCHEDULE_FREQ.includes(sch.frequency) ? sch.frequency : 'None', format: sch.format === 'JSON' ? 'JSON' : 'CSV', note: rpStr(sch.note).slice(0, 300) }, createdBy: rpStr(x.createdBy) || RPT.USER, createdAt: rpStr(x.createdAt), updatedAt: rpStr(x.updatedAt), schemaVersion: RPT.SCHEMA };
+    },
+    write(list) { try { localStorage.setItem(RPT.KEYS.saved, JSON.stringify({ schemaVersion: RPT.SCHEMA, items: list })); return true; } catch (e) { return false; } },
+    validate(c, existingId) {
+      const errs = []; const name = rpStr(c && c.name); if (!name) errs.push('Enter a name for the saved report.');
+      if (name && this.list().some((x) => x.id !== existingId && x.name.toLowerCase() === name.toLowerCase())) errs.push('A saved report with this name already exists.');
+      if (c.kind === 'builder') { const v = RptBuilder.validate(c); if (v.length) errs.push(...v); } else if (!RptEngine.find(c.reportId)) errs.push('The report no longer exists.');
+      const p = rpPeriod(c.filters || {}); if (p.error) errs.push(p.error);
+      return errs;
+    },
+    saveReportConfiguration(c) { const errs = this.validate(c, ''); if (errs.length) return { ok: false, errors: errs }; const now = new Date().toISOString(); const rec = this.clean(Object.assign({}, c, { id: 'SR-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), createdAt: now, updatedAt: now, createdBy: RPT.USER })); const l = this.list(); l.push(rec); return this.write(l) ? { ok: true, record: rec } : { ok: false, errors: ['The browser storage is full or unavailable. Nothing was saved.'] }; },
+    updateReportConfiguration(id, c) { const l = this.list(); const i = l.findIndex((x) => x.id === id); if (i < 0) return { ok: false, errors: ['Saved report not found.'] }; const m = Object.assign({}, l[i], c, { id, createdAt: l[i].createdAt, createdBy: l[i].createdBy }); const errs = this.validate(m, id); if (errs.length) return { ok: false, errors: errs }; m.updatedAt = new Date().toISOString(); l[i] = this.clean(m); return this.write(l) ? { ok: true, record: l[i] } : { ok: false, errors: ['The browser storage is full or unavailable. Nothing was changed.'] }; },
+    deleteReportConfiguration(id) { const l = this.list(); const n = l.filter((x) => x.id !== id); if (n.length === l.length) return { ok: false, errors: ['Saved report not found.'] }; return this.write(n) ? { ok: true } : { ok: false, errors: ['Storage unavailable. Nothing was deleted.'] }; }
+  };
+
+  /* ---- custom report builder ------------------------------------------------------------------------- */
+  const rb = (k, l, t) => ({ key: k, label: l, type: t || 'text' });
+  const RptBuilder = {
+    SOURCES: {
+      equipment: { label: 'Equipment', rows: (f) => RptData.equipment(f), cols: [rb('equipmentId', 'Equipment ID'), rb('equipmentName', 'Equipment Name'), rb('category', 'Category'), rb('location', 'Location'), rb('department', 'Department'), rb('area', 'Area'), rb('manufacturer', 'Manufacturer'), rb('model', 'Model'), rb('rating', 'Rating'), rb('criticality', 'Criticality'), rb('status', 'Status'), rb('installationDate', 'Installation Date', 'date'), rb('commissioningDate', 'Commissioning Date', 'date'), rb('warrantyExpiry', 'Warranty Expiry', 'date'), rb('nextMaintenanceDue', 'Next Maintenance Due', 'date'), rb('responsible', 'Responsible Person'), rb('shift', 'Operating Shift')] },
+      pm: { label: 'PM occurrences', rows: (f) => RptData.pm(f), cols: [rb('scheduleId', 'Schedule ID'), rb('equipmentId', 'Equipment ID'), rb('equipmentName', 'Equipment Name'), rb('category', 'Category'), rb('department', 'Department'), rb('template', 'PM Template'), rb('frequency', 'Frequency'), rb('date', 'Scheduled Date', 'date'), rb('completionDate', 'Completion Date', 'date'), rb('engineer', 'Engineer'), rb('technician', 'Technician'), rb('status', 'Status')] },
+      breakdown: { label: 'Breakdowns', rows: (f) => RptData.breakdowns(f).map((r) => RptData.bdRow(r)), cols: [rb('breakdownId', 'Breakdown ID'), rb('equipmentId', 'Equipment ID'), rb('equipmentName', 'Equipment Name'), rb('department', 'Department'), rb('occurredDate', 'Occurred', 'date'), rb('reportedDate', 'Reported', 'date'), rb('category', 'Failure Category'), rb('priority', 'Priority'), rb('rootCause', 'Root Cause'), rb('causeGroup', 'Root Cause Group'), rb('engineer', 'Engineer'), rb('technician', 'Technician'), rb('status', 'Status'), rb('downtimeMin', 'Downtime (min)', 'min'), rb('repairMin', 'Repair Duration (min)', 'min'), rb('waitingMin', 'Waiting (min)', 'min'), rb('responseMin', 'Response (min)', 'min')] },
+      tests: { label: 'Test reports', rows: (f) => RptData.tests(f), cols: [rb('reportId', 'Report No.'), rb('category', 'Test Category'), rb('equipmentId', 'Equipment ID'), rb('equipmentName', 'Equipment Name'), rb('department', 'Department'), rb('testDate', 'Test Date', 'date'), rb('engineer', 'Testing Engineer'), rb('overall', 'Overall Result'), rb('status', 'Report Status'), rb('approvedBy', 'Approved By')] },
+      testparams: { label: 'Test parameters', rows: (f) => RptData.testParams(RptData.tests(f)), cols: [rb('reportId', 'Report No.'), rb('category', 'Test Category'), rb('equipmentId', 'Equipment ID'), rb('equipmentName', 'Equipment Name'), rb('testDate', 'Test Date', 'date'), rb('sectionName', 'Section'), rb('parameter', 'Parameter'), rb('reading', 'Reading', 'num'), rb('unit', 'Unit'), rb('min', 'Min', 'num'), rb('max', 'Max', 'num'), rb('result', 'Result'), rb('reportStatus', 'Report Status')] },
+      history: { label: 'Equipment history events', rows: (f) => RptData.history(f), cols: [rb('date', 'Date', 'date'), rb('equipmentId', 'Equipment ID'), rb('equipmentName', 'Equipment Name'), rb('type', 'Event Type'), rb('title', 'Event'), rb('description', 'Description'), rb('module', 'Source Module'), rb('reference', 'Reference')] }
+    },
+    AGGS: [['count', 'Count'], ['sum', 'Sum'], ['avg', 'Average'], ['min', 'Minimum'], ['max', 'Maximum']],
+    defaults(source) { const s = this.SOURCES[source] || this.SOURCES.equipment; return { kind: 'builder', name: '', source: source || 'equipment', columns: s.cols.slice(0, 6).map((c) => c.key), filters: Object.assign({}, RPT.DEFAULT_FILTERS), groupBy: '', sort: { key: '', dir: 'asc' }, aggregation: 'count', aggField: '', schedule: { frequency: 'None', format: 'CSV', note: '' } }; },
+    numericCols(source) { return (this.SOURCES[source] ? this.SOURCES[source].cols : []).filter((c) => ['num', 'int', 'min', 'pct', 'money'].includes(c.type)); },
+    validate(c) {
+      const errs = []; const s = this.SOURCES[c.source]; if (!s) { errs.push('Choose a data source.'); return errs; }
+      const keys = s.cols.map((x) => x.key); if (!Array.isArray(c.columns) || !c.columns.length) errs.push('Choose at least one column.'); else if (c.columns.some((k) => !keys.includes(k))) errs.push('A selected column does not exist in this data source.');
+      if (c.groupBy && !keys.includes(c.groupBy)) errs.push('The group-by column does not exist in this data source.');
+      if (c.sort && c.sort.key && !keys.includes(c.sort.key) && !(c.groupBy && ['key', 'count', 'value'].includes(c.sort.key))) errs.push('The sort column does not exist in this data source.');
+      if (c.groupBy && ['sum', 'avg', 'min', 'max'].includes(c.aggregation)) { if (!this.numericCols(c.source).some((x) => x.key === c.aggField)) errs.push('Choose a numeric field to ' + c.aggregation + '.'); }
+      return errs;
+    },
+    run(c) {
+      const f = Object.assign({}, RPT.DEFAULT_FILTERS, c.filters || {}); const period = rpPeriod(f); const errs = this.validate(c);
+      const out = { id: 'builder', title: rpStr(c.name) || 'Custom Report', cat: 'builder', desc: '', period, filters: f, generatedAt: new Date().toISOString(), columns: [], rows: [], notes: [], summary: null, chart: null, error: errs.concat(period.error ? [period.error] : []).join(' '), excluded: 0 };
+      if (out.error) return out; const s = this.SOURCES[c.source]; let rows = []; try { rows = s.rows(f); } catch (e) { out.error = 'The data source could not be read.'; return out; }
+      if (f.status) { const sk = c.source === 'testparams' ? 'reportStatus' : (c.source === 'history' ? 'result' : 'status'); rows = rows.filter((r) => r[sk] === f.status); }
+      if (c.groupBy) {
+        const gcol = s.cols.find((x) => x.key === c.groupBy); const agg = c.aggregation || 'count'; const fc = s.cols.find((x) => x.key === c.aggField);
+        const g = RptCalc.groupReportData(rows, c.groupBy); out.columns = [rb('key', gcol.label), rb('count', 'Records', 'int')]; if (agg !== 'count') out.columns.push(rb('value', ({ sum: 'Sum', avg: 'Average', min: 'Minimum', max: 'Maximum' })[agg] + ' of ' + fc.label, fc.type));
+        out.rows = g.map((x) => { const o = { key: x.key, count: x.count }; if (agg !== 'count') { const v = x.rows.map((r) => rpNum(r[c.aggField])).filter((n) => n !== null); o.value = v.length ? rpRound(agg === 'sum' ? v.reduce((a, b) => a + b, 0) : agg === 'avg' ? v.reduce((a, b) => a + b, 0) / v.length : agg === 'min' ? Math.min(...v) : Math.max(...v), 2) : null; o.valid = v.length; } return o; });
+        if (agg !== 'count') { out.notes.push('Records with no value in the chosen field are ignored for the calculation, not counted as zero.'); }
+        const sk = c.sort && c.sort.key ? (['key', 'count', 'value'].includes(c.sort.key) ? c.sort.key : 'key') : 'key'; out.rows = RptCalc.sortReportData(out.rows, sk, c.sort ? c.sort.dir : 'asc');
+      } else {
+        out.columns = c.columns.map((k) => s.cols.find((x) => x.key === k)); out.rows = c.sort && c.sort.key ? RptCalc.sortReportData(rows, c.sort.key, c.sort.dir) : rows;
+      }
+      out.notes.push(`Source: ${s.label}. Read-only view of stored records; empty cells were not recorded.`); return out;
+    }
+  };
+
+  /* ---- public API required by the Phase 9 specification (all read-only) -------------------------------- */
+  const rptRun = (id) => (f) => RptEngine.run(id, f);
+  const RptAPI = Object.freeze({
+    version: RPT.SCHEMA,
+    getReportData: (id, f) => RptEngine.run(id, f),
+    getFilteredReportData: (f) => ({ equipment: RptData.equipment(f), pm: RptData.pm(f), breakdowns: RptData.breakdowns(f).map((r) => RptData.bdRow(r)), tests: RptData.tests(f), history: RptData.history(f) }),
+    getEquipmentReport: rptRun('eq-register'), getPMComplianceReport: rptRun('pm-compliance'), getPMOverdueReport: rptRun('pm-overdue'), getBreakdownReport: rptRun('bd-register'), getDowntimeReport: rptRun('rel-downtime'), getMTTRReport: rptRun('rel-mttr'), getMTBFReport: rptRun('rel-mtbf'), getElectricalTestingReport: rptRun('tst-all'), getTestFailureReport: rptRun('tst-failed-params'), getEquipmentReliabilityReport: rptRun('rel-critical'), getMaintenanceCostReport: rptRun('cost-components'), getTechnicianPerformanceReport: rptRun('team-assigned'), getEquipmentHistoryReport: rptRun('hist-all'),
+    getManagementSummary: (f) => RptSummary.build(f),
+    calculatePMCompliance: (rows, today) => RptCalc.calculatePMCompliance(rows, today), calculateEquipmentAvailability: (eq, from, to) => RptCalc.calculateEquipmentAvailability(eq, from, to), calculateMaintenanceCost: (rows) => RptCalc.calculateMaintenanceCost(rows),
+    groupReportData: (rows, key, aggs) => RptCalc.groupReportData(rows, key, aggs), sortReportData: (rows, key, dir) => RptCalc.sortReportData(rows, key, dir),
+    saveReportConfiguration: (c) => RptSaved.saveReportConfiguration(c), updateReportConfiguration: (id, c) => RptSaved.updateReportConfiguration(id, c), deleteReportConfiguration: (id) => RptSaved.deleteReportConfiguration(id),
+    exportReportCSV: (res) => { RptExport.download(RptExport.fileName(res, 'csv'), RptExport.csv(res), 'text/csv'); }, exportReportJSON: (res) => { RptExport.download(RptExport.fileName(res, 'json'), RptExport.json(res), 'application/json'); },
+    printReport: () => { window.print(); },
+    kpis: (f) => RptKpi.compute(f), listReports: () => RPT_REPORTS.map((r) => ({ id: r.id, category: r.cat, title: r.title }))
+  });
+
+  /* ---- UI: shared state, filter bar, tables, charts ------------------------------------------------------ */
+  const RptHost = { el: null, charts: [] };
+  const RptState = { filters: null, page: 1, sort: { key: '', dir: 'asc' }, printAll: false, builder: null, error: '', cat: '', reportId: '' };
+  const RptUI = {
+    head(active, title, sub) {
+      return `<header class="page-head"><div><nav class="crumbs" aria-label="Breadcrumb"><a href="#/dashboard">Home</a>${Utils.icon('chevron-right', 'icon--sm')}<span>Reports &amp; Analytics</span></nav>
+        <h1 class="page-title" id="title-reports">${esc(title || 'REPORTS & ANALYTICS')}</h1><p class="page-sub">${esc(sub || 'Read-only reports built from the stored maintenance records.')}</p></div>
+        <nav class="sd-tabs rpt-noprint" aria-label="Reports sections">${RPT.NAV.map(([to, label]) => `<a class="sd-tab${active === to ? ' is-active' : ''}" href="#/reports${to ? '/' + to : ''}">${esc(label)}</a>`).join('')}</nav></header>`;
+    },
+    sel(id, label, list, val, blank) { return BdnUI.fld(esc(label), id, `<select class="select" id="${id}"><option value="">${esc(blank || 'All')}</option>${list.map((x) => { const v = Array.isArray(x) ? x[0] : x, t = Array.isArray(x) ? `${x[0]} \u2013 ${x[1] || ''}` : x; return `<option value="${esc(v)}"${v === val ? ' selected' : ''}>${esc(t)}</option>`; }).join('')}</select>`); },
+    filterBar(f) {
+      const o = RptData.options(); const p = rpPeriod(f); const custom = f.preset === 'custom';
+      const statuses = ['Active', 'Standby', 'Under Maintenance', 'Out of Service', 'Open', 'Overdue', 'Due Today', 'Upcoming', 'Completed', 'Skipped', 'Cancelled', 'Restored', 'Closed', 'Draft', 'Submitted', 'Under Review', 'Approved', 'Rejected', 'Requires Retest', 'Pass', 'Fail'];
+      return `<section class="card ex-pad rpt-filters rpt-noprint" aria-label="Report filters"><form id="rptFilters" autocomplete="off" novalidate>
+        <div class="rpt-grid">${BdnUI.fld('Period', 'rf_preset', `<select class="select" id="rf_preset">${RPT.PRESETS.map(([v, l]) => `<option value="${v}"${f.preset === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`)}
+        ${BdnUI.fld('From', 'rf_from', `<input class="input" type="date" id="rf_from" value="${esc(f.from)}"${custom ? '' : ' disabled'}>`)}
+        ${BdnUI.fld('To', 'rf_to', `<input class="input" type="date" id="rf_to" value="${esc(f.to)}"${custom ? '' : ' disabled'}>`)}
+        ${this.sel('rf_department', 'Plant / Department', o.department, f.department)}${this.sel('rf_location', 'Location', o.location, f.location)}${this.sel('rf_area', 'Area', o.area, f.area)}${this.sel('rf_category', 'Equipment Category', o.category, f.category)}
+        ${this.sel('rf_equipmentId', 'Equipment', o.equipment, f.equipmentId)}${this.sel('rf_criticality', 'Criticality', ['High', 'Medium', 'Low'], f.criticality)}${this.sel('rf_engineer', 'Engineer', o.engineer, f.engineer)}${this.sel('rf_technician', 'Technician', o.technician, f.technician)}
+        ${this.sel('rf_shift', 'Shift', o.shift, f.shift)}${this.sel('rf_status', 'Report Status', statuses, f.status)}</div>
+        <p class="rpt-err" id="rf_err" role="alert">${esc(RptState.error)}</p>
+        <div class="rpt-bar"><button class="btn btn--primary" type="submit" data-act="apply">${Utils.icon('check', 'icon--sm')} Apply</button><button class="btn btn--ghost" type="button" data-act="clear">Clear filters</button>
+        <span class="rpt-period" id="rptPeriod"><strong>Active period:</strong> ${esc(p.error ? 'invalid' : p.text)}</span></div>
+        <p class="muted rpt-hint">Plant and Department are the same field in Equipment Master. Shift applies to breakdown records. Report Status filters the status column of each report.</p></form></section>`;
+    },
+    readFilters() {
+      const g = (k) => { const el = $('#rf_' + k, RptHost.el); return el ? el.value : ''; }; const f = Object.assign({}, RPT.DEFAULT_FILTERS);
+      Object.keys(f).forEach((k) => { f[k] = g(k); }); if (f.preset !== 'custom') { f.from = ''; f.to = ''; } return f;
+    },
+    fmt(v, t) {
+      if (v === null || v === undefined || v === '') return '<span class="muted">\u2014</span>';
+      if (t === 'date') return esc(rpFmtDate(v) || String(v)); if (t === 'min') return esc(rpMinText(v)); if (t === 'pct') return esc(v + ' %'); if (t === 'money' || t === 'num' || t === 'int') return typeof v === 'number' ? esc(rpFmtNum(v)) : esc(String(v));
+      return esc(String(v));
+    },
+    table(res, opts) {
+      opts = opts || {}; if (!res.rows.length) return BdnUI.empty('file-text', 'No records match', 'No data was found for the chosen period and filters. Nothing is estimated or filled in.');
+      let rows = res.rows; const s = RptState.sort; if (s.key && res.columns.some((c) => c.key === s.key)) rows = RptCalc.sortReportData(rows, s.key, s.dir);
+      const total = rows.length; const pages = Math.max(1, Math.ceil(total / RPT.PAGE)); if (RptState.page > pages) RptState.page = pages; const all = RptState.printAll || opts.noPage; const slice = all ? rows : rows.slice((RptState.page - 1) * RPT.PAGE, RptState.page * RPT.PAGE);
+      const th = res.columns.map((c) => { const on = s.key === c.key; return `<th scope="col"${on ? ` aria-sort="${s.dir === 'asc' ? 'ascending' : 'descending'}"` : ''}><button class="rpt-sort" type="button" data-act="sort" data-key="${esc(c.key)}">${esc(c.label)}${on ? (s.dir === 'asc' ? ' \u25b2' : ' \u25bc') : ''}</button></th>`; }).join('');
+      const body = slice.map((r) => `<tr>${res.columns.map((c) => `<td class="${['num', 'int', 'min', 'pct', 'money'].includes(c.type) ? 'is-num' : ''}">${this.fmt(r[c.key], c.type)}</td>`).join('')}</tr>`).join('');
+      const pager = all || pages <= 1 ? '' : `<div class="rpt-pager rpt-noprint"><button class="btn btn--ghost" type="button" data-act="page" data-p="${RptState.page - 1}"${RptState.page <= 1 ? ' disabled' : ''}>Previous</button><span>Page ${RptState.page} of ${pages} (${total} rows)</span><button class="btn btn--ghost" type="button" data-act="page" data-p="${RptState.page + 1}"${RptState.page >= pages ? ' disabled' : ''}>Next</button></div>`;
+      return `<div class="table-wrap"><table class="table table--eq ex-table rpt-table"><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table></div>${pager}<p class="muted">${total} row${total === 1 ? '' : 's'}.</p>`;
+    },
+    /* a chart definition may be {type, labels, data} or {type, labels, series:[[name, data]]} */
+    chartHasData(ch) { if (!ch || !ch.labels || !ch.labels.length) return false; const arr = ch.series ? [].concat(...ch.series.map((s) => s[1])) : ch.data; return arr.some((v) => v !== null && v !== undefined && v > 0) || (!!ch.series === false && arr.some((v) => v !== null && v !== undefined && v !== 0)); },
+    draw(slots) {
+      RptHost.charts.forEach((c) => { try { c.destroy(); } catch (e) { /* ignore */ } }); RptHost.charts = [];
+      const have = Charts.available(); const col = have ? Charts.colors() : null;
+      slots.forEach(([cid, ch, label]) => {
+        const box = $('#box_' + cid, RptHost.el); if (!box) return;
+        if (!this.chartHasData(ch)) { box.innerHTML = '<div class="chart-fallback">No data for this period. Charts are drawn only from real records.</div>'; return; }
+        if (!have) { box.innerHTML = '<div class="chart-fallback">Charts could not be loaded. Check your internet connection and refresh. The table below has the same numbers.</div>'; return; }
+        box.innerHTML = `<canvas id="${cid}" aria-label="${esc(label)}" role="img"></canvas>`;
+        const pal = [col.primary, col.danger, col.warning, col.success, col.accent, col.primarySoft, '#8896a6', '#a78bfa', '#f472b6', '#34d399'];
+        const type = ch.type === 'pie' ? 'doughnut' : ch.type; let cfg;
+        if (type === 'doughnut') cfg = { type, data: { labels: ch.labels, datasets: [{ data: ch.data, backgroundColor: ch.labels.map((l, i) => pal[i % pal.length]), borderColor: col.surface, borderWidth: 2 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: col.text, boxWidth: 10 } } } } };
+        else { const sets = ch.series ? ch.series.map((s, i) => ({ label: s[0], data: s[1], backgroundColor: pal[i % pal.length], borderColor: pal[i % pal.length], borderRadius: 4, tension: 0.25, spanGaps: false })) : [{ label, data: ch.data, backgroundColor: col.primary, borderColor: col.primary, borderRadius: 4, tension: 0.25, spanGaps: false }];
+          cfg = { type, data: { labels: ch.labels, datasets: sets }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: sets.length > 1, labels: { color: col.text } } }, scales: { x: { grid: { color: col.grid }, ticks: { color: col.tick, maxRotation: 60 } }, y: { beginAtZero: true, grid: { color: col.grid }, ticks: { color: col.tick } } } } }; }
+        try { RptHost.charts.push(new Chart($('#' + cid, RptHost.el), cfg)); } catch (e) { box.innerHTML = '<div class="chart-fallback">This chart could not be drawn.</div>'; }
+      });
+    },
+    chartCard(cid, title, note) { return `<div class="card ex-pad hs-chartcard"><h3 class="panel-title">${esc(title)}</h3><div class="hs-chart" id="box_${cid}"></div>${note ? `<p class="muted hs-note">${esc(note)}</p>` : ''}</div>`; },
+    notes(res) { const n = (res.notes || []); return n.length ? `<section class="card ex-pad rpt-notes"><h2 class="panel-title">How these figures are calculated</h2><ul>${n.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''; },
+    printHead(res) {
+      const f = res.filters || {}; const act = Object.keys(f).filter((k) => f[k] && !['preset', 'from', 'to'].includes(k)).map((k) => `${k}: ${f[k]}`);
+      return `<div class="rpt-printhead"><div><strong>ELECTRICAL MAINTENANCE PRO</strong> \u2013 ${esc(RPT.COMPANY)}</div><div class="rpt-printtitle">${esc(res.title)}</div><div>Period: ${esc(res.period.text || 'All dates')}</div><div>Filters: ${esc(act.length ? act.join('; ') : 'none')}</div><div>Generated: ${esc(new Date().toLocaleString())} by ${esc(RPT.USER)}</div></div>`;
+    },
+    tools(res, extra) {
+      const can = RptAccess.can('export');
+      return `<div class="rpt-tools rpt-noprint">${can ? BdnUI.btn('csv', 'Export CSV', 'download', 'ghost') + BdnUI.btn('json', 'Export JSON', 'download', 'ghost') + BdnUI.btn('print', 'Print', 'file-text', 'ghost') : ''}${RptAccess.can('save') ? BdnUI.btn('save', 'Save report', 'save', 'ghost') : ''}${extra || ''}</div>`;
+    },
+    summary(res) { return res.summary && res.summary.length ? BdnUI.sec('Summary', BdnUI.kv(res.summary.map(([k, v]) => [esc(k), esc(String(v))]))) : ''; },
+    reportBody(res) {
+      if (res.error) return `<section class="card ex-pad"><p class="rpt-err" role="alert">${esc(res.error)}</p></section>`;
+      return `${this.printHead(res)}${this.summary(res)}${res.chart ? `<div class="hs-charts">${this.chartCard('rptc', res.title)}</div>` : ''}${BdnUI.sec(esc(res.title), `${res.excluded ? `<p class="rpt-excl">${res.excluded} record(s) were excluded because required data is missing (see notes).</p>` : ''}${this.table(res)}`, this.tools(res))}${this.notes(res)}`;
+    }
+  };
+
+  /* ---- pages --------------------------------------------------------------------------------------------- */
+  const rptDefaultsFilters = () => { if (!RptState.filters) RptState.filters = RptPrefs.filters(); return RptState.filters; };
+  const RptPages = {
+    sub: '', a: '', res: null, scheduleBanner: 'Schedule settings are saved as configuration only. This app does not send e-mail and does not run in the background, so a saved schedule does not deliver any report automatically. Open the report and export it yourself.',
+    mount(args) {
+      this.sub = args.sub || ''; this.a = args.a || ''; RptState.page = 1; RptState.sort = { key: '', dir: 'asc' }; RptState.error = '';
+      this.render();
+    },
+    destroy() { RptHost.charts.forEach((c) => { try { c.destroy(); } catch (e) { /* ignore */ } }); RptHost.charts = []; },
+    update() { this.render(); },
+    shell(active, title, sub, html) { RptHost.el.innerHTML = `${RptUI.head(active, title, sub)}<div class="rpt-page">${html}</div>`; },
+    render() {
+      const sub = this.sub; const f = rptDefaultsFilters();
+      try {
+        if (!RptAccess.can('view')) { this.shell(sub, 'REPORTS & ANALYTICS', '', BdnUI.empty('lock', 'Not available for your role', 'The stored role does not include report access.')); return; }
+        if (sub === '') this.dashboard(f); else if (sub === 'summary') this.summaryPage(f); else if (sub === 'builder') this.builderPage(); else if (sub === 'saved') this.savedPage();
+        else if (RPT_CATS.some((c) => c[0] === sub)) { if (sub === 'team' && !RptAccess.can('team')) this.shell(sub, 'REPORTS & ANALYTICS', '', BdnUI.empty('lock', 'Not available for your role', 'Team performance reports are limited to managers and administrators.')); else if (this.a) this.reportPage(sub, this.a, f); else this.catPage(sub, f); }
+        else { this.sub = ''; this.dashboard(f); }
+      } catch (e) { console.error('[Reports]', e); RptHost.el.innerHTML = `${RptUI.head(null)}<section class="card ex-pad"><p class="rpt-err" role="alert">This page could not be displayed: ${esc(e && e.message)}</p></section>`; }
+    },
+    /* ---- dashboard ---- */
+    dashboard(f) {
+      const p = rpPeriod(f); const k = p.error ? [] : RptKpi.compute(f);
+      const kp = k.map((x) => `<a class="stat kpi--${x.tone} rpt-kpi" href="#/reports/${esc(x.link)}"${x.sub ? ` title="${esc(x.sub)}"` : ''}><span class="stat__text"><span class="stat__value">${esc(String(x.value))}</span><span class="stat__label">${esc(x.label)}</span>${x.sub ? `<span class="rpt-sub">${esc(x.sub)}</span>` : ''}</span></a>`).join('');
+      const slots = [['rc1', 'eq-status', 'Equipment by status'], ['rc2', 'eq-criticality', 'Equipment by criticality'], ['rc3', 'pm-compliance', 'PM compliance % by month'], ['rc4', 'pm-trend', 'PM planned vs completed'], ['rc5', 'bd-trend', 'Breakdowns per month'], ['rc6', 'rel-downtime', 'Top downtime equipment (hours)'], ['rc7', 'bd-rca', 'Root cause groups'], ['rc8', 'rel-mttr', 'MTTR trend (hours)'], ['rc9', 'tst-passfail', 'Test results by category'], ['rc10', 'cost-components', 'Cost by component'], ['rc11', 'cost-monthly', 'Monthly cost'], ['rc12', 'bd-department', 'Breakdowns by department']];
+      const cards = slots.map(([cid, , t]) => RptUI.chartCard(cid, t)).join('');
+      this.shell('', 'ANALYTICS DASHBOARD', 'Every figure is calculated from stored records. Click a tile to open its report.', `${RptUI.filterBar(f)}${p.error ? `<section class="card ex-pad"><p class="rpt-err" role="alert">${esc(p.error)}</p></section>` : `<div class="eq-stats sd-stats ex-stats rpt-kpis">${kp}</div><div class="hs-charts">${cards}</div><p class="muted">Charts that show money are drawn only when all recorded costs are in one currency. Empty charts mean there are no records for the chosen period.</p>`}`);
+      if (p.error) return;
+      const defs = slots.map(([cid, id, t]) => { const r = RptEngine.run(id, f); let ch = r.chart; if (id === 'bd-department') ch = { type: 'bar', labels: r.rows.map((x) => x.key), data: r.rows.map((x) => x.count) }; return [cid, ch, t]; });
+      RptUI.draw(defs);
+    },
+    catPage(cat, f) {
+      const name = (RPT_CATS.find((c) => c[0] === cat) || [cat, cat])[1];
+      const cards = RptEngine.byCat(cat).map((r) => `<a class="card ex-pad rpt-card" href="#/reports/${esc(cat)}/${esc(r.id)}"><h3 class="panel-title">${esc(r.title)}</h3><p class="muted">${esc(r.desc)}</p></a>`).join('');
+      this.shell(cat, name.toUpperCase(), 'Choose a report. Filters set here are used by every report.', `${RptUI.filterBar(f)}<div class="rpt-cards">${cards}</div>`);
+    },
+    reportPage(cat, id, f) {
+      const def = RptEngine.find(id); if (!def || def.cat !== cat) { this.a = ''; this.catPage(cat, f); return; }
+      this.shell(cat, def.title.toUpperCase(), def.desc, `${RptUI.filterBar(f)}<a class="muted rpt-noprint" href="#/reports/${esc(cat)}">\u2190 All ${esc((RPT_CATS.find((c) => c[0] === cat) || [0, cat])[1])}</a><div id="rptBody"></div>`);
+      this.renderBody();
+    },
+    renderBody() {
+      const host = $('#rptBody', RptHost.el); if (!host) return; const f = rptDefaultsFilters();
+      this.res = this.sub === 'builder' ? RptBuilder.run(RptState.builder) : RptEngine.run(this.a, f);
+      host.innerHTML = RptUI.reportBody(this.res); if (this.res.chart && !this.res.error) RptUI.draw([['rptc', this.res.chart, this.res.title]]);
+    },
+    /* ---- management summary ---- */
+    summaryPage(f) {
+      const p = rpPeriod(f); let body = '';
+      if (p.error) body = `<section class="card ex-pad"><p class="rpt-err" role="alert">${esc(p.error)}</p></section>`;
+      else { const s = RptSummary.build(f); this.res = { id: 'management-summary', title: 'Management Summary', cat: 'summary', period: p, filters: f, columns: [rC('item', 'Item'), rC('type', 'Type')], rows: s.facts.map((x) => ({ item: x, type: 'Fact' })).concat(s.actions.map((x) => ({ item: x, type: 'Suggested action' }))), notes: [], generatedAt: new Date().toISOString() };
+        body = `${RptUI.printHead(this.res)}${BdnUI.sec('Facts (calculated from the stored records)', `<ul class="rpt-list">${s.facts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`, RptUI.tools(this.res))}${BdnUI.sec('Suggested actions (prompts for the engineer to review, not recorded decisions)', s.actions.length ? `<ul class="rpt-list">${s.actions.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="muted">No action is suggested by the current figures.</p>')}${BdnUI.sec('Key figures', BdnUI.kv(Object.values(s.kpis).map((x) => [esc(x.label), esc(String(x.value)) + (x.sub ? ` <span class="muted">(${esc(x.sub)})</span>` : '')])))}<section class="card ex-pad rpt-notes"><h2 class="panel-title">Definitions</h2><ul>${['pm', 'mttr', 'mtbf', 'avail', 'cost', 'test'].map((k) => `<li>${esc(RPT.DEFS[k])}</li>`).join('')}</ul></section>`; }
+      this.shell('summary', 'MANAGEMENT SUMMARY', 'One-page overview for management review.', `${RptUI.filterBar(f)}${body}`);
+    },
+    /* ---- custom report builder ---- */
+    builderPage() {
+      if (!RptState.builder) RptState.builder = RptBuilder.defaults('equipment'); const c = RptState.builder; c.filters = rptDefaultsFilters(); const s = RptBuilder.SOURCES[c.source];
+      const cols = s.cols.map((x) => `<label class="rpt-check"><input type="checkbox" data-col="${esc(x.key)}"${c.columns.includes(x.key) ? ' checked' : ''}> ${esc(x.label)}</label>`).join('');
+      const opt = (list, v, blank) => `<option value="">${esc(blank)}</option>` + list.map(([k, l]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('');
+      const colList = s.cols.map((x) => [x.key, x.label]); const nums = RptBuilder.numericCols(c.source).map((x) => [x.key, x.label]);
+      const form = `<section class="card ex-pad rpt-noprint"><h2 class="panel-title">Report definition</h2><div class="rpt-grid">
+        ${BdnUI.fld('Data source', 'rb_source', `<select class="select" id="rb_source">${Object.keys(RptBuilder.SOURCES).map((k) => `<option value="${k}"${k === c.source ? ' selected' : ''}>${esc(RptBuilder.SOURCES[k].label)}</option>`).join('')}</select>`)}
+        ${BdnUI.fld('Group by (optional)', 'rb_group', `<select class="select" id="rb_group">${opt(colList, c.groupBy, 'No grouping')}</select>`)}
+        ${BdnUI.fld('Calculation (with grouping)', 'rb_agg', `<select class="select" id="rb_agg">${RptBuilder.AGGS.map(([k, l]) => `<option value="${k}"${k === c.aggregation ? ' selected' : ''}>${l}</option>`).join('')}</select>`)}
+        ${BdnUI.fld('Numeric field for the calculation', 'rb_field', `<select class="select" id="rb_field">${opt(nums, c.aggField, 'Choose a numeric field')}</select>`)}
+        ${BdnUI.fld('Sort by', 'rb_sort', `<select class="select" id="rb_sort">${opt(c.groupBy ? [['key', 'Group'], ['count', 'Records'], ['value', 'Calculated value']] : colList, c.sort.key, 'No sorting')}</select>`)}
+        ${BdnUI.fld('Sort direction', 'rb_dir', `<select class="select" id="rb_dir"><option value="asc"${c.sort.dir === 'asc' ? ' selected' : ''}>Ascending</option><option value="desc"${c.sort.dir === 'desc' ? ' selected' : ''}>Descending</option></select>`)}</div>
+        <fieldset class="rpt-cols"><legend>Columns (used when not grouping)</legend>${cols}</fieldset>
+        <p class="muted">The global filters below apply to the chosen data source. The builder only reads records; it never changes them.</p></section>`;
+      this.shell('builder', 'CUSTOM REPORT BUILDER', 'Build a read-only table from one data source, then export, print or save the definition.', `${form}${RptUI.filterBar(c.filters)}<div id="rptBody"></div>`);
+      this.renderBody();
+    },
+    /* ---- saved reports ---- */
+    savedPage() {
+      const l = RptSaved.list(); const bad = RptSaved.corrupt();
+      const rows = l.map((x) => `<tr><td>${esc(x.name)}</td><td>${esc(x.kind === 'builder' ? 'Custom (' + (RptBuilder.SOURCES[x.source] ? RptBuilder.SOURCES[x.source].label : x.source) + ')' : ((RptEngine.find(x.reportId) || {}).title || 'Report removed'))}</td><td>${esc(x.schedule.frequency)}${x.schedule.frequency !== 'None' ? ' <span class="badge badge--warning">not automatic</span>' : ''}</td><td>${esc((x.updatedAt || x.createdAt || '').slice(0, 10))}</td><td class="rpt-actions">${BdnUI.btn('s-open', 'Open', 'eye', 'ghost', `data-id="${esc(x.id)}"`)}${BdnUI.btn('s-edit', 'Edit', 'edit', 'ghost', `data-id="${esc(x.id)}"`)}${BdnUI.btn('s-del', 'Delete', 'trash', 'ghost', `data-id="${esc(x.id)}"`)}</td></tr>`);
+      this.shell('saved', 'SAVED REPORTS', 'Saved report definitions (filters, columns and schedule settings). No data is stored.', `${bad ? '<section class="card ex-pad"><p class="rpt-err" role="alert">The saved-report storage could not be read. It was not changed.</p></section>' : ''}<section class="card ex-pad"><p class="rpt-banner" role="note">${esc(this.scheduleBanner)}</p></section>${BdnUI.sec('Saved report definitions', BdnUI.tbl(['Name', 'Report', 'Schedule setting', 'Updated', 'Actions'], rows, BdnUI.empty('file-text', 'No saved reports', 'Open a report or the builder and choose Save report.')))}`);
+    },
+    /* ---- events ---- */
+    apply() {
+      const f = RptUI.readFilters(); const p = rpPeriod(f);
+      if (p.error) { RptState.error = p.error; const e = $('#rf_err', RptHost.el); if (e) e.textContent = p.error; return; }
+      RptState.error = ''; RptState.filters = f; RptPrefs.saveFilters(f); RptState.page = 1; this.render();
+    },
+    onSubmit() { this.apply(); },
+    onChange(t) {
+      if (t.id === 'rf_preset') { const c = t.value === 'custom'; const a = $('#rf_from', RptHost.el), b = $('#rf_to', RptHost.el); if (a) a.disabled = !c; if (b) b.disabled = !c; return; }
+      if (this.sub !== 'builder' || !RptState.builder) return; const c = RptState.builder;
+      if (t.id === 'rb_source') { RptState.builder = Object.assign(RptBuilder.defaults(t.value), { filters: c.filters, name: c.name }); this.render(); return; }
+      if (t.dataset && t.dataset.col) { const k = t.dataset.col; c.columns = t.checked ? c.columns.concat([k]) : c.columns.filter((x) => x !== k); const order = RptBuilder.SOURCES[c.source].cols.map((x) => x.key); c.columns.sort((x, y) => order.indexOf(x) - order.indexOf(y)); }
+      else if (t.id === 'rb_group') { c.groupBy = t.value; c.sort = { key: '', dir: 'asc' }; this.render(); return; } else if (t.id === 'rb_agg') c.aggregation = t.value; else if (t.id === 'rb_field') c.aggField = t.value; else if (t.id === 'rb_sort') c.sort.key = t.value; else if (t.id === 'rb_dir') c.sort.dir = t.value; else return;
+      RptState.page = 1; this.renderBody();
+    },
+    onInput() {},
+    onClick(el) {
+      const a = el.dataset.act;
+      if (a === 'apply') this.apply();
+      else if (a === 'clear') { RptState.filters = Object.assign({}, RPT.DEFAULT_FILTERS); RptState.error = ''; RptPrefs.saveFilters(RptState.filters); RptState.page = 1; this.render(); }
+      else if (a === 'sort') { const k = el.dataset.key; const s = RptState.sort; RptState.sort = s.key === k ? { key: k, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key: k, dir: 'asc' }; RptState.page = 1; this.renderBody(); }
+      else if (a === 'page') { RptState.page = Math.max(1, parseInt(el.dataset.p, 10) || 1); this.renderBody(); const t = $('.rpt-table', RptHost.el); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'start' }); }
+      else if (a === 'csv') { if (this.res && !this.res.error) RptAPI.exportReportCSV(this.res); }
+      else if (a === 'json') { if (this.res && !this.res.error) RptAPI.exportReportJSON(this.res); }
+      else if (a === 'print') this.print();
+      else if (a === 'save') this.saveDialog();
+      else if (a === 's-open') this.openSaved(el.dataset.id);
+      else if (a === 's-edit') this.editSaved(el.dataset.id);
+      else if (a === 's-del') this.deleteSaved(el.dataset.id);
+    },
+    print() {
+      const restore = () => { window.removeEventListener('afterprint', restore); RptState.printAll = false; if (this.sub === 'summary') return; this.renderBody(); };
+      RptState.printAll = true; if (this.sub !== 'summary') this.renderBody(); window.addEventListener('afterprint', restore); setTimeout(() => RptAPI.printReport(), 50);
+    },
+    scheduleFields(s) { return `<div class="field"><label class="field__label" for="sv_freq">Schedule setting (stored only, not automatic)</label><select class="select" id="sv_freq">${RPT.SCHEDULE_FREQ.map((x) => `<option${x === s.frequency ? ' selected' : ''}>${x}</option>`).join('')}</select></div><div class="field"><label class="field__label" for="sv_fmt">Preferred export format</label><select class="select" id="sv_fmt"><option${s.format === 'CSV' ? ' selected' : ''}>CSV</option><option${s.format === 'JSON' ? ' selected' : ''}>JSON</option></select></div><div class="field"><label class="field__label" for="sv_note">Note (optional)</label><input class="input" id="sv_note" maxlength="300" value="${esc(s.note)}"></div><p class="rpt-banner">${esc(this.scheduleBanner)}</p><p class="rpt-err" id="sv_err" role="alert"></p>`; },
+    readSchedule(m) { return { frequency: $('#sv_freq', m.el).value, format: $('#sv_fmt', m.el).value, note: $('#sv_note', m.el).value }; },
+    dialog(title, bodyHtml, onOk) {
+      const m = Modal.open({ title, size: 'md', body: bodyHtml, actions: [{ id: 'cancel', label: 'Cancel', kind: 'ghost', value: false }, { id: 'ok', label: 'Save', kind: 'primary', closes: false, onClick: () => { const errs = onOk(m); if (errs && errs.length) { const e = $('#sv_err', m.el); if (e) e.textContent = errs.join(' '); return false; } m.close(true); return true; } }] }); return m;
+    },
+    saveDialog() {
+      if (!this.res || this.res.error) return; const builder = this.sub === 'builder';
+      this.dialog('Save report', `<div class="field"><label class="field__label" for="sv_name">Name</label><input class="input" id="sv_name" maxlength="120" value="${esc(builder ? (RptState.builder.name || '') : this.res.title)}"></div>${this.scheduleFields({ frequency: 'None', format: 'CSV', note: '' })}`, (m) => {
+        const base = builder ? Object.assign({}, RptState.builder) : { kind: 'report', reportId: this.a, category: this.sub, filters: Object.assign({}, rptDefaultsFilters()) };
+        const cfg = Object.assign(base, { name: $('#sv_name', m.el).value, schedule: this.readSchedule(m) }); if (builder) cfg.filters = Object.assign({}, rptDefaultsFilters());
+        const r = RptAPI.saveReportConfiguration(cfg); if (!r.ok) return r.errors; Toast.success('Report definition saved.'); return [];
+      });
+    },
+    openSaved(id) {
+      const x = RptSaved.list().find((y) => y.id === id); if (!x) { Toast.error('Saved report not found.'); return; }
+      RptState.filters = Object.assign({}, RPT.DEFAULT_FILTERS, x.filters); RptPrefs.saveFilters(RptState.filters);
+      if (x.kind === 'builder') { RptState.builder = Object.assign(RptBuilder.defaults(x.source), { name: x.name, source: x.source, columns: x.columns, groupBy: x.groupBy, sort: x.sort, aggregation: x.aggregation, aggField: x.aggField, schedule: x.schedule }); Router.go('reports/builder'); }
+      else { const d = RptEngine.find(x.reportId); if (!d) { Toast.error('The report of this saved definition no longer exists.'); return; } Router.go(`reports/${d.cat}/${d.id}`); }
+    },
+    editSaved(id) {
+      const x = RptSaved.list().find((y) => y.id === id); if (!x) return;
+      this.dialog('Edit saved report', `<div class="field"><label class="field__label" for="sv_name">Name</label><input class="input" id="sv_name" maxlength="120" value="${esc(x.name)}"></div>${this.scheduleFields(x.schedule)}`, (m) => { const r = RptAPI.updateReportConfiguration(id, { name: $('#sv_name', m.el).value, schedule: this.readSchedule(m) }); if (!r.ok) return r.errors; Toast.success('Saved report updated.'); this.render(); return []; });
+    },
+    async deleteSaved(id) { const x = RptSaved.list().find((y) => y.id === id); if (!x) return; const ok = await ExecDlg.confirm('Delete saved report?', `<p>Only the saved definition <strong>${esc(x.name)}</strong> is removed. No maintenance data is affected.</p>`, 'Delete', 'danger'); if (!ok) return; const r = RptAPI.deleteReportConfiguration(id); if (r.ok) { Toast.success('Saved report deleted.'); this.render(); } else Toast.error(r.errors.join(' ')); }
+  };
+
+  const RptModule = {
+    init() {
+      const section = document.createElement('section');
+      section.className = 'view'; section.id = 'view-reports'; section.dataset.view = 'reports'; section.hidden = true; section.setAttribute('aria-labelledby', 'title-reports');
+      $('#views').appendChild(section); RptHost.el = section;
+      section.addEventListener('click', (e) => { const el = e.target.closest('[data-act]'); if (el && section.contains(el) && !el.closest('.modal')) { if (el.dataset.act === 'apply') e.preventDefault(); RptPages.onClick(el, e); } });
+      section.addEventListener('change', (e) => RptPages.onChange(e.target));
+      section.addEventListener('submit', (e) => { e.preventDefault(); RptPages.onSubmit(); });
+      document.addEventListener('emp:routechange', (e) => { if (e.detail.id === 'reports') this.route(e.detail.parts || ['reports']); else this.unmount(); });
+      let timer = null; const refresh = () => { clearTimeout(timer); timer = setTimeout(() => { if (!this.active || section.hidden || document.querySelector('.modal') || RptState.printAll) return; if (document.activeElement && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName) && section.contains(document.activeElement)) return; RptPages.update(); }, 60); };
+      ['emp:tstchange', 'emp:execchange', 'emp:equipmentchange', 'emp:bdnchange', 'emp:histchange', 'emp:schedchange', 'emp:pmchange'].forEach((t) => document.addEventListener(t, refresh));
+    },
+    active: false,
+    route(parts) {
+      this.active = true; const sub = parts[1] || ''; RptPages.destroy();
+      RptPages.mount({ sub, a: parts[2] ? decodeURIComponent(parts[2]) : '' });
+    },
+    unmount() { if (this.active) { RptPages.destroy(); this.active = false; } }
+  };
+
 
 
   /* ---- Sample (demo) data: fills every module so the screens can be seen with data ---- */
@@ -16389,6 +17294,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
 
   /* ---- Settings: About / updates / sample data ---- */
   const CHANGELOG = [
+    ['9.0.0', '2026-12-27', ['New Reports & Analytics: dashboard with 19 KPIs and 12 charts, over 80 read-only reports, filters, CSV / JSON export, A4 print, custom report builder, saved report definitions and management summary']],
     ['8.0.2', '2026-12-26', ['Main Dashboard now shows only real stored records (no demo figures); it refreshes when records change', 'Restore from backup checks every data set first and puts the old data back if the restore fails']],
     ['8.0.1', '2026-12-26', ['Fixed: printed Breakdown and Electrical Test reports came out blank', 'QA audit of Phase 8: print layout, persistence, PM test gate and responsive checks']],
     ['8.0.0', '2026-12-26', ['Electrical Testing module: Transformer, Motor, VCB, Relay, Cable and Earthing test reports', 'Test instrument register, approved criteria register, review and approval workflow, retest, corrective actions', 'Test results appear in Equipment History and can block PM completion when a linked test is mandatory']],
@@ -16446,6 +17352,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
       HistModule.init();
       BdnModule.init();
       TstModule.init();
+      RptModule.init();
       Router.init();
       this.footer();
 
@@ -16456,7 +17363,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
       });
 
       // Public namespace for upcoming phases (Equipment Master, PM engine, etc.)
-      window.EMP = Object.freeze({ APP, Utils, Store, DataService, Registry, Router, Theme, Sidebar, PMScheduler: SchedAPI, PMExecution: ExecAPI, EquipmentHistory: HistAPI, Breakdown: BdnAPI, ElectricalTesting: TstAPI });
+      window.EMP = Object.freeze({ APP, Utils, Store, DataService, Registry, Router, Theme, Sidebar, PMScheduler: SchedAPI, PMExecution: ExecAPI, EquipmentHistory: HistAPI, Breakdown: BdnAPI, ElectricalTesting: TstAPI, Reports: RptAPI });
     },
     footer() {
       const year = new Date().getFullYear();
