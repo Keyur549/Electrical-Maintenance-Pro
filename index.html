@@ -1475,6 +1475,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
   body.inv-printing #inv-print th,body.inv-printing #inv-print td{border:1px solid #000;padding:3px 5px;text-align:left}
   body:has(#view-inventory:not([hidden])) .inv-noprint{display:none!important}
 }
+@media (max-width:900px){#view-inventory .sd-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}#view-inventory .sd-tab{flex:0 0 auto;white-space:nowrap}}
 
 </style>
   <script>
@@ -17290,6 +17291,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
     /* validate-then-post helper: snapshot the raw values of every touched key; any failure restores them all */
     atomic(names, fn, extra) {
       const keys = names.map((n) => INV.K[n] || n).concat(extra ? extra.keys : []); const snap = {}; keys.forEach((k) => { snap[k] = localStorage.getItem(k); });
+      names.forEach((n) => { if (this[n]) this[n].invalidate(); }); if (extra && extra.invalidate) extra.invalidate(); InvIndex.reset(); /* always validate against what is really in storage (another tab may have posted) */
       const restore = () => { keys.forEach((k) => { try { if (snap[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, snap[k]); } catch (e) { /* ignore */ } }); names.forEach((n) => { if (this[n]) this[n].invalidate(); }); if (extra && extra.invalidate) extra.invalidate(); InvIndex.reset(); };
       try { const r = fn(); if (r && r.ok === false) { restore(); return r; } InvIndex.reset(); return r; }
       catch (e) { restore(); return invFail(e && e.message ? e.message : 'The operation failed and nothing was changed.'); }
@@ -17299,6 +17301,7 @@ tr.is-void{opacity:.55;text-decoration:line-through}
   const InvSettings = {
     get() { let s = {}; try { s = JSON.parse(localStorage.getItem(INV.K.settings) || '{}') || {}; } catch (e) { s = {}; } return Object.assign({}, INV.DEFAULT_SETTINGS, s, { valuationMethod: 'Weighted Average' }); },
     save(patch) {
+      const g = InvAccess.guard('settings_edit', 'change inventory settings'); if (g) return g;
       const cur = this.get(); const next = Object.assign({}, cur, patch); const errors = {};
       if (!INV.VALUATION_METHODS.includes(next.valuationMethod)) errors.valuationMethod = 'Only Weighted Average is available.';
       ['nearExpiryDays', 'deadStockDays'].forEach((k) => { const n = invNum(next[k]); if (n === null || n < 0 || !Number.isInteger(n)) errors[k] = 'Enter a whole number of days (0 or more).'; else next[k] = n; });
@@ -17309,16 +17312,16 @@ tr.is-void{opacity:.55;text-decoration:line-through}
   };
   /* ---- derived stock index: built from the ledger only (no second source of truth) ------------------------------ */
   const InvIndex = {
-    _c: null, _n: -1,
+    _c: null, _n: -1, _src: null,
     reset() { this._c = null; },
     build() {
-      const tx = InvDB.tx.load(); if (this._c && this._n === tx.length) return this._c;
+      const tx = InvDB.tx.load(); if (this._c && this._n === tx.length && this._src === tx) return this._c;
       const b = new Map(), p = new Map(); const bk = (part, wh, bucket) => part + '|' + wh + '|' + bucket;
       tx.forEach((t) => {
         const k = bk(t.partId, t.warehouseId, t.bucket); const o = b.get(k) || { in: 0, out: 0 }; o.in += t.qtyIn || 0; o.out += t.qtyOut || 0; b.set(k, o);
         if (t.bucket === 'good') { const q = p.get(t.partId) || { qty: 0, value: 0 }; q.qty += (t.qtyIn || 0) - (t.qtyOut || 0); q.value += ((t.qtyIn || 0) - (t.qtyOut || 0)) * (t.unitCost || 0); p.set(t.partId, q); }
       });
-      this._c = { bal: b, part: p, bk }; this._n = tx.length; return this._c;
+      this._c = { bal: b, part: p, bk }; this._n = tx.length; this._src = tx; return this._c;
     }
   };
 
@@ -17858,8 +17861,8 @@ tr.is-void{opacity:.55;text-decoration:line-through}
 iDef('returns', 'Material Return Report', 'Returns with condition and destination.', (f) => { const rows = []; InvDB.returns.load().forEach((r) => { if (f.from && r.returnDate < f.from) return; if (f.to && r.returnDate > f.to) return; if (f.equipmentId && r.equipmentId !== f.equipmentId) return; (r.lines || []).forEach((l) => { if (f.partId && l.partId !== f.partId) return; if (f.warehouseId && l.warehouseId !== f.warehouseId) return; rows.push({ returnId: r.returnId, date: r.returnDate, issueId: r.issueId, returnType: r.returnType, condition: l.condition, bucket: l.bucket, partId: l.partId, partName: l.partName, qty: l.quantity, unit: l.unit, receivedBy: r.receivedBy, verifiedBy: r.verifiedBy }); }); }); return { columns: [iC('returnId', 'Return No'), iC('date', 'Date', 'date'), iC('issueId', 'Issue No'), iC('returnType', 'Type'), iC('condition', 'Condition'), iC('bucket', 'Stock Bucket'), iC('partId', 'Part'), iC('partName', 'Part Name'), iC('qty', 'Qty', 'num'), iC('unit', 'Unit'), iC('receivedBy', 'Received By'), iC('verifiedBy', 'Verified By')], rows }; });
 const byEquip = (purposes, id, title) => iDef(id, title, 'Material issued against ' + title.replace(' Report', '').toLowerCase() + '.', (f) => { const rows = []; InvDB.issues.load().forEach((i) => { if (purposes && !purposes.includes(i.purpose)) return; if (f.from && i.issueDate < f.from) return; if (f.to && i.issueDate > f.to) return; if (f.equipmentId && i.equipmentId !== f.equipmentId) return; i.lines.forEach((l) => { if (f.partId && l.partId !== f.partId) return; const net = invR3(l.issuedQty - (l.returnedQty || 0)); rows.push({ equipmentId: i.equipmentId, equipmentName: iEq(i.equipmentId), workRef: i.workRef || i.pmExecutionId || i.breakdownId || i.testReportId || i.correctiveActionId || i.pmScheduleId || '', purpose: i.purpose, issueNo: i.issueId, date: i.issueDate, partNumber: l.partNumber, netQty: net, unit: l.unit, cost: invR2(net * l.unitCost) }); }); }); return { columns: [iC('equipmentId', 'Equipment'), iC('equipmentName', 'Equipment Name'), iC('purpose', 'Purpose'), iC('workRef', 'Work Reference'), iC('issueNo', 'Issue No'), iC('date', 'Date', 'date'), iC('partNumber', 'Part'), iC('netQty', 'Net Qty (issued less returned)', 'num'), iC('unit', 'Unit'), iC('cost', 'Cost', 'money')], rows, summary: [`Total cost: ${iTotal(rows, 'cost')}`] }; });
   byEquip(null, 'by-equipment', 'Equipment-wise Consumption Report');
-  byEquip(['PM Execution', 'PM Schedule'], 'by-pm', 'PM Consumption Report');
-  byEquip(['Breakdown'], 'by-breakdown', 'Breakdown Consumption Report');
+  byEquip(['PM Maintenance'], 'by-pm', 'PM Consumption Report');
+  byEquip(['Breakdown Repair'], 'by-breakdown', 'Breakdown Consumption Report');
   iDef('pr', 'Purchase Request Report', 'Purchase requests and their status.', (f) => ({ columns: [iC('prNumber', 'PR No'), iC('requestDate', 'Date', 'date'), iC('requestedBy', 'Requested By'), iC('priority', 'Priority'), iC('lines', 'Lines', 'int'), iC('estTotal', 'Estimated Total', 'money'), iC('status', 'Status')], rows: InvDB.pr.load().filter((p) => (!f.from || p.requestDate >= f.from) && (!f.to || p.requestDate <= f.to)).map((p) => Object.assign({}, p, { lines: p.lines.length })) }));
   iDef('po', 'Purchase Order Report', 'Purchase orders with receipt progress.', (f) => ({ columns: [iC('poNumber', 'PO No'), iC('poDate', 'Date', 'date'), iC('vendorName', 'Vendor'), iC('ordered', 'Ordered Qty', 'num'), iC('received', 'Accepted Qty', 'num'), iC('pending', 'Pending Qty', 'num'), iC('totalAmount', 'Total', 'money'), iC('status', 'Status')], rows: InvDB.po.load().filter((p) => (!f.from || p.poDate >= f.from) && (!f.to || p.poDate <= f.to) && (!f.vendorId || p.vendorId === f.vendorId)).map((p) => { const o = p.lines.reduce((s, l) => s + l.qty, 0), r = p.lines.reduce((s, l) => s + l.receivedQty, 0); return Object.assign({}, p, { ordered: invR3(o), received: invR3(r), pending: invR3(Math.max(0, o - r)) }); }) }));
   iDef('grn', 'Goods Receipt Report', 'Accepted, rejected and damaged quantities per GRN.', (f) => { const rows = []; InvDB.grn.load().forEach((g) => { if (f.from && g.grnDate < f.from) return; if (f.to && g.grnDate > f.to) return; if (f.vendorId && g.vendorId !== f.vendorId) return; g.lines.forEach((l) => { if (f.partId && l.partId !== f.partId) return; rows.push({ grnNumber: g.grnNumber, grnDate: g.grnDate, poNumber: g.poNumber, vendorName: g.vendorName, invoiceNumber: g.invoiceNumber, partId: l.partId, accepted: l.acceptedQty, rejected: l.rejectedQty, damaged: l.damagedQty, unitCost: l.unitCost }); }); }); return { columns: [iC('grnNumber', 'GRN'), iC('grnDate', 'Date', 'date'), iC('poNumber', 'PO'), iC('vendorName', 'Vendor'), iC('invoiceNumber', 'Invoice'), iC('partId', 'Part'), iC('accepted', 'Accepted', 'num'), iC('rejected', 'Rejected', 'num'), iC('damaged', 'Damaged', 'num'), iC('unitCost', 'Unit Cost', 'money')], rows }; });
@@ -18250,6 +18253,7 @@ const byEquip = (purposes, id, title) => iDef(id, title, 'Material issued agains
       section.addEventListener('change', (e) => { if (e.target.closest('.modal')) return; InvPages.change(e.target); });
       section.addEventListener('input', (e) => { if (e.target.id === 'invQ') { clearTimeout(this._t); this._t = setTimeout(() => InvPages.change(e.target), 250); } });
       document.addEventListener('emp:routechange', (e) => { if (e.detail.id === 'inventory') { this.active = true; const p = e.detail.parts || ['inventory']; InvDB.invalidateAll(); InvPages.mount(p[1] || '', p[2] ? decodeURIComponent(p[2]) : ''); } else if (this.active) { InvPages.destroy(); this.active = false; } });
+      window.addEventListener('storage', (e) => { if (e.key && e.key.indexOf('electrical_maintenance_inventory_') === 0) { InvDB.invalidateAll(); if (this.active && !section.hidden && !document.querySelector('.modal')) InvPages.render(); } });
       let timer = null; ['emp:execchange', 'emp:equipmentchange', 'emp:bdnchange', 'emp:schedchange', 'emp:pmchange', 'emp:tstchange'].forEach((t) => document.addEventListener(t, () => { clearTimeout(timer); timer = setTimeout(() => { if (this.active && !section.hidden && !document.querySelector('.modal')) InvPages.render(); }, 80); }));
     }
   };
