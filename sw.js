@@ -1,5 +1,5 @@
 /* Electrical Maintenance Pro - service worker. Bump VERSION on every release so users get the update. */
-const VERSION = 'emp-v11.0.1';
+const VERSION = 'emp-v12.1.0';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
